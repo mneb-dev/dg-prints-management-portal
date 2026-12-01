@@ -19,6 +19,14 @@ const chartConfig = {
   expenses: { label: "Expenses", color: "var(--color-chart-2)" },
 } satisfies ChartConfig
 
+// Straight segments with a dot per day, same as the dashboard Sales overview — easier to read
+// day-by-day than a smoothed curve.
+const LINE_DOT = { r: 3 }
+const LINE_ACTIVE_DOT = { r: 5 }
+// Past ~2 months of daily points the per-day dots merge into a smear, so longer ranges keep the
+// straight lines and only show the hover dot.
+const SHOW_DOTS_MAX_POINTS = 62
+
 export function FinanceTrendChartCard({
   range,
   series,
@@ -45,6 +53,7 @@ export function FinanceTrendChartCard({
       })),
     [series],
   )
+  const showDots = chartData.length <= SHOW_DOTS_MAX_POINTS
 
   return (
     <Card>
@@ -144,18 +153,22 @@ export function FinanceTrendChartCard({
                 }
               />
               <Area
-                type="monotone"
+                type="linear"
                 dataKey="revenue"
                 stroke="var(--color-revenue)"
                 strokeWidth={2}
                 fill="url(#financeRevenueFill)"
+                dot={showDots ? { ...LINE_DOT, fill: "var(--color-revenue)" } : false}
+                activeDot={LINE_ACTIVE_DOT}
               />
               <Area
-                type="monotone"
+                type="linear"
                 dataKey="expenses"
                 stroke="var(--color-expenses)"
                 strokeWidth={2}
                 fill="url(#financeExpensesFill)"
+                dot={showDots ? { ...LINE_DOT, fill: "var(--color-expenses)" } : false}
+                activeDot={LINE_ACTIVE_DOT}
               />
             </AreaChart>
           </ChartContainer>
