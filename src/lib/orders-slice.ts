@@ -392,25 +392,40 @@ export const fetchRecentOrdersForRankingThunk = createAsyncThunk<
   }
 )
 
-// Mirrors the server's MAX_RECENT_LIMIT (src/routes/orders.ts in the sibling server repo) — the
-// highest "limit" the /orders endpoint will honor in one request.
-export const SALES_ORDERS_LIMIT = 200
+// Largest pageSize the server's /orders endpoint accepts (ALLOWED_PAGE_SIZES in the sibling server
+// repo's src/routes/pagination.ts). `limit` is avoided on purpose: it forces page 1 and caps at 200.
+const SALES_PAGE_SIZE = 50
+// Safety stop so a runaway range can't fire endless requests (40 × 50 = 2,000 orders).
+const SALES_MAX_PAGES = 40
 
-/** Orders within an explicit ["dateFrom","dateTo"] window (both inclusive, "yyyy-MM-dd"), capped at
- * SALES_ORDERS_LIMIT — for the dashboard sales chart's calendar-preset periods, which need a real
- * date-scoped total rather than `fetchRecentOrdersForRankingThunk`'s unscoped last-100 sample.
- * Unlike that thunk, this refetches on every call (no `condition` gate) since the range changes
- * whenever the user picks a different period. */
+/** Every order within an explicit ["dateFrom","dateTo"] window (both inclusive, "yyyy-MM-dd"),
+ * paged through /orders — for the dashboard sales chart, which needs a complete date-scoped total
+ * rather than `fetchRecentOrdersForRankingThunk`'s unscoped last-100 sample. `createdBy` narrows it
+ * to one user's orders in the database query itself (staff see only their own). Refetches on every
+ * call (no `condition` gate). */
 export const fetchSalesOrdersThunk = createAsyncThunk<
   Order[],
-  { dateFrom: string; dateTo: string },
+  { dateFrom: string; dateTo: string; createdBy?: string },
   { rejectValue: string; state: RootState }
->("orders/fetchSales", async ({ dateFrom, dateTo }, { rejectWithValue }) => {
+>("orders/fetchSales", async ({ dateFrom, dateTo, createdBy }, { rejectWithValue }) => {
   try {
-    const { data } = await apiClient.get<OrdersListResponse>("/orders", {
-      params: { dateFrom, dateTo, limit: SALES_ORDERS_LIMIT, sortBy: "created_at", sortDir: "desc" },
-    })
-    return data.items
+    const orders: Order[] = []
+    for (let page = 1; page <= SALES_MAX_PAGES; page++) {
+      const { data } = await apiClient.get<OrdersListResponse>("/orders", {
+        params: {
+          dateFrom,
+          dateTo,
+          createdBy: createdBy || undefined,
+          page,
+          pageSize: SALES_PAGE_SIZE,
+          sortBy: "created_at",
+          sortDir: "desc",
+        },
+      })
+      orders.push(...data.items)
+      if (data.items.length < SALES_PAGE_SIZE || orders.length >= data.total) break
+    }
+    return orders
   } catch (err) {
     return rejectWithValue(getErrorMessage(err))
   }

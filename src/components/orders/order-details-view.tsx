@@ -70,6 +70,7 @@ import {
 } from "@/lib/quote-text"
 import {
   actorLabel,
+  getAmountCollected,
   getAmountDue,
   getOrderStatusOptions,
   isReleaseLockedForRole,
@@ -143,10 +144,7 @@ export function OrderDetailsView({
   const displayStatus = optimisticStatus ?? order.status
   // Same stored-value maths as the Orders table's "₱X due" (getAmountDue), so both always agree.
   const amountDue = getAmountDue(order)
-  const amountPaid =
-    order.payment.status === "unpaid" || order.payment.status === "refunded"
-      ? 0
-      : Math.max(order.total - amountDue, 0)
+  const amountPaid = getAmountCollected(order)
   const returningCustomer = customerDetailsByName.get(order.customerName.trim()) ?? null
   const unavailableReason = isReleaseLocked ? "Locked once released" : "Not available at this stage"
 

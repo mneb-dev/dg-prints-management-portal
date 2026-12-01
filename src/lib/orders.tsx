@@ -18,7 +18,6 @@ import {
   searchCustomers,
   saveOrRequestThunk,
   setOrderArrangedThunk,
-  SALES_ORDERS_LIMIT,
   setOrdersParams,
   updateOrderThunk,
 } from "@/lib/orders-slice"
@@ -84,6 +83,14 @@ export type {
 export function getAmountDue(order: Order): number {
   const { status, balance } = order.payment
   return status === "paid" || status === "refunded" ? 0 : Math.max(0, balance)
+}
+
+/** Money actually collected on an order: the full total once paid, only the deposit while partially
+ *  paid, nothing while unpaid or after a refund. Mirrors getAmountDue so the two always add up. */
+export function getAmountCollected(order: Order): number {
+  const { status } = order.payment
+  if (status === "unpaid" || status === "refunded") return 0
+  return Math.max(order.total - getAmountDue(order), 0)
 }
 
 /** Channel the server stamps on orders placed through the online shop's checkout. */
@@ -178,25 +185,25 @@ export function useRecentOrders() {
   }
 }
 
-/** Orders within an explicit ["dateFrom","dateTo"] window (both inclusive, "yyyy-MM-dd"), capped at
- * `SALES_ORDERS_LIMIT` — for the dashboard sales chart's calendar-preset periods, which need a real
- * date-scoped total rather than `useRecentOrders()`'s unscoped last-100-orders sample. Refetches
- * whenever the range changes; pass `""` for both to skip fetching (e.g. an incomplete custom range). */
-export function useSalesOrders(dateFrom: string, dateTo: string) {
+/** Every order within an explicit ["dateFrom","dateTo"] window (both inclusive, "yyyy-MM-dd") — for
+ * the dashboard sales chart, which needs a complete date-scoped total rather than
+ * `useRecentOrders()`'s unscoped last-100-orders sample. `createdBy` limits it to one user's orders
+ * (filtered server-side). Refetches whenever the arguments change; pass `""` for the dates to skip
+ * fetching. */
+export function useSalesOrders(dateFrom: string, dateTo: string, createdBy?: string) {
   const salesOrders = useAppSelector((state) => state.orders.salesOrders)
   const status = useAppSelector((state) => state.orders.salesStatus)
   const dispatch = useAppDispatch()
 
   useEffect(() => {
     if (!dateFrom || !dateTo) return
-    dispatch(fetchSalesOrdersThunk({ dateFrom, dateTo }))
-  }, [dispatch, dateFrom, dateTo])
+    dispatch(fetchSalesOrdersThunk({ dateFrom, dateTo, createdBy }))
+  }, [dispatch, dateFrom, dateTo, createdBy])
 
   return {
     salesOrders,
     isLoading: status === "loading" || status === "idle",
     isError: status === "failed",
-    isPossiblyTruncated: salesOrders.length === SALES_ORDERS_LIMIT,
   }
 }
 
