@@ -62,7 +62,7 @@ function ProductStatusBadge({ status }: { status: Product["status"] }) {
           isActive ? "bg-order-status-teal" : "bg-muted-foreground/40"
         )}
       />
-      <span className="leading-none">{status}</span>
+      <span className="leading-tight">{status}</span>
     </Badge>
   )
 }
@@ -119,7 +119,7 @@ function ShopToggle({
           onCheckedChange={(next) => handleChange(!!next)}
           aria-label={`Show ${product.name} in online shop`}
         />
-        <span className="leading-none">{checked ? "Listed" : "Hidden"}</span>
+        <span className="leading-tight">{checked ? "Listed" : "Hidden"}</span>
       </label>
       {shopProductUrl && (
         <Tooltip>
@@ -210,7 +210,7 @@ function RowActions({
             <>
               <DropdownMenuItem onClick={() => onManageImages(product)}>
                 <ImagesIcon />
-                <span className="leading-none">
+                <span className="leading-tight">
                   Manage images
                   {product.images.length > 0 && (
                     <span className="text-muted-foreground"> · {product.images.length}</span>
@@ -222,7 +222,7 @@ function RowActions({
           )}
           <DropdownMenuItem variant="destructive" onClick={() => onDelete(product)}>
             <Trash2Icon />
-            <span className="leading-none">Delete product</span>
+            <span className="leading-tight">Delete product</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

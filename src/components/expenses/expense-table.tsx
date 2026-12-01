@@ -108,7 +108,7 @@ function RowActions({
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuItem variant="destructive" disabled={!!autoSource} onClick={() => onDelete(expense)}>
             <Trash2Icon />
-            <span className="leading-none">Delete expense</span>
+            <span className="leading-tight">Delete expense</span>
           </DropdownMenuItem>
           {autoSource && (
             <p className="px-2 pt-1 pb-1.5 text-xs text-muted-foreground">
@@ -128,7 +128,7 @@ function AutoBadge({ source }: { source: ExpenseAutoSource }) {
       <TooltipTrigger render={<span />} onClick={stopRowClick}>
         <Badge variant="secondary" className="gap-1.5">
           <span aria-hidden className="size-2 shrink-0 translate-y-px rounded-full bg-order-status-violet" />
-          <span className="leading-none">Auto</span>
+          <span className="leading-tight">Auto</span>
         </Badge>
       </TooltipTrigger>
       <TooltipContent>{AUTO_SOURCE_LABELS[source]}</TooltipContent>

@@ -141,7 +141,7 @@ export function HotProductsCard({ className }: { className?: string }) {
                     <span className="text-xs text-muted-foreground">{count === 1 ? "order" : "orders"}</span>
                   </span>
                   {/* Line 2: category under the name. */}
-                  <span className="col-start-2 truncate text-xs leading-none text-muted-foreground">
+                  <span className="col-start-2 truncate text-xs leading-tight text-muted-foreground">
                     {product.category}
                   </span>
                 </li>

@@ -31,7 +31,7 @@ export function StatusFlowPath({
                 aria-hidden
                 className={cn("size-2 shrink-0 translate-y-px rounded-full", getColors(status).solid)}
               />
-              <span className="leading-none">{getLabel(status)}</span>
+              <span className="leading-tight">{getLabel(status)}</span>
             </li>
           </Fragment>
         ))}

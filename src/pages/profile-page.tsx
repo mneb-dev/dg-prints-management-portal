@@ -37,7 +37,7 @@ function DotBadge({ dotClass, label }: { dotClass: string; label: string }) {
   return (
     <Badge variant="secondary" className="gap-1.5">
       <span aria-hidden className={cn("size-2 shrink-0 translate-y-px rounded-full", dotClass)} />
-      <span className="leading-none">{label}</span>
+      <span className="leading-tight">{label}</span>
     </Badge>
   )
 }
@@ -56,7 +56,7 @@ function RuleCheck({ met, label }: { met: boolean; label: string }) {
       ) : (
         <CircleIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground/50" />
       )}
-      <span className="leading-none">{label}</span>
+      <span className="leading-tight">{label}</span>
       <span className="sr-only">{met ? "(met)" : "(not met)"}</span>
     </li>
   )
@@ -279,7 +279,7 @@ export function ProfilePage() {
               {isProfileDirty && (
                 <span className="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span aria-hidden className="size-2 shrink-0 translate-y-px rounded-full bg-order-status-gold" />
-                  <span className="leading-none">Unsaved changes</span>
+                  <span className="leading-tight">Unsaved changes</span>
                 </span>
               )}
               <Button
@@ -363,7 +363,7 @@ export function ProfilePage() {
                   {passwordsMatch && !passwordErrors.confirmPassword && (
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <CheckIcon aria-hidden className="size-3.5 stroke-3 text-order-status-teal" />
-                      <span className="leading-none">Passwords match</span>
+                      <span className="leading-tight">Passwords match</span>
                     </p>
                   )}
                   <FieldError>{passwordErrors.confirmPassword}</FieldError>

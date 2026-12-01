@@ -596,9 +596,9 @@ function RowActions({
               <DropdownMenuItem disabled={arrangeBlocker !== null} onClick={() => onArrange(order)}>
                 <PackageCheckIcon />
                 <span className="flex flex-col gap-0.5">
-                  <span className="leading-none">Arrange shipment</span>
+                  <span className="leading-tight">Arrange shipment</span>
                   {arrangeBlocker ? (
-                    <span className="text-xs leading-none text-muted-foreground">{arrangeBlocker}</span>
+                    <span className="text-xs leading-tight text-muted-foreground">{arrangeBlocker}</span>
                   ) : null}
                 </span>
               </DropdownMenuItem>
@@ -607,15 +607,15 @@ function RowActions({
               <>
                 <DropdownMenuItem onClick={() => onRequestOR(order)}>
                   <ReceiptTextIcon />
-                  <span className="leading-none">{order.orRequest ? "Update OR request" : "Request OR"}</span>
+                  <span className="leading-tight">{order.orRequest ? "Update OR request" : "Request OR"}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" disabled={isReleaseLocked} onClick={() => onDelete(order)}>
                   <Trash2Icon />
                   <span className="flex flex-col gap-0.5">
-                    <span className="leading-none">Delete order</span>
+                    <span className="leading-tight">Delete order</span>
                     {isReleaseLocked ? (
-                      <span className="text-xs leading-none text-muted-foreground">
+                      <span className="text-xs leading-tight text-muted-foreground">
                         Locked for your role once released
                       </span>
                     ) : null}
@@ -657,7 +657,7 @@ function OrChip({ orRequest, expanded }: { orRequest: NonNullable<Order["orReque
               isIssued ? "bg-status-success" : "bg-status-warning"
             )}
           />
-          <span className="leading-none">OR</span>
+          <span className="leading-tight">OR</span>
         </Badge>
       </TooltipTrigger>
       <TooltipContent>
@@ -773,7 +773,7 @@ function FollowUpChip({ order, expanded }: { order: Order; expanded?: boolean })
       )}
     >
       <BellRingIcon aria-hidden className="size-3 shrink-0 text-order-status-gold" />
-      <span className="leading-none">Follow up · {days}d</span>
+      <span className="leading-tight">Follow up · {days}d</span>
     </Badge>
   )
   if (expanded) return chip

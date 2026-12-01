@@ -207,8 +207,8 @@ export function ChannelMixCard() {
               {/* Total in the donut hole. Sits under the chart (z-10 above) so the hover tooltip is never
                   covered; the hole is transparent, so the label still shows through. */}
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xl leading-none font-semibold tabular-nums">{total.toLocaleString()}</span>
-                <span className="mt-1 text-xs leading-none text-muted-foreground">
+                <span className="text-xl leading-tight font-semibold tabular-nums">{total.toLocaleString()}</span>
+                <span className="mt-1 text-xs leading-tight text-muted-foreground">
                   {total === 1 ? "order" : "orders"}
                 </span>
               </div>
@@ -227,11 +227,11 @@ export function ChannelMixCard() {
                         className="size-2 shrink-0 translate-y-px rounded-full"
                         style={{ backgroundColor: row.fill }}
                       />
-                      <span className="truncate leading-none" title={label}>
+                      <span className="truncate leading-tight" title={label}>
                         {label}
                       </span>
                     </span>
-                    <span className="shrink-0 leading-none font-semibold tabular-nums">{formatPercent(row)}</span>
+                    <span className="shrink-0 leading-tight font-semibold tabular-nums">{formatPercent(row)}</span>
                   </>
                 )
                 const rowClassName = cn(

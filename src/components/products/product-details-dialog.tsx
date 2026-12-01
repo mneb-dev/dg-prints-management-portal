@@ -111,21 +111,21 @@ export function ProductDetailsDialog({
                         isActive ? "bg-order-status-teal" : "bg-muted-foreground/40"
                       )}
                     />
-                    <span className="leading-none">{isActive ? "Available" : "Not available"}</span>
+                    <span className="leading-tight">{isActive ? "Available" : "Not available"}</span>
                   </Badge>
                   {product.showInShop && (
                     <Badge variant="outline">
-                      <span className="leading-none">In online shop</span>
+                      <span className="leading-tight">In online shop</span>
                     </Badge>
                   )}
                   {product.madeToOrder && (
                     <Badge variant="outline">
-                      <span className="leading-none">Made to order</span>
+                      <span className="leading-tight">Made to order</span>
                     </Badge>
                   )}
                   {product.customQuotation && (
                     <Badge variant="outline">
-                      <span className="leading-none">Custom quotation</span>
+                      <span className="leading-tight">Custom quotation</span>
                     </Badge>
                   )}
                 </DialogDescription>
@@ -142,7 +142,7 @@ export function ProductDetailsDialog({
                 <div className="flex items-baseline justify-between gap-3 rounded-xl bg-accent/50 px-4 py-3">
                   <span className="text-sm text-muted-foreground">Starts at</span>
                   <span className="flex items-baseline gap-1.5">
-                    <span className="text-2xl leading-none font-semibold tabular-nums">
+                    <span className="text-2xl leading-tight font-semibold tabular-nums">
                       {formatCurrency(startingPrice)}
                     </span>
                     {startingUnit && <span className="text-xs text-muted-foreground">{startingUnit}</span>}

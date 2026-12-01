@@ -82,7 +82,7 @@ export function NavUser() {
             }
           >
             {avatar}
-            <div className="grid flex-1 gap-1 text-left leading-none group-data-[collapsible=icon]:hidden">
+            <div className="grid flex-1 gap-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
               <span className="truncate text-sm font-medium">{displayName}</span>
               <span className="truncate text-xs text-muted-foreground">{roleLabel}</span>
             </div>
@@ -98,7 +98,7 @@ export function NavUser() {
               <DropdownMenuLabel className="p-0 font-normal">
                 <div className="flex items-center gap-2.5 px-1.5 py-2 text-left">
                   {avatar}
-                  <div className="grid min-w-0 flex-1 gap-1 leading-none">
+                  <div className="grid min-w-0 flex-1 gap-1 leading-tight">
                     <span className="truncate text-sm font-medium text-foreground">{displayName}</span>
                     <span className="truncate text-xs text-muted-foreground">
                       {user?.username ? `@${user.username}` : null}
@@ -121,7 +121,7 @@ export function NavUser() {
                     className={cn(isCurrent && "font-medium [&>svg]:text-primary")}
                   >
                     <item.icon />
-                    <span className="leading-none">{item.label}</span>
+                    <span className="leading-tight">{item.label}</span>
                     {isCurrent ? (
                       <span aria-hidden className="ml-auto size-1.5 shrink-0 rounded-full bg-primary" />
                     ) : null}
@@ -132,7 +132,7 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOutIcon />
-              <span className="leading-none">Log out</span>
+              <span className="leading-tight">Log out</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

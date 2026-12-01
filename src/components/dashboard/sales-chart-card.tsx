@@ -559,7 +559,7 @@ export function SalesChartCard() {
                         className="size-2 shrink-0 translate-y-px rounded-full"
                         style={{ backgroundColor: chipDotColor(status, effectiveCompareBy === "payment") }}
                       />
-                      <span className="leading-none">{name}</span>
+                      <span className="leading-tight">{name}</span>
                       <button
                         type="button"
                         onClick={() => removePaymentStatus(status)}
@@ -581,7 +581,7 @@ export function SalesChartCard() {
                         className="size-2 shrink-0 translate-y-px rounded-full"
                         style={{ backgroundColor: chipDotColor(id, effectiveCompareBy === "creator") }}
                       />
-                      <span className="leading-none">{name}</span>
+                      <span className="leading-tight">{name}</span>
                       <button
                         type="button"
                         onClick={() => removeCreator(id)}

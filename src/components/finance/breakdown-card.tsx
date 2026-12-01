@@ -142,7 +142,7 @@ export function BreakdownCard({
                 </PieChart>
               </ChartContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-[10px] leading-none text-muted-foreground">Total</span>
+                <span className="text-[10px] leading-tight text-muted-foreground">Total</span>
                 <span className="mt-0.5 max-w-18 truncate text-xs leading-tight font-semibold tabular-nums">
                   <Money amount={total} hidden={masked} format={compactCurrency} />
                 </span>
@@ -154,7 +154,7 @@ export function BreakdownCard({
                 <li key={row.name} className="flex items-center justify-between gap-2">
                   <span className="flex min-w-0 items-center gap-2">
                     <span aria-hidden className="size-2 shrink-0 translate-y-px rounded-full" style={{ backgroundColor: row.fill }} />
-                    <span className="truncate leading-none" title={row.name}>
+                    <span className="truncate leading-tight" title={row.name}>
                       {row.name}
                     </span>
                   </span>

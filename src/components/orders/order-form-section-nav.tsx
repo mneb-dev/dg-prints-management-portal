@@ -110,7 +110,7 @@ export function OrderFormSectionNav({ sections }: { sections: OrderFormSection[]
                 )}
               >
                 <SectionMarker state={section.state} />
-                <span className="leading-none">{section.label}</span>
+                <span className="leading-tight">{section.label}</span>
                 {section.state === "optional" ? (
                   <span className="ml-auto text-xs font-normal text-muted-foreground">optional</span>
                 ) : null}

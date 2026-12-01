@@ -134,7 +134,7 @@ export function ShippingAddressFields({
         )}
       >
         <span className="flex flex-col gap-0.5">
-          <span className="text-sm leading-none font-medium">Deliver this order</span>
+          <span className="text-sm leading-tight font-medium">Deliver this order</span>
           <span className="text-xs text-muted-foreground">Add a recipient and shipping address</span>
         </span>
         <Switch checked={enabled} onCheckedChange={(checked) => onEnabledChange(!!checked)} />
@@ -192,7 +192,7 @@ export function ShippingAddressFields({
                 <Field className={sameName ? "opacity-70" : undefined} data-invalid={!!errors?.name}>
                   <div className="flex items-center justify-between gap-2">
                     <FieldLabel htmlFor="shipping-name">Recipient name</FieldLabel>
-                    <label className="flex items-center gap-1.5 text-xs leading-none text-muted-foreground">
+                    <label className="flex items-center gap-1.5 text-xs leading-tight text-muted-foreground">
                       <Switch
                         size="sm"
                         checked={sameName}

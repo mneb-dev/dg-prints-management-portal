@@ -163,7 +163,7 @@ export function PaymentFields({
               {status === "refunded" && <span aria-hidden className="mx-0.5 my-1.5 w-px shrink-0 bg-border" />}
               <Toggle value={status} className={SEGMENT_CLASS}>
                 <PaymentStatusDot status={status} className={SEGMENT_DOT_CLASS} />
-                <span className="leading-none whitespace-nowrap">{PAYMENT_STATUS_LABELS[status]}</span>
+                <span className="leading-tight whitespace-nowrap">{PAYMENT_STATUS_LABELS[status]}</span>
               </Toggle>
             </span>
           ))}

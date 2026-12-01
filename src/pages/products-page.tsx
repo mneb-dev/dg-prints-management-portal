@@ -240,7 +240,7 @@ export function ProductsPage() {
                     status === "Active" ? "bg-order-status-teal" : "bg-muted-foreground/40"
                   )}
                 />
-                <span className="leading-none">{status}</span>
+                <span className="leading-tight">{status}</span>
               </Toggle>
             ))}
           </ToggleGroup>

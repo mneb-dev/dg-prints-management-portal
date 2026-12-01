@@ -73,7 +73,7 @@ function ReleaseAction({
           <DropdownMenuContent align="end" className="min-w-44">
             <DropdownMenuItem variant="destructive" onClick={() => onUndo(row)}>
               <Undo2Icon />
-              <span className="leading-none">Undo release</span>
+              <span className="leading-tight">Undo release</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

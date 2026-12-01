@@ -154,7 +154,7 @@ export function CategoryFormDialog({
                         value === "active" ? "bg-order-status-teal" : "bg-muted-foreground/40"
                       )}
                     />
-                    <span className="leading-none">{value === "active" ? "Active" : "Inactive"}</span>
+                    <span className="leading-tight">{value === "active" ? "Active" : "Inactive"}</span>
                   </Toggle>
                 ))}
               </ToggleGroup>
@@ -196,7 +196,7 @@ export function CategoryFormDialog({
                         aria-hidden
                         className={cn("size-2 shrink-0 translate-y-px rounded-full", getColors(status).solid)}
                       />
-                      <span className="leading-none">{getLabel(status)}</span>
+                      <span className="leading-tight">{getLabel(status)}</span>
                       {locked && <LockIcon aria-hidden className="size-3 opacity-60" />}
                     </ChoiceTile>
                   )

@@ -67,7 +67,7 @@ export function FormStepper({
                 </span>
                 <span
                   className={cn(
-                    "hidden leading-none sm:inline",
+                    "hidden leading-tight sm:inline",
                     isCurrent ? "font-medium text-foreground" : "text-muted-foreground"
                   )}
                 >
