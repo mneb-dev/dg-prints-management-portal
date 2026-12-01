@@ -392,44 +392,51 @@ export const fetchRecentOrdersForRankingThunk = createAsyncThunk<
   }
 )
 
-// Largest pageSize the server's /orders endpoint accepts (ALLOWED_PAGE_SIZES in the sibling server
-// repo's src/routes/pagination.ts). `limit` is avoided on purpose: it forces page 1 and caps at 200.
-const SALES_PAGE_SIZE = 50
-// Safety stop so a runaway range can't fire endless requests (40 × 50 = 2,000 orders).
-const SALES_MAX_PAGES = 40
+/** One order as the dashboard sales chart needs it — only the fields it sums and groups by. */
+export type SalesPoint = {
+  id: string
+  createdAt: string
+  createdBy: string | null
+  status: OrderStatus
+  total: number
+  payment: Pick<Payment, "status" | "balance">
+}
 
-/** Every order within an explicit ["dateFrom","dateTo"] window (both inclusive, "yyyy-MM-dd"),
- * paged through /orders — for the dashboard sales chart, which needs a complete date-scoped total
- * rather than `fetchRecentOrdersForRankingThunk`'s unscoped last-100 sample. `createdBy` narrows it
- * to one user's orders in the database query itself (staff see only their own). Refetches on every
- * call (no `condition` gate). */
+type SalesPointsArgs = { dateFrom: string; dateTo: string; createdBy?: string }
+
+function salesPointsKey({ dateFrom, dateTo, createdBy }: SalesPointsArgs): string {
+  return `${dateFrom}|${dateTo}|${createdBy ?? ""}`
+}
+
+/** Every order created within ["dateFrom","dateTo"] (both inclusive, "yyyy-MM-dd"), slimmed to
+ * `SalesPoint`s by the server's /orders/sales-points — for the dashboard sales chart. `createdBy`
+ * narrows it to one user's orders server-side (staff see only their own). Skipped when the same
+ * range already loaded; an order write clears that (`markOrdersChanged`) so the chart refetches. */
 export const fetchSalesOrdersThunk = createAsyncThunk<
-  Order[],
-  { dateFrom: string; dateTo: string; createdBy?: string },
+  SalesPoint[],
+  SalesPointsArgs,
   { rejectValue: string; state: RootState }
->("orders/fetchSales", async ({ dateFrom, dateTo, createdBy }, { rejectWithValue }) => {
-  try {
-    const orders: Order[] = []
-    for (let page = 1; page <= SALES_MAX_PAGES; page++) {
-      const { data } = await apiClient.get<OrdersListResponse>("/orders", {
-        params: {
-          dateFrom,
-          dateTo,
-          createdBy: createdBy || undefined,
-          page,
-          pageSize: SALES_PAGE_SIZE,
-          sortBy: "created_at",
-          sortDir: "desc",
-        },
+>(
+  "orders/fetchSales",
+  async ({ dateFrom, dateTo, createdBy }, { rejectWithValue }) => {
+    try {
+      const { data } = await apiClient.get<{ items: SalesPoint[] }>("/orders/sales-points", {
+        params: { dateFrom, dateTo, createdBy: createdBy || undefined },
       })
-      orders.push(...data.items)
-      if (data.items.length < SALES_PAGE_SIZE || orders.length >= data.total) break
+      return data.items
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err))
     }
-    return orders
-  } catch (err) {
-    return rejectWithValue(getErrorMessage(err))
+  },
+  {
+    condition: (args, { getState }) => {
+      const { salesKey, salesStatus } = getState().orders
+      const key = salesPointsKey(args)
+      // Same range already loaded or loading — nothing to do.
+      return !(salesKey === key && (salesStatus === "succeeded" || salesStatus === "loading"))
+    },
   }
-})
+)
 
 export const fetchTopCustomersThunk = createAsyncThunk<
   CustomerRankingResponse,
@@ -484,7 +491,7 @@ export type OrderStats = {
 }
 
 /** Whole-dataset order KPI aggregates (status/payment/channel counts, outstanding AR) —
- * powers the dashboard's stat strip and breakdown cards without the last-100-orders cap
+ * powers the sidebar badges and the dashboard's pipeline, payments and breakdown cards without the last-100-orders cap
  * that `fetchRecentOrdersForRankingThunk` is subject to. */
 export const fetchOrderStatsThunk = createAsyncThunk<
   OrderStats,
@@ -621,10 +628,12 @@ type OrdersState = {
   orderStats: OrderStats | null
   orderStatsStatus: "idle" | "loading" | "succeeded" | "failed"
   orderStatsError: string | null
-  salesOrders: Order[]
+  salesOrders: SalesPoint[]
   salesStatus: "idle" | "loading" | "succeeded" | "failed"
   salesError: string | null
   salesLatestRequestId: string | null
+  /** Which range `salesOrders` holds (or is loading); null after an order write, so it refetches. */
+  salesKey: string | null
 }
 
 const initialState: OrdersState = {
@@ -652,6 +661,7 @@ const initialState: OrdersState = {
   salesStatus: "idle",
   salesError: null,
   salesLatestRequestId: null,
+  salesKey: null,
 }
 
 const ordersSlice = createSlice({
@@ -668,6 +678,15 @@ const ordersSlice = createSlice({
       state.orderStatsStatus = "idle"
       state.rankingStatus = "idle"
       state.customerRankingStatus = "idle"
+      state.salesKey = null
+    },
+    /** After an order is created, edited or deleted: marks stale only what an edit can change —
+     * the stats (counts, balances), top customers and the sales chart. The last-100-orders sample
+     * (Hot products / Recent orders) is left alone; it refreshes with the Dashboard's Refresh. */
+    markOrdersChanged(state) {
+      state.orderStatsStatus = "idle"
+      state.customerRankingStatus = "idle"
+      state.salesKey = null
     },
   },
   extraReducers(builder) {
@@ -806,20 +825,22 @@ const ordersSlice = createSlice({
         state.salesStatus = "loading"
         state.salesError = null
         state.salesLatestRequestId = action.meta.requestId
+        state.salesKey = salesPointsKey(action.meta.arg)
       })
       .addCase(fetchSalesOrdersThunk.fulfilled, (state, action) => {
         if (action.meta.requestId !== state.salesLatestRequestId) return
         state.salesStatus = "succeeded"
-        state.salesOrders = action.payload.map(normalizeOrder)
+        state.salesOrders = action.payload
       })
       .addCase(fetchSalesOrdersThunk.rejected, (state, action) => {
         if (action.meta.requestId !== state.salesLatestRequestId) return
         state.salesStatus = "failed"
         state.salesError = action.payload ?? "Failed to load sales data."
+        state.salesKey = null
       })
   },
 })
 
-export const { setOrdersParams, markDashboardStale } = ordersSlice.actions
+export const { setOrdersParams, markDashboardStale, markOrdersChanged } = ordersSlice.actions
 export default ordersSlice.reducer
 export type { OrdersState }

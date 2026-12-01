@@ -15,6 +15,7 @@ import {
   fetchSalesOrdersThunk,
   fetchTopCustomersThunk,
   markDashboardStale,
+  markOrdersChanged,
   searchCustomers,
   saveOrRequestThunk,
   setOrderArrangedThunk,
@@ -40,11 +41,8 @@ export {
 } from "@/lib/orders-slice"
 export {
   CURING_STATUS_NAME,
-  DASHBOARD_EXCLUDED_STATUSES,
   ORDER_TERMINAL_STATUSES,
   canEditOrderMetadata,
-  canReleaseOrder,
-  canRefundOrder,
   formatCuringDuration,
   getCategoryStatusFlowOptions,
   getOrderStatusOptions,
@@ -53,7 +51,6 @@ export {
   isReleaseLockedForRole,
   isTerminalStatus,
 } from "@/lib/order-status"
-export type { OrderStatusOption } from "@/lib/order-status"
 export type {
   CustomerRanking,
   Order,
@@ -72,29 +69,31 @@ export type {
   Payment,
   PaymentMethod,
   PaymentStatus,
-  SelectedOption,
+  SalesPoint,
   ShippingAddress,
   ShippingAddressParts,
-  StatusAging,
 } from "@/lib/orders-slice"
+
+/** The parts of an order the money helpers read — a full `Order` or a sales-chart `SalesPoint`. */
+type OrderAmounts = { total: number; payment: Pick<Payment, "status" | "balance"> }
 
 /** What's still owed on an order — 0 for statuses that can't carry a balance (paid/refunded).
  * Shared by the Orders table and the dashboard's Recent orders "₱X due" line. */
-export function getAmountDue(order: Order): number {
+export function getAmountDue(order: OrderAmounts): number {
   const { status, balance } = order.payment
   return status === "paid" || status === "refunded" ? 0 : Math.max(0, balance)
 }
 
 /** Money actually collected on an order: the full total once paid, only the deposit while partially
  *  paid, nothing while unpaid or after a refund. Mirrors getAmountDue so the two always add up. */
-export function getAmountCollected(order: Order): number {
+export function getAmountCollected(order: OrderAmounts): number {
   const { status } = order.payment
   if (status === "unpaid" || status === "refunded") return 0
   return Math.max(order.total - getAmountDue(order), 0)
 }
 
 /** Channel the server stamps on orders placed through the online shop's checkout. */
-export const ONLINE_SHOP_CHANNEL = "Online shop"
+const ONLINE_SHOP_CHANNEL = "Online shop"
 
 /** Who to credit for "Created by" / "Updated by": the staff member's name, "Online shop" for a
  *  shop order no staff member has touched yet, otherwise "Unknown user". */
@@ -185,20 +184,22 @@ export function useRecentOrders() {
   }
 }
 
-/** Every order within an explicit ["dateFrom","dateTo"] window (both inclusive, "yyyy-MM-dd") — for
- * the dashboard sales chart, which needs a complete date-scoped total rather than
- * `useRecentOrders()`'s unscoped last-100-orders sample. `createdBy` limits it to one user's orders
- * (filtered server-side). Refetches whenever the arguments change; pass `""` for the dates to skip
- * fetching. */
+/** Every order created within ["dateFrom","dateTo"] (both inclusive, "yyyy-MM-dd"), as slim
+ * `SalesPoint`s — for the dashboard sales chart, which needs a complete date-scoped total rather
+ * than `useRecentOrders()`'s unscoped last-100-orders sample. `createdBy` limits it to one user's
+ * orders (filtered server-side). Cached: coming back to the Dashboard doesn't refetch the same
+ * range; an order write or the Dashboard's Refresh clears it. Pass `""` for the dates to skip. */
 export function useSalesOrders(dateFrom: string, dateTo: string, createdBy?: string) {
   const salesOrders = useAppSelector((state) => state.orders.salesOrders)
   const status = useAppSelector((state) => state.orders.salesStatus)
+  // Re-runs the effect when a write clears the cache key; the thunk's condition skips it otherwise.
+  const salesKey = useAppSelector((state) => state.orders.salesKey)
   const dispatch = useAppDispatch()
 
   useEffect(() => {
     if (!dateFrom || !dateTo) return
     dispatch(fetchSalesOrdersThunk({ dateFrom, dateTo, createdBy }))
-  }, [dispatch, dateFrom, dateTo, createdBy])
+  }, [dispatch, dateFrom, dateTo, createdBy, salesKey])
 
   return {
     salesOrders,
@@ -208,7 +209,7 @@ export function useSalesOrders(dateFrom: string, dateTo: string, createdBy?: str
 }
 
 /** Whole-dataset order KPI aggregates (status/payment/channel counts, outstanding AR),
- * fetched once per session — for dashboard cards/stat strip that need true totals rather
+ * fetched once per session (and again after an order write) — for the sidebar badges and dashboard cards that need true totals rather
  * than a last-100-orders sample. See `useRecentOrders()` for cards that need real row data. */
 export function useOrderStats() {
   const stats = useAppSelector((state) => state.orders.orderStats)
@@ -235,8 +236,7 @@ export function useOrderStats() {
 export function useCustomerRankings() {
   const rankings = useAppSelector((state) => state.orders.customerRankings)
   const status = useAppSelector((state) => state.orders.customerRankingStatus)
-  // `?? null` covers orders state rehydrated from localStorage before this field existed.
-  const windowDays = useAppSelector((state) => state.orders.customerRankingWindowDays ?? null)
+  const windowDays = useAppSelector((state) => state.orders.customerRankingWindowDays)
   const dispatch = useAppDispatch()
 
   useEffect(() => {
@@ -349,12 +349,13 @@ export function useOrder(id: string | undefined) {
 export function useOrderActions() {
   const dispatch = useAppDispatch()
 
-  // The cached customer ranking (phone/shipping used to auto-fill the order form when a
-  // suggested customer is picked) is fetched once per session — without this, creating or
-  // editing an order wouldn't be reflected there until the whole app reloaded, so picking the
-  // same customer again later in the same session could auto-fill stale contact info.
+  // After a write: refresh what an order change affects — the stats (sidebar badge, dashboard
+  // counts/balances; refetched by the always-mounted useOrderStats), the cached customer ranking
+  // (used to auto-fill the order form, so picking the same customer later doesn't fill stale
+  // contact info) and the sales chart (refetched next time it's shown). The last-100-orders sample
+  // isn't refetched on every edit — it refreshes with the Dashboard's Refresh button.
   function refreshCustomerRankings() {
-    dispatch(markDashboardStale())
+    dispatch(markOrdersChanged())
     dispatch(fetchTopCustomersThunk())
   }
 

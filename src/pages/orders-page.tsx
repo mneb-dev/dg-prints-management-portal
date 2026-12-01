@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { format, parseISO } from "date-fns"
 import {
   ArrowUpDownIcon,
@@ -15,8 +15,6 @@ import { toast } from "sonner"
 import { ArrangeOrderDialog } from "@/components/orders/arrange-order-dialog"
 import { CancelOrderDialog } from "@/components/orders/cancel-order-dialog"
 import { CheckOnlinePaymentDialog } from "@/components/orders/check-online-payment-dialog"
-import { SpxExportDialog } from "@/components/orders/spx-export-dialog"
-import { SpxBookingsImportDialog } from "@/components/orders/spx-bookings-import-dialog"
 import { DeleteOrderDialog } from "@/components/orders/delete-order-dialog"
 import { OrderDetailsSheet } from "@/components/orders/order-details-sheet"
 import { OrderTable } from "@/components/orders/order-table"
@@ -69,6 +67,16 @@ import {
   type PaymentStatus,
 } from "@/lib/orders"
 
+// The SPX bulk tools (and the spreadsheet code they bring) load only when one is opened.
+const SpxExportDialog = lazy(() =>
+  import("@/components/orders/spx-export-dialog").then((module) => ({ default: module.SpxExportDialog }))
+)
+const SpxBookingsImportDialog = lazy(() =>
+  import("@/components/orders/spx-bookings-import-dialog").then((module) => ({
+    default: module.SpxBookingsImportDialog,
+  }))
+)
+
 const ANY_STATUS = "All Statuses"
 const ANY_PAYMENT_STATUS = "All Payment Statuses"
 const ANY_CATEGORY = "All Categories"
@@ -97,6 +105,40 @@ function formatDateRangeChip(from: string, to: string): string {
     return `${format(parseISO(from), sameYear ? "MMM d" : "MMM d, yyyy")} – ${fmt(to)}`
   }
   return from ? `From ${fmt(from)}` : `Until ${fmt(to)}`
+}
+
+/** The Orders search box. Holds its own text so a keystroke only re-renders this input, not the
+ * page and its table; the debounced value is committed to the list params. Remounted (by key)
+ * with an empty `initialValue` to clear it. */
+function OrdersSearchInput({
+  initialValue,
+  committedSearch,
+  onCommit,
+  disabled,
+}: {
+  initialValue: string
+  committedSearch: string
+  onCommit: (search: string) => void
+  disabled: boolean
+}) {
+  const [value, setValue] = useState(initialValue)
+  const debounced = useDebouncedValue(value, 400)
+
+  useEffect(() => {
+    if (debounced !== committedSearch) onCommit(debounced)
+    // Only when the debounced text settles — committedSearch/onCommit change identity as a result.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced])
+
+  return (
+    <FilterSearchInput
+      value={value}
+      onChange={setValue}
+      placeholder="Search order #, customer, shipping, notes..."
+      disabled={disabled}
+      className="sm:min-w-56"
+    />
+  )
 }
 
 export function OrdersPage() {
@@ -156,8 +198,10 @@ export function OrdersPage() {
     const creator = creatorOptions.find((candidate) => candidate.id === id)
     return creator ? creatorLabel(creator) : id
   }
-  const [searchInput, setSearchInput] = useState(params.search)
-  const debouncedSearch = useDebouncedValue(searchInput, 400)
+  // The search box keeps its own text (see OrdersSearchInput) so typing doesn't re-render the whole
+  // table; bumping this key remounts it empty when filters are cleared from elsewhere.
+  const [searchBoxKey, setSearchBoxKey] = useState(0)
+  const resetSearchBox = () => setSearchBoxKey((key) => key + 1)
   const [checkPaymentOpen, setCheckPaymentOpen] = useState(false)
   const [spxExportOpen, setSpxExportOpen] = useState(false)
   const [trackingImportOpen, setTrackingImportOpen] = useState(false)
@@ -177,12 +221,20 @@ export function OrdersPage() {
   const [isSavingOrRequest, setIsSavingOrRequest] = useState(false)
   const [isSavingArranged, setIsSavingArranged] = useState(false)
 
-  useEffect(() => {
-    if (debouncedSearch !== params.search) {
-      setParams({ search: debouncedSearch, page: 1 })
+  // A row action's result already replaced that row in the list (orders-slice reducers), so the
+  // whole page only needs reloading when the change could move the row or drop it out: a status,
+  // payment, shipment or OR filter is active, or the list is sorted by last status change.
+  function refetchIfListMayChange() {
+    if (
+      params.status ||
+      params.paymentStatus ||
+      params.arranged ||
+      params.hasOr ||
+      params.sortBy === "status_updated_at"
+    ) {
+      refetch()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch])
+  }
 
   async function handleConfirmCancel(order: Order) {
     setIsCancelling(true)
@@ -190,7 +242,7 @@ export function OrdersPage() {
       await setOrderStatus(order.id, "cancelled")
       toast.success("Order cancelled.")
       setCancellingOrder(null)
-      refetch()
+      refetchIfListMayChange()
     } catch (err) {
       toast.error(typeof err === "string" ? err : "Failed to cancel order.")
     } finally {
@@ -209,7 +261,7 @@ export function OrdersPage() {
       await setOrderArranged(order.id, arranged)
       toast.success(arranged ? "Marked as arranged." : "Marked as not arranged.")
       setArrangingOrder(null)
-      refetch()
+      refetchIfListMayChange()
     } catch (err) {
       toast.error(typeof err === "string" ? err : "Failed to update shipment.")
     } finally {
@@ -223,7 +275,7 @@ export function OrdersPage() {
       await setOrderStatus(order.id, "refunded")
       toast.success("Order refunded.")
       setRefundingOrder(null)
-      refetch()
+      refetchIfListMayChange()
     } catch (err) {
       toast.error(typeof err === "string" ? err : "Failed to refund order.")
     } finally {
@@ -237,7 +289,7 @@ export function OrdersPage() {
       await setOrderStatus(order.id, "returned")
       toast.success("Order returned.")
       setReturningOrder(null)
-      refetch()
+      refetchIfListMayChange()
     } catch (err) {
       toast.error(typeof err === "string" ? err : "Failed to return order.")
     } finally {
@@ -252,7 +304,7 @@ export function OrdersPage() {
       toast.success("Payment updated.")
       setPayingOrder(null)
       setPayingTargetStatus(null)
-      refetch()
+      refetchIfListMayChange()
     } catch (err) {
       toast.error(typeof err === "string" ? err : "Failed to update payment.")
     } finally {
@@ -280,7 +332,7 @@ export function OrdersPage() {
       await saveOrRequest(order.id, input)
       toast.success(order.orRequest ? "OR request updated." : "OR request saved.")
       setRequestingOrOrder(null)
-      refetch()
+      refetchIfListMayChange()
     } catch (err) {
       toast.error(typeof err === "string" ? err : "Failed to save OR request.")
     } finally {
@@ -312,7 +364,7 @@ export function OrdersPage() {
     params.sortDir !== "desc"
 
   function clearFilters() {
-    setSearchInput("")
+    resetSearchBox()
     setParams(DEFAULT_ORDERS_PARAMS)
   }
 
@@ -321,7 +373,7 @@ export function OrdersPage() {
       key: "search",
       label: `Search: "${params.search}"`,
       onRemove: () => {
-        setSearchInput("")
+        resetSearchBox()
         setParams({ search: "", page: 1 })
       },
     },
@@ -408,7 +460,7 @@ export function OrdersPage() {
       <PartialPaymentsBanner
         isFiltered={params.paymentStatus === "partially_paid"}
         onShow={() => {
-          setSearchInput("")
+          resetSearchBox()
           setParams({
             ...DEFAULT_ORDERS_PARAMS,
             pageSize: params.pageSize,
@@ -421,12 +473,12 @@ export function OrdersPage() {
       />
 
       <FilterToolbar className="gap-2">
-        <FilterSearchInput
-          value={searchInput}
-          onChange={setSearchInput}
-          placeholder="Search order #, customer, shipping, notes..."
+        <OrdersSearchInput
+          key={searchBoxKey}
+          initialValue={searchBoxKey === 0 ? params.search : ""}
+          committedSearch={params.search}
+          onCommit={(search) => setParams({ search, page: 1 })}
           disabled={isLoading || isError}
-          className="sm:min-w-56"
         />
 
         <ResponsiveFilters activeCount={secondaryFilterCount} onClearAll={hasActiveFilters ? clearFilters : undefined} disabled={isLoading || isError}>
@@ -805,18 +857,20 @@ export function OrdersPage() {
       {canManage && (
         <CheckOnlinePaymentDialog open={checkPaymentOpen} onOpenChange={setCheckPaymentOpen} onOrderCreated={refetch} />
       )}
-      {canUseSpxBulk && spxExportOpen && (
-        <SpxExportDialog
-          onOpenChange={setSpxExportOpen}
-          onArrange={async (orderIds) => {
-            await Promise.all(orderIds.map((id) => setOrderArranged(id, true)))
-            refetch()
-          }}
-        />
-      )}
-      {canUseSpxBulk && trackingImportOpen && (
-        <SpxBookingsImportDialog onOpenChange={setTrackingImportOpen} onImported={refetch} />
-      )}
+      <Suspense fallback={null}>
+        {canUseSpxBulk && spxExportOpen && (
+          <SpxExportDialog
+            onOpenChange={setSpxExportOpen}
+            onArrange={async (orderIds) => {
+              await Promise.all(orderIds.map((id) => setOrderArranged(id, true)))
+              refetch()
+            }}
+          />
+        )}
+        {canUseSpxBulk && trackingImportOpen && (
+          <SpxBookingsImportDialog onOpenChange={setTrackingImportOpen} onImported={refetch} />
+        )}
+      </Suspense>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 import { apiClient } from "@/lib/api-client"
 import { getErrorMessage } from "@/lib/api-error"
 import type { OrderStatus } from "@/lib/orders-slice"
+import type { RootState } from "@/lib/store"
 
 export type CommonSize = {
   width: number
@@ -27,7 +28,13 @@ export type CategoryInput = {
   commonSizes: CommonSize[]
 }
 
-export const fetchCategoriesThunk = createAsyncThunk<Category[], void, { rejectValue: string }>(
+// `condition` dedupes the request when several components mount together (see
+// order-statuses-slice.ts): the facade's `status === "idle"` check alone races.
+export const fetchCategoriesThunk = createAsyncThunk<
+  Category[],
+  void,
+  { rejectValue: string; state: RootState }
+>(
   "categories/fetchAll",
   async (_arg, { rejectWithValue }) => {
     try {
@@ -36,6 +43,9 @@ export const fetchCategoriesThunk = createAsyncThunk<Category[], void, { rejectV
     } catch (err) {
       return rejectWithValue(getErrorMessage(err))
     }
+  },
+  {
+    condition: (_arg, { getState }) => getState().categories.status === "idle",
   }
 )
 
