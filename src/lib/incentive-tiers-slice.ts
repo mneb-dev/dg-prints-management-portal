@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 
 import { apiClient } from "@/lib/api-client"
 import { getErrorMessage } from "@/lib/api-error"
+import type { RootState } from "@/lib/store"
 
 export type IncentiveTier = {
   id: string
@@ -11,7 +12,13 @@ export type IncentiveTier = {
   updatedAt: string
 }
 
-export const fetchIncentiveTiersThunk = createAsyncThunk<IncentiveTier[], void, { rejectValue: string }>(
+// `condition` dedupes the request when several components mount together (see
+// order-statuses-slice.ts): the facade's `status === "idle"` check alone races.
+export const fetchIncentiveTiersThunk = createAsyncThunk<
+  IncentiveTier[],
+  void,
+  { rejectValue: string; state: RootState }
+>(
   "incentiveTiers/fetchAll",
   async (_arg, { rejectWithValue }) => {
     try {
@@ -20,6 +27,9 @@ export const fetchIncentiveTiersThunk = createAsyncThunk<IncentiveTier[], void, 
     } catch (err) {
       return rejectWithValue(getErrorMessage(err))
     }
+  },
+  {
+    condition: (_arg, { getState }) => getState().incentiveTiers.status === "idle",
   }
 )
 

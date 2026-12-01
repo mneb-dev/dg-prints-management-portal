@@ -156,10 +156,6 @@ export function areaRateEntry(
   return compatible.reduce((min, entry) => (entry.price < min.price ? entry : min))
 }
 
-export function showsDimensionInputs(resolution: PricingResolution): boolean {
-  return resolution.kind === "auto" && resolution.entry.unit === "sq.ft."
-}
-
 export function computeLineTotal(item: Pick<OrderItem, "pricing" | "quantity">): number {
   const { pricing, quantity } = item
   switch (pricing.pricingType) {

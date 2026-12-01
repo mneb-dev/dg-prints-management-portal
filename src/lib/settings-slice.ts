@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 
 import { apiClient } from "@/lib/api-client"
 import { getErrorMessage } from "@/lib/api-error"
+import type { RootState } from "@/lib/store"
 
 /** Online shop shipping fee per island group, picked from the buyer's province at checkout. */
 export type ShippingRates = { luzon: number; visayas: number; mindanao: number }
@@ -43,7 +44,9 @@ export type AppSettingsInput = Partial<
   >
 >
 
-export const fetchSettingsThunk = createAsyncThunk<AppSettings, void, { rejectValue: string }>(
+// `condition` dedupes the request when several components mount together — the Settings page and
+// its cards all read settings (see order-statuses-slice.ts): the facade's idle check alone races.
+export const fetchSettingsThunk = createAsyncThunk<AppSettings, void, { rejectValue: string; state: RootState }>(
   "settings/fetch",
   async (_arg, { rejectWithValue }) => {
     try {
@@ -52,6 +55,9 @@ export const fetchSettingsThunk = createAsyncThunk<AppSettings, void, { rejectVa
     } catch (err) {
       return rejectWithValue(getErrorMessage(err))
     }
+  },
+  {
+    condition: (_arg, { getState }) => getState().settings.status === "idle",
   }
 )
 

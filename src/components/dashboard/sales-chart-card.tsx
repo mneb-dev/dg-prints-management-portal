@@ -52,7 +52,7 @@ import { useAuth } from "@/lib/auth"
 import { ORDER_TERMINAL_STATUSES } from "@/lib/order-status"
 import { getAmountCollected, useSalesOrders } from "@/lib/orders"
 import { MASKED_AMOUNT, useSalesVisibility } from "@/lib/sales-visibility"
-import type { Order, PaymentStatus } from "@/lib/orders"
+import type { PaymentStatus, SalesPoint as SaleOrder } from "@/lib/orders"
 import { PAYMENT_STATUS_LABELS } from "@/components/orders/payment-status-badge"
 import { useUserOptions } from "@/lib/users"
 import type { UserOption } from "@/lib/users"
@@ -101,11 +101,11 @@ function currentMonthRange(now: Date): PeriodRange {
 // Money actually collected (getAmountCollected: full total when paid, the deposit when partially
 // paid, nothing when unpaid). Cancelled/refunded/returned orders are excluded so a refund drops out
 // of sales immediately — same predicate Finance's finance_summary() uses for revenue.
-function collectedAmount(order: Order): number {
+function collectedAmount(order: SaleOrder): number {
   return ORDER_TERMINAL_STATUSES.includes(order.status) ? 0 : getAmountCollected(order)
 }
 
-function sumOrdersInRange(orders: Order[], start: Date, end: Date): number {
+function sumOrdersInRange(orders: SaleOrder[], start: Date, end: Date): number {
   return orders.reduce((sum, order) => {
     const createdAt = new Date(order.createdAt)
     return isWithinInterval(createdAt, { start, end }) ? sum + collectedAmount(order) : sum
@@ -120,14 +120,14 @@ function buildDailyBuckets(range: PeriodRange): Bucket[] {
   }))
 }
 
-function buildSeries(orders: Order[], buckets: Bucket[]): SalesPoint[] {
+function buildSeries(orders: SaleOrder[], buckets: Bucket[]): SalesPoint[] {
   return buckets.map((bucket) => ({
     label: bucket.label,
     total: sumOrdersInRange(orders, bucket.start, bucket.end),
   }))
 }
 
-function buildCreatorSeries(orders: Order[], buckets: Bucket[], creatorIds: string[]): SalesPoint[] {
+function buildCreatorSeries(orders: SaleOrder[], buckets: Bucket[], creatorIds: string[]): SalesPoint[] {
   return buckets.map((bucket) => {
     const point: SalesPoint = { label: bucket.label }
     for (const id of creatorIds) {
@@ -142,7 +142,7 @@ function buildCreatorSeries(orders: Order[], buckets: Bucket[], creatorIds: stri
 }
 
 function buildPaymentStatusSeries(
-  orders: Order[],
+  orders: SaleOrder[],
   buckets: Bucket[],
   statuses: CollectedPaymentStatus[]
 ): SalesPoint[] {
@@ -194,7 +194,7 @@ function TrendIcon({ kind }: { kind: TrendKind }) {
 
 // Default "Compare by staff" lines when no one is explicitly picked: the creators who collected the
 // most in the (already filtered) period, so the chart opens on the people who actually moved revenue.
-function topCreatorIds(orders: Order[], limit: number): string[] {
+function topCreatorIds(orders: SaleOrder[], limit: number): string[] {
   const totals = new Map<string, number>()
   for (const order of orders) {
     if (order.createdBy == null) continue
@@ -289,8 +289,8 @@ export function SalesChartCard() {
   const activeUserOptions = userOptions.filter((user) => user.status === "active")
 
   const { currentOrders, previousOrders } = useMemo(() => {
-    const current: Order[] = []
-    const previous: Order[] = []
+    const current: SaleOrder[] = []
+    const previous: SaleOrder[] = []
     for (const order of salesOrders) {
       const createdAt = new Date(order.createdAt)
       ;(createdAt >= range.currentStart ? current : previous).push(order)

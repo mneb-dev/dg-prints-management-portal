@@ -1,23 +1,32 @@
+import { lazy } from "react"
 import { Navigate, Route, Routes } from "react-router-dom"
 
 import { AppLayout } from "@/layouts/app-layout"
 import { ProtectedRoute, PublicOnlyRoute } from "@/lib/route-guards"
-import { CalculatorPage } from "@/pages/calculator-page"
-import { CreateOrderPage } from "@/pages/create-order-page"
 import { DashboardPage } from "@/pages/dashboard-page"
-import { EditOrderPage } from "@/pages/edit-order-page"
-import { ExpensesPage } from "@/pages/expenses-page"
-import { FinancePage } from "@/pages/finance-page"
-import { IncentivesPage } from "@/pages/incentives-page"
 import { LoginPage } from "@/pages/login-page"
 import { NotFoundPage } from "@/pages/not-found-page"
-import { OrderDetailsPage } from "@/pages/order-details-page"
-import { OrdersPage } from "@/pages/orders-page"
-import { ProductsPage } from "@/pages/products-page"
-import { ProfilePage } from "@/pages/profile-page"
-import { RecurringExpensesPage } from "@/pages/recurring-expenses-page"
-import { SettingsPage } from "@/pages/settings-page"
-import { UsersPage } from "@/pages/users-page"
+
+// Every other page is split into its own chunk and downloaded the first time it's opened (the
+// Suspense fallback lives in AppLayout). Login and Dashboard stay in the main bundle: they're the
+// first screens anyone sees.
+function lazyPage<K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) {
+  return lazy(() => load().then((module) => ({ default: module[name] })))
+}
+
+const CalculatorPage = lazyPage(() => import("@/pages/calculator-page"), "CalculatorPage")
+const CreateOrderPage = lazyPage(() => import("@/pages/create-order-page"), "CreateOrderPage")
+const EditOrderPage = lazyPage(() => import("@/pages/edit-order-page"), "EditOrderPage")
+const ExpensesPage = lazyPage(() => import("@/pages/expenses-page"), "ExpensesPage")
+const FinancePage = lazyPage(() => import("@/pages/finance-page"), "FinancePage")
+const IncentivesPage = lazyPage(() => import("@/pages/incentives-page"), "IncentivesPage")
+const OrderDetailsPage = lazyPage(() => import("@/pages/order-details-page"), "OrderDetailsPage")
+const OrdersPage = lazyPage(() => import("@/pages/orders-page"), "OrdersPage")
+const ProductsPage = lazyPage(() => import("@/pages/products-page"), "ProductsPage")
+const ProfilePage = lazyPage(() => import("@/pages/profile-page"), "ProfilePage")
+const RecurringExpensesPage = lazyPage(() => import("@/pages/recurring-expenses-page"), "RecurringExpensesPage")
+const SettingsPage = lazyPage(() => import("@/pages/settings-page"), "SettingsPage")
+const UsersPage = lazyPage(() => import("@/pages/users-page"), "UsersPage")
 
 function App() {
   return (

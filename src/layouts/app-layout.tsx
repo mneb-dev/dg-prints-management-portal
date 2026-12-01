@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { Suspense, useEffect } from "react"
 import { Link, Outlet, useLocation } from "react-router-dom"
 
 import { AppSidebar } from "@/components/app-sidebar"
@@ -13,6 +13,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
 import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { useAuth } from "@/lib/auth"
@@ -21,6 +22,16 @@ import { NavGuardProvider } from "@/lib/nav-guard"
 import { useOrderChannels } from "@/lib/order-channels"
 import { usePaymentMethods } from "@/lib/payment-methods"
 import { useSettings } from "@/lib/settings"
+
+/** Placeholder while a lazy-loaded page's code downloads: a title line and a content block. */
+function PageLoading() {
+  return (
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading page">
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-64 w-full" />
+    </div>
+  )
+}
 
 export function AppLayout() {
   const location = useLocation()
@@ -83,7 +94,10 @@ export function AppLayout() {
               </div>
             </header>
             <div className="mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-4 p-4 md:p-6">
-              <Outlet />
+              {/* Pages are lazy-loaded (App.tsx); this shows while a page's code downloads. */}
+              <Suspense fallback={<PageLoading />}>
+                <Outlet />
+              </Suspense>
             </div>
           </SidebarInset>
         </SidebarProvider>

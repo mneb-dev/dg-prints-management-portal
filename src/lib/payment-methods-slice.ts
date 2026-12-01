@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 
 import { apiClient } from "@/lib/api-client"
 import { getErrorMessage } from "@/lib/api-error"
+import type { RootState } from "@/lib/store"
 
 export type PaymentMethodItem = {
   id: string
@@ -12,18 +13,26 @@ export type PaymentMethodItem = {
   updatedAt: string
 }
 
+// `condition` dedupes the request when several components mount together (see
+// order-statuses-slice.ts): the facade's `status === "idle"` check alone races.
 export const fetchPaymentMethodsThunk = createAsyncThunk<
   PaymentMethodItem[],
   void,
-  { rejectValue: string }
->("paymentMethods/fetchAll", async (_arg, { rejectWithValue }) => {
-  try {
-    const { data } = await apiClient.get<PaymentMethodItem[]>("/payment-methods")
-    return data
-  } catch (err) {
-    return rejectWithValue(getErrorMessage(err))
+  { rejectValue: string; state: RootState }
+>(
+  "paymentMethods/fetchAll",
+  async (_arg, { rejectWithValue }) => {
+    try {
+      const { data } = await apiClient.get<PaymentMethodItem[]>("/payment-methods")
+      return data
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err))
+    }
+  },
+  {
+    condition: (_arg, { getState }) => getState().paymentMethods.status === "idle",
   }
-})
+)
 
 export const createPaymentMethodThunk = createAsyncThunk<
   PaymentMethodItem,

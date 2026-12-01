@@ -18,10 +18,6 @@ export function getSystemTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
 }
 
-export function resolveTheme(preference: ThemePreference): Theme {
-  return preference === "system" ? getSystemTheme() : preference
-}
-
 // Mirrors the pre-paint script in index.html, which reads the same key before React mounts so
 // there's no flash of the wrong theme.
 function getInitialTheme(): ThemePreference {

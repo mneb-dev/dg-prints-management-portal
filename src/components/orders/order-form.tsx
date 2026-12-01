@@ -483,9 +483,10 @@ export function OrderForm({
   const [loadedDraftId, setLoadedDraftId] = useState<string | null>(null)
   const [baselineFields, setBaselineFields] = useState<OrderDraftFields>(() => buildCurrentFields())
 
-  const isDirty =
-    JSON.stringify(toComparableFields(buildCurrentFields())) !==
-    JSON.stringify(toComparableFields(baselineFields))
+  // The baseline only changes when an order/draft loads or is saved, so it's serialized once per
+  // change rather than on every keystroke.
+  const baselineJson = useMemo(() => JSON.stringify(toComparableFields(baselineFields)), [baselineFields])
+  const isDirty = JSON.stringify(toComparableFields(buildCurrentFields())) !== baselineJson
 
   function clearError(key: string) {
     setErrors((prev) => {
@@ -572,9 +573,15 @@ export function OrderForm({
     shippingErrorKeys.forEach(clearError)
   }
 
-  const activeProducts = products
-    .filter((product) => product.status === "Active")
-    .sort((a, b) => Number(hotProductIds.has(b.id)) - Number(hotProductIds.has(a.id)))
+  // Filtering + sorting the whole catalog only when it (or the hot list) changes, not per keystroke.
+  const activeProducts = useMemo(
+    () =>
+      products
+        .filter((product) => product.status === "Active")
+        .sort((a, b) => Number(hotProductIds.has(b.id)) - Number(hotProductIds.has(a.id))),
+    [products, hotProductIds]
+  )
+  const productById = useMemo(() => new Map(products.map((product) => [product.id, product])), [products])
 
   const activeUserOptions = userOptions.filter((user) => user.status === "active")
 
@@ -809,16 +816,22 @@ export function OrderForm({
     return () => setGuard(null)
   }, [isDirty, setGuard])
 
-  const resolvedItems = items.map((draft) => {
-    const product = products.find((candidate) => candidate.id === draft.productId) ?? null
-    const isMissingProduct = !!order && !!draft.productId && !product
-    const computed = computeLineItemPricing(draft, product)
-    const frozenOriginal = isMissingProduct
-      ? order?.items.find((candidate) => candidate.id === draft.originalItemId)
-      : undefined
-    const lineTotal = isMissingProduct ? (frozenOriginal?.lineTotal ?? 0) : computed.lineTotal
-    return { draft, product, computed, isMissingProduct, frozenOriginal, lineTotal }
-  })
+  // Line pricing is recomputed only when the items (or the catalog/order) change — typing in the
+  // customer or shipping fields no longer re-prices every line.
+  const resolvedItems = useMemo(
+    () =>
+      items.map((draft) => {
+        const product = productById.get(draft.productId) ?? null
+        const isMissingProduct = !!order && !!draft.productId && !product
+        const computed = computeLineItemPricing(draft, product)
+        const frozenOriginal = isMissingProduct
+          ? order?.items.find((candidate) => candidate.id === draft.originalItemId)
+          : undefined
+        const lineTotal = isMissingProduct ? (frozenOriginal?.lineTotal ?? 0) : computed.lineTotal
+        return { draft, product, computed, isMissingProduct, frozenOriginal, lineTotal }
+      }),
+    [items, productById, order]
+  )
 
   const subtotal = resolvedItems.reduce((sum, resolved) => sum + resolved.lineTotal, 0)
   // A typed name that matches a known customer (case-insensitive, same lookup the suggestion pick
@@ -843,24 +856,32 @@ export function OrderForm({
     0
   )
 
-  const summaryItems: LineItemSummary[] = resolvedItems.map((resolved) => ({
-    id: resolved.draft.id,
-    product: resolved.product,
-    optionValues: resolved.draft.optionValues,
-    pricing: resolved.computed.pricing,
-    quantity: Math.max(1, Math.round(Number(resolved.draft.quantity) || 1)),
-    lineTotal: resolved.lineTotal,
-    stickerQuotation: resolved.computed.stickerQuotationSnapshot,
-    notes: resolved.draft.notes,
-  }))
-  const summaryCopyText = buildOrderSummaryCopyText({
-    items: summaryItems,
-    discount: discountNum,
-    additionalFees: additionalFeesNum,
-    layoutFee: layoutFeeNum,
-    shippingFee: shippingFeeNum,
-    notes,
-  })
+  const summaryItems: LineItemSummary[] = useMemo(
+    () =>
+      resolvedItems.map((resolved) => ({
+        id: resolved.draft.id,
+        product: resolved.product,
+        optionValues: resolved.draft.optionValues,
+        pricing: resolved.computed.pricing,
+        quantity: Math.max(1, Math.round(Number(resolved.draft.quantity) || 1)),
+        lineTotal: resolved.lineTotal,
+        stickerQuotation: resolved.computed.stickerQuotationSnapshot,
+        notes: resolved.draft.notes,
+      })),
+    [resolvedItems]
+  )
+  const summaryCopyText = useMemo(
+    () =>
+      buildOrderSummaryCopyText({
+        items: summaryItems,
+        discount: discountNum,
+        additionalFees: additionalFeesNum,
+        layoutFee: layoutFeeNum,
+        shippingFee: shippingFeeNum,
+        notes,
+      }),
+    [summaryItems, discountNum, additionalFeesNum, layoutFeeNum, shippingFeeNum, notes]
+  )
 
   function handleCopySummary() {
     if (summaryCopyText) copyToClipboard(summaryCopyText)

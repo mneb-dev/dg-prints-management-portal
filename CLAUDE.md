@@ -23,6 +23,7 @@ There is no test runner configured yet.
 - **Linting**: Oxlint (not ESLint) configured via `.oxlintrc.json`, currently with plugins `react`, `typescript`, `oxc` and rules for `react/rules-of-hooks` and `react/only-export-components`. Type-aware linting is not yet enabled (would require `oxlint-tsgolint` and `"options": { "typeAware": true }` in that config).
 - **TypeScript project structure**: split config via `tsconfig.json` (solution file) referencing `tsconfig.app.json` (app source) and `tsconfig.node.json` (Vite config/tooling) — standard Vite `react-ts` template layout.
 - **Entry point**: `src/main.tsx` mounts `App` into `index.html`'s `#root`. `App.tsx` defines all routes with `react-router-dom`; authenticated pages render inside `AppLayout` behind `ProtectedRoute`, `/login` is wrapped in `PublicOnlyRoute` (see `src/lib/route-guards.tsx`).
+- **Code splitting**: every page except Login, Dashboard and NotFound is `React.lazy`-loaded in `App.tsx` (the `lazyPage` helper), with one `<Suspense>` around `AppLayout`'s `<Outlet/>`. New pages should be added the same way; heavy, rarely opened dialogs can be lazy too (see the SPX dialogs in `orders-page.tsx`).
 - **UI**: shadcn/ui (`base-nova` style) on top of `@base-ui/react` primitives (**not** Radix — see `.agents/skills/shadcn/rules/base-vs-radix.md` and the `migrate-radix-to-base` skill before using Radix-style APIs), Tailwind v4.
 
 ### State management: Redux Toolkit behind hook facades
@@ -34,25 +35,26 @@ Global state lives in a Redux Toolkit store (`src/lib/store.ts`) with one slice 
 single hook (`useAuth`, `useTheme`, `useProducts`, `useOrders`). Always go through the facade, and add new
 domain types/constants to the slice, re-exporting them from the facade rather than duplicating them.
 
-- **Persistence**: `src/lib/persist-subscribe.ts` subscribes to the store and mirrors `auth`, `theme`, and
-  `orders` state to `localStorage` on every change (theme is a `"light" | "dark" | "system"` preference;
-  `ThemeSync` in `theme.tsx` resolves it and follows the OS live) (there is no `redux-persist`; it's a hand-rolled subscriber).
-  `products` is deliberately excluded — it's server-backed, not persisted locally.
-- **Products are wired to the real backend**: `useProducts` dispatches async thunks (`fetchProductsThunk`,
-  `createProductThunk`, etc.) in `products-slice.ts` that call `apiClient` (`src/lib/api-client.ts`, an axios
-  instance pointed at `VITE_API_BASE_URL`, default `http://localhost:3000/api`) against the Express server.
-- **Auth is still mocked**: `useAuth().login` in `auth.tsx` accepts any non-empty username/password and just
-  flips `isAuthenticated` — there is no real credential check or backend auth call yet.
-- **Orders are still local-only**: `orders-slice.ts` holds full CRUD in Redux with no backend calls; order IDs
-  and order numbers are generated client-side (`nextOrderNumber` in `orders.tsx`).
+- **Persistence**: `src/lib/persist-subscribe.ts` subscribes to the store and mirrors `auth`, `theme` and
+  `salesVisibility` to `localStorage`, writing only when one of those slices changes (theme is a
+  `"light" | "dark" | "system"` preference; `ThemeSync` in `theme.tsx` resolves it and follows the OS live)
+  (there is no `redux-persist`; it's a hand-rolled subscriber). Server-backed data (orders, products, …) is not persisted.
+- **Everything is wired to the real backend**: thunks in the `*-slice.ts` files call `apiClient`
+  (`src/lib/api-client.ts`, an axios instance pointed at `VITE_API_BASE_URL`, default `http://localhost:3000/api`).
+  Login is a real credential check (`loginThunk` → JWT); orders, numbers and ids come from the server.
+- **Fetch-once reference data**: list thunks for reference data (categories, order statuses, payment methods,
+  settings, incentive tiers, order stats, …) carry a `condition` that skips the request unless the slice's status
+  is `"idle"` — this dedupes sibling components mounting together. Follow that pattern for new ones; reset the
+  status to `"idle"` to force a refetch (e.g. `markOrdersChanged` / `markDashboardStale` in `orders-slice.ts`).
+- **Dashboard sales chart** reads slim rows from `GET /orders/sales-points` (`SalesPoint`), cached per date range
+  (`salesKey`) and cleared by `markOrdersChanged` after any order write.
 
 ### Pricing and order domain logic
 
 - `src/lib/pricing-resolver.ts` decides, given a product and the option values a user picked, whether pricing is
   a manual package choice (`kind: "package"`, multiple same-type candidates), an automatically resolved single
   entry (`kind: "auto"`), or unresolvable (`kind: "none"`), and computes line totals per `pricingType`
-  (`Package` / `Per Unit` / `Fixed` / `Manual`). `Per Unit` multiplies by `width * height` when both are set
-  (see `showsDimensionInputs`, which drives whether dimension inputs show for `sq.ft.`-unit pricing).
+  (`Package` / `Per Unit` / `Fixed` / `Manual`). `Per Unit` multiplies by `width * height` when both are set.
 - `src/lib/order-status.ts` defines the status flow per `ProductCategory` and which statuses are terminal/refundable.
 - `src/lib/sticker-quotation.ts` and `src/lib/length-units.ts` support sticker-specific quoting math in the order form.
 

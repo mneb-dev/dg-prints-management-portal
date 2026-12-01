@@ -1,4 +1,4 @@
-import { useCallback, useState, type CSSProperties } from "react"
+import { createElement, useCallback, useState, type CSSProperties } from "react"
 
 import { RouteIcon } from "lucide-react"
 
@@ -160,7 +160,9 @@ function StatusSummary({ order, status }: { order: Order; status: OrderStatus })
           ENTRANCE_ANIMATION
         )}
       >
-        <Icon />
+        {/* createElement: the icon comes from a fixed module-level map, so it's the same component
+            every render (JSX `<Icon/>` trips the static-components lint for no reason). */}
+        {createElement(Icon)}
       </span>
       <div className="flex flex-col">
         <span className="font-medium">

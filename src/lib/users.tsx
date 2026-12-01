@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 
+import { apiClient } from "@/lib/api-client"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
 import {
   createUserThunk,
@@ -11,7 +12,7 @@ import {
   updateUserThunk,
   userOptionsRequestKey,
 } from "@/lib/users-slice"
-import type { Role, User, UserInput, UsersQueryParams } from "@/lib/users-slice"
+import type { Role, User, UserInput, UsersListResponse, UsersQueryParams } from "@/lib/users-slice"
 
 export {
   canManageUser,
@@ -110,7 +111,6 @@ export function useUserOptions(enabled = true, includeInactive = false, role?: R
  * useUserOptions above. Capped at 50 staff -- fine for a shop this size; revisit if it isn't.
  */
 export function useStaffWithDailyRate(enabled: boolean) {
-  const dispatch = useAppDispatch()
   const [staff, setStaff] = useState<User[]>([])
   const [isLoading, setIsLoading] = useState(enabled)
 
@@ -118,12 +118,14 @@ export function useStaffWithDailyRate(enabled: boolean) {
     if (!enabled) return
     let cancelled = false
     setIsLoading(true)
-    dispatch(
-      fetchUsersThunk({ page: 1, pageSize: 50, search: "", role: "staff", status: "active", sortBy: "name", sortDir: "asc" })
-    )
-      .unwrap()
-      .then((result) => {
-        if (!cancelled) setStaff(result.items.filter((u) => u.dailyRate != null && u.dailyRate > 0))
+    // Called directly, not through fetchUsersThunk: that thunk's reducer would overwrite the Users
+    // page's cached list (state.users.items/total) with this staff-only result.
+    apiClient
+      .get<UsersListResponse>("/users", {
+        params: { page: 1, pageSize: 50, role: "staff", status: "active", sortBy: "name", sortDir: "asc" },
+      })
+      .then(({ data }) => {
+        if (!cancelled) setStaff(data.items.filter((u) => u.dailyRate != null && u.dailyRate > 0))
       })
       .catch(() => {})
       .finally(() => {
@@ -132,7 +134,7 @@ export function useStaffWithDailyRate(enabled: boolean) {
     return () => {
       cancelled = true
     }
-  }, [dispatch, enabled])
+  }, [enabled])
 
   return { staff, isLoading }
 }
