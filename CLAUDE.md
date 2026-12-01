@@ -56,6 +56,14 @@ domain types/constants to the slice, re-exporting them from the facade rather th
 - `src/lib/order-status.ts` defines the status flow per `ProductCategory` and which statuses are terminal/refundable.
 - `src/lib/sticker-quotation.ts` and `src/lib/length-units.ts` support sticker-specific quoting math in the order form.
 
+### Viewing an order
+
+- The order read view is `src/components/orders/order-details-view.tsx` (`OrderDetailsView`, `layout="page" | "sheet"`),
+  used by both the full page `/orders/:id` (`order-details-page.tsx` — the link staff share; "Copy link" copies it)
+  and the Orders page's right-side slide-over (`order-details-sheet.tsx`). Clicking a row/card or the order number
+  on the Orders page opens the sheet via `?order=<id>` (Back closes it); ctrl/middle-click the number for the full page.
+  The sheet renders instantly from the list row (list rows are full orders) and refreshes via `useOrder`.
+
 ### Delivery address (SPX-style)
 
 - The order form's delivery section stores `shippingAddress.parts` (`detail`, `barangay`, `city`, `province`,
