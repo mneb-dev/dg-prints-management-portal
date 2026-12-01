@@ -250,7 +250,7 @@ export function IncentiveHistoryTable() {
                                   onClick={() => setConfirmTarget({ periodMonth: row.periodMonth, action: "unrelease" })}
                                 >
                                   <Undo2Icon />
-                                  <span className="leading-none">Undo release</span>
+                                  <span className="leading-tight">Undo release</span>
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>

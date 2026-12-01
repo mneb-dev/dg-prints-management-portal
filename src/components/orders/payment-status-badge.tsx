@@ -45,7 +45,7 @@ export function PaymentStatusBadge({
   return (
     <Badge variant="secondary" className={cn("justify-start border-transparent", className)}>
       <PaymentStatusDot status={status} />
-      <span className="leading-none">{STATUS_LABELS[status]}</span>
+      <span className="leading-tight">{STATUS_LABELS[status]}</span>
     </Badge>
   )
 }

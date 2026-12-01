@@ -201,9 +201,9 @@ function CurrentStepLabel({
         align
       )}
     >
-      <span className="text-xs leading-none font-medium whitespace-nowrap">{label}</span>
+      <span className="text-xs leading-tight font-medium whitespace-nowrap">{label}</span>
       {updatedAt && (
-        <span className="text-[0.7rem] leading-none whitespace-nowrap text-muted-foreground tabular-nums">
+        <span className="text-[0.7rem] leading-tight whitespace-nowrap text-muted-foreground tabular-nums">
           {formatRelativeDate(updatedAt)}
         </span>
       )}

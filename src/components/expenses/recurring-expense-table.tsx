@@ -124,12 +124,12 @@ function RowActions({
         <DropdownMenuContent align="end" className="min-w-44">
           <DropdownMenuItem disabled={isToggling || isEnded(item)} onClick={() => onToggleActive(item)}>
             {item.active ? <PauseIcon /> : <PlayIcon />}
-            <span className="leading-none">{item.active ? "Pause schedule" : "Resume schedule"}</span>
+            <span className="leading-tight">{item.active ? "Pause schedule" : "Resume schedule"}</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onClick={() => onDelete(item)}>
             <Trash2Icon />
-            <span className="leading-none">Delete schedule</span>
+            <span className="leading-tight">Delete schedule</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -150,7 +150,7 @@ function ScheduleStatusBadge({ item }: { item: RecurringExpense }) {
           active ? "bg-order-status-teal" : "bg-muted-foreground/40"
         )}
       />
-      <span className="leading-none">{ended ? "Ended" : active ? "Active" : "Paused"}</span>
+      <span className="leading-tight">{ended ? "Ended" : active ? "Active" : "Paused"}</span>
     </Badge>
   )
 }

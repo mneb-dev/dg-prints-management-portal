@@ -117,7 +117,7 @@ function RowActions({
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem variant="destructive" onClick={() => onDelete(user)}>
               <Trash2Icon />
-              <span className="leading-none">Delete user</span>
+              <span className="leading-tight">Delete user</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -131,7 +131,7 @@ function DotBadge({ dotClass, label }: { dotClass: string; label: string }) {
   return (
     <Badge variant="secondary" className="gap-1.5">
       <span aria-hidden className={cn("size-2 shrink-0 translate-y-px rounded-full", dotClass)} />
-      <span className="leading-none">{label}</span>
+      <span className="leading-tight">{label}</span>
     </Badge>
   )
 }

@@ -122,7 +122,7 @@ export function TopCustomersCard() {
                     {/* Line 2: order count, then the spend bar running out to under the total —
                         how this customer compares to #1. */}
                     <span className="col-span-2 col-start-3 flex items-center gap-3">
-                      <span className="shrink-0 text-xs leading-none text-muted-foreground tabular-nums">
+                      <span className="shrink-0 text-xs leading-tight text-muted-foreground tabular-nums">
                         {orderLabel}
                       </span>
                       <span aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-muted">

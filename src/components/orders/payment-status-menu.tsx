@@ -85,7 +85,7 @@ export function PaymentStatusMenu({
         ) : (
           <PaymentStatusDot status={order.payment.status} />
         )}
-        <span className="leading-none">{PAYMENT_STATUS_LABELS[order.payment.status]}</span>
+        <span className="leading-tight">{PAYMENT_STATUS_LABELS[order.payment.status]}</span>
         <ChevronDownIcon className={cn("ml-auto opacity-70", size === "lg" ? "size-4" : "size-3")} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
@@ -97,7 +97,7 @@ export function PaymentStatusMenu({
               onClick={() => void handleSelect(status)}
             >
               <PaymentStatusDot status={status} />
-              <span className="leading-none">{PAYMENT_STATUS_LABELS[status]}</span>
+              <span className="leading-tight">{PAYMENT_STATUS_LABELS[status]}</span>
             </DropdownMenuItem>
           </Fragment>
         ))}

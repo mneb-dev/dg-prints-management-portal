@@ -96,11 +96,11 @@ export function StatusPipelineCard() {
           <CardAction className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <span aria-hidden className="h-1.5 w-3 rounded-full bg-foreground/70" />
-              <span className="leading-none">Waiting 3+ days</span>
+              <span className="leading-tight">Waiting 3+ days</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span aria-hidden className="h-1.5 w-3 rounded-full bg-foreground/70 opacity-35" />
-              <span className="leading-none">Under 3 days</span>
+              <span className="leading-tight">Under 3 days</span>
             </span>
           </CardAction>
         ) : null}
@@ -191,7 +191,7 @@ export function StatusPipelineCard() {
                           aria-hidden
                           className={cn("size-2 shrink-0 translate-y-px rounded-full", row.colors.solid)}
                         />
-                        <span className="leading-none whitespace-nowrap text-muted-foreground transition-colors group-hover/row:text-foreground">
+                        <span className="leading-tight whitespace-nowrap text-muted-foreground transition-colors group-hover/row:text-foreground">
                           {row.label}
                         </span>
                       </span>
@@ -225,7 +225,7 @@ export function StatusPipelineCard() {
                             <TooltipTrigger
                               render={<span />}
                               className={cn(
-                                "flex items-center gap-1.5 text-xs leading-none whitespace-nowrap tabular-nums",
+                                "flex items-center gap-1.5 text-xs leading-tight whitespace-nowrap tabular-nums",
                                 isStale ? "font-medium text-status-warning" : "text-muted-foreground"
                               )}
                             >
@@ -247,7 +247,7 @@ export function StatusPipelineCard() {
                       </span>
                       <span
                         className={cn(
-                          "text-right leading-none font-semibold tabular-nums",
+                          "text-right leading-tight font-semibold tabular-nums",
                           row.count === 0 && "text-muted-foreground"
                         )}
                       >
@@ -279,8 +279,8 @@ export function StatusPipelineCard() {
                       aria-hidden
                       className={cn("size-2 shrink-0 translate-y-px rounded-full", getColors(status).solid)}
                     />
-                    <span className="leading-none">{label}</span>
-                    <span className="leading-none font-medium text-foreground tabular-nums">
+                    <span className="leading-tight">{label}</span>
+                    <span className="leading-tight font-medium text-foreground tabular-nums">
                       {count.toLocaleString()}
                     </span>
                   </button>

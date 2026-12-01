@@ -446,7 +446,7 @@ export function OrdersPage() {
                   value && value !== ANY_STATUS ? (
                     <span className="flex items-center gap-2">
                       <StatusDot className={getColors(value).solid} />
-                      <span className="leading-none">{getLabel(value)}</span>
+                      <span className="leading-tight">{getLabel(value)}</span>
                     </span>
                   ) : (
                     "All statuses"
@@ -459,7 +459,7 @@ export function OrdersPage() {
               {statuses.map((item) => (
                 <SelectItem key={item.id} value={item.name}>
                   <StatusDot className={getColors(item.name).solid} />
-                  <span className="leading-none">{getLabel(item.name)}</span>
+                  <span className="leading-tight">{getLabel(item.name)}</span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -481,7 +481,7 @@ export function OrdersPage() {
                   value && value !== ANY_PAYMENT_STATUS ? (
                     <span className="flex items-center gap-2">
                       <PaymentStatusDot status={value as PaymentStatus} />
-                      <span className="leading-none">{PAYMENT_STATUS_LABELS[value as PaymentStatus]}</span>
+                      <span className="leading-tight">{PAYMENT_STATUS_LABELS[value as PaymentStatus]}</span>
                     </span>
                   ) : (
                     "All payments"
@@ -494,7 +494,7 @@ export function OrdersPage() {
               {PAYMENT_STATUSES.map((status) => (
                 <SelectItem key={status} value={status}>
                   <PaymentStatusDot status={status} />
-                  <span className="leading-none">{PAYMENT_STATUS_LABELS[status]}</span>
+                  <span className="leading-tight">{PAYMENT_STATUS_LABELS[status]}</span>
                 </SelectItem>
               ))}
             </SelectContent>

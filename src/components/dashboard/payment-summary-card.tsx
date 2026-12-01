@@ -99,7 +99,7 @@ export function PaymentSummaryCard() {
                     <span className="flex items-center gap-1.5">
                       <span
                         className={cn(
-                          "text-lg leading-none font-semibold tabular-nums",
+                          "text-lg leading-tight font-semibold tabular-nums",
                           isClear && "text-muted-foreground"
                         )}
                       >

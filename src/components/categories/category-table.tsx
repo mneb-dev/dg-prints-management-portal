@@ -173,7 +173,7 @@ export function CategoryTable({
                       category.active ? "bg-order-status-teal" : "bg-muted-foreground/40"
                     )}
                   />
-                  <span className="leading-none">{category.active ? "Active" : "Inactive"}</span>
+                  <span className="leading-tight">{category.active ? "Active" : "Inactive"}</span>
                 </Badge>
               </TableCell>
               <TableCell className="px-4" onClick={stopRowClick}>
@@ -213,12 +213,12 @@ export function CategoryTable({
                       <DropdownMenuContent align="end" className="min-w-44">
                         <DropdownMenuItem onClick={() => onEdit(category)}>
                           <PencilIcon />
-                          <span className="leading-none">Edit category</span>
+                          <span className="leading-tight">Edit category</span>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem variant="destructive" onClick={() => onDelete(category)}>
                           <Trash2Icon />
-                          <span className="leading-none">Delete category</span>
+                          <span className="leading-tight">Delete category</span>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

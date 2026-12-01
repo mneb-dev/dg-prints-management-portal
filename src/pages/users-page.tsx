@@ -171,7 +171,7 @@ export function UsersPage() {
                     status === "active" ? "bg-order-status-teal" : "bg-muted-foreground/40"
                   )}
                 />
-                <span className="leading-none">{STATUS_LABELS[status]}</span>
+                <span className="leading-tight">{STATUS_LABELS[status]}</span>
               </Toggle>
             ))}
           </ToggleGroup>

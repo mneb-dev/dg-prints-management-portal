@@ -81,7 +81,7 @@ export function OrderTotals({
       <Separator />
       <div className="flex items-end justify-between gap-3">
         <span className="text-sm text-muted-foreground">Total</span>
-        <span className="text-2xl leading-none font-semibold tabular-nums">{formatCurrency(total)}</span>
+        <span className="text-2xl leading-tight font-semibold tabular-nums">{formatCurrency(total)}</span>
       </div>
     </>
   )

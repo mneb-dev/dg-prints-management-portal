@@ -69,7 +69,7 @@ function ImageTile({
       {isMain && (
         <Badge className="absolute bottom-2 left-2 gap-1 shadow-sm">
           <StarIcon className="size-3 fill-current" />
-          <span className="leading-none">Main</span>
+          <span className="leading-tight">Main</span>
         </Badge>
       )}
       <DropdownMenu>
@@ -90,25 +90,25 @@ function ImageTile({
           {!isMain && (
             <DropdownMenuItem onClick={() => onMove(0)}>
               <StarIcon />
-              <span className="leading-none">Set as main</span>
+              <span className="leading-tight">Set as main</span>
             </DropdownMenuItem>
           )}
           {index > 0 && (
             <DropdownMenuItem onClick={() => onMove(index - 1)}>
               <ArrowLeftIcon />
-              <span className="leading-none">Move earlier</span>
+              <span className="leading-tight">Move earlier</span>
             </DropdownMenuItem>
           )}
           {index < count - 1 && (
             <DropdownMenuItem onClick={() => onMove(index + 1)}>
               <ArrowRightIcon />
-              <span className="leading-none">Move later</span>
+              <span className="leading-tight">Move later</span>
             </DropdownMenuItem>
           )}
           {count > 1 && <DropdownMenuSeparator />}
           <DropdownMenuItem variant="destructive" onClick={onDelete}>
             <Trash2Icon />
-            <span className="leading-none">Delete image</span>
+            <span className="leading-tight">Delete image</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

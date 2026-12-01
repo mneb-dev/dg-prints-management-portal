@@ -118,7 +118,7 @@ export function OrderStatusMenu({
               className={cn("size-2 shrink-0 translate-y-px rounded-full", getColors(order.status).solid)}
             />
           )}
-          <span className="leading-none">
+          <span className="leading-tight">
             {getLabel(order.status)}
             {showCuringDuration && order.status === CURING_STATUS_NAME && (
               <TickingText
@@ -151,7 +151,7 @@ export function OrderStatusMenu({
                       getColors(option.value).solid
                     )}
                   />
-                  <span className="leading-none">{getLabel(option.value)}</span>
+                  <span className="leading-tight">{getLabel(option.value)}</span>
                 </DropdownMenuItem>
               </Fragment>
             )

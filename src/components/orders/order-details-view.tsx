@@ -872,9 +872,9 @@ function ActionMenuItem({
     <DropdownMenuItem variant={variant} disabled={disabledReason !== null} onClick={onClick}>
       {icon}
       <span className="flex flex-col gap-0.5">
-        <span className="leading-none">{label}</span>
+        <span className="leading-tight">{label}</span>
         {disabledReason ? (
-          <span className="text-xs leading-none text-muted-foreground">{disabledReason}</span>
+          <span className="text-xs leading-tight text-muted-foreground">{disabledReason}</span>
         ) : null}
       </span>
     </DropdownMenuItem>

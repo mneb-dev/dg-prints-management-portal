@@ -83,11 +83,11 @@ export function StatCard({
                 dotRingClassName
               )}
             />
-            <span className="truncate text-xs leading-none font-medium tracking-wide text-muted-foreground uppercase transition-colors duration-200 group-hover/statcard:text-foreground">
+            <span className="truncate text-xs leading-tight font-medium tracking-wide text-muted-foreground uppercase transition-colors duration-200 group-hover/statcard:text-foreground">
               {label}
             </span>
           </div>
-          <span className={cn("truncate text-xl leading-none font-bold tabular-nums sm:text-2xl", valueClassName)}>{value}</span>
+          <span className={cn("truncate text-xl leading-tight font-bold tabular-nums sm:text-2xl", valueClassName)}>{value}</span>
         </CardContent>
       )}
       {description ? (
