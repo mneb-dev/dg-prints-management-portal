@@ -18,7 +18,7 @@ import { Logo } from "@/components/logo"
 import { NavUser } from "@/components/nav-user"
 import { useAuth } from "@/lib/auth"
 import { useNavGuard } from "@/lib/nav-guard"
-import { DASHBOARD_EXCLUDED_STATUSES, ORDER_TERMINAL_STATUSES, useOrderStats } from "@/lib/orders"
+import { useOrderStats } from "@/lib/orders"
 import { useNewProducts } from "@/lib/products"
 import { SHOP_URL } from "@/lib/shop-url"
 import { cn } from "@/lib/utils"
@@ -91,15 +91,8 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
     setOpenMobile(false)
   }, [location.pathname, setOpenMobile])
 
-  // Same definition as the dashboard pipeline's "N active orders": everything not yet released
-  // and not cancelled/refunded/returned.
-  const activeOrders = Object.entries(stats?.byStatus ?? {}).reduce(
-    (sum, [status, count]) =>
-      ORDER_TERMINAL_STATUSES.includes(status) || DASHBOARD_EXCLUDED_STATUSES.includes(status)
-        ? sum
-        : sum + count,
-    0
-  )
+  // Orders created today (Philippine time, any status) — older orders don't keep the badge up.
+  const todayOrders = stats?.createdToday ?? 0
 
   function canSee(url: string): boolean {
     if (url === "/users") return role !== "staff"
@@ -148,11 +141,16 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                 {group.items.map((item) => {
                   const isActive =
                     location.pathname === item.url || location.pathname.startsWith(`${item.url}/`)
-                  // Orders: a neutral count of active orders. Products: a brand-tinted count of
+                  // Orders: a neutral count of today's orders. Products: a brand-tinted count of
                   // products added in the last week ("new").
                   const badge =
-                    item.url === "/orders" && activeOrders > 0
-                      ? { count: activeOrders, noun: "active", label: `${activeOrders} active orders`, isNew: false }
+                    item.url === "/orders" && todayOrders > 0
+                      ? {
+                          count: todayOrders,
+                          noun: "today",
+                          label: `${todayOrders} ${todayOrders === 1 ? "order" : "orders"} today`,
+                          isNew: false,
+                        }
                       : item.url === "/products" && newProductCount > 0
                         ? {
                             count: newProductCount,

@@ -470,6 +470,9 @@ export type PartialPaymentsSummary = {
 export type OrderStats = {
   /** Optional so an older server still works; the banner then falls back to the count alone. */
   partialPayments?: PartialPaymentsSummary
+  /** Orders created since midnight Philippine time (any status). Optional so an older server
+   * still works; the sidebar badge then hides. */
+  createdToday?: number
   byStatus: Record<string, number>
   /** Optional so an older server without aging support still works; the pipeline card simply
    * hides its aging hints when this is absent. */
