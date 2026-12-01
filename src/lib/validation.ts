@@ -61,9 +61,6 @@ const PASSWORD_UPPERCASE_REGEX = /[A-Z]/
 const PASSWORD_DIGIT_REGEX = /\d/
 const PASSWORD_SPECIAL_CHAR_REGEX = /[^A-Za-z0-9]/
 
-export const PASSWORD_REQUIREMENTS_DESCRIPTION =
-  "At least 8 characters, with an uppercase letter, a lowercase letter, a number, and a special character."
-
 /** Returns the first unmet password requirement's message, or null if the password satisfies
  *  all of them. */
 export function passwordRequirementMessage(password: string): string | null {

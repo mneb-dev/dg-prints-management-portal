@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { createElement, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -33,7 +33,9 @@ export function IconPicker({
           />
         }
       >
-        <CurrentIcon className="size-3.5" />
+        {/* createElement: the icon comes from a fixed module-level map, so it's the same component
+            every render (JSX `<CurrentIcon/>` trips the static-components lint for no reason). */}
+        {createElement(CurrentIcon, { className: "size-3.5" })}
       </PopoverTrigger>
       <PopoverContent align="start" className="p-2">
         <div className="grid grid-cols-6 gap-1">

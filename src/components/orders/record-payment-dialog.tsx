@@ -57,7 +57,11 @@ export function RecordPaymentDialog({
         : ""
     )
     setErrors({})
-  }, [order, targetStatus, isShopee])
+    // Keyed on the order's id, not the object: the order page passes the live store order, and a
+    // background refresh of it (same order, new object) mustn't wipe what's being typed. Closing
+    // the dialog (order → null) and reopening still resets.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id, targetStatus, isShopee])
 
   const total = order?.total ?? 0
   const effectiveMethod = isShopee ? "Bank Transfer" : method

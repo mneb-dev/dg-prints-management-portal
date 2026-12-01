@@ -63,15 +63,6 @@ export async function lookupPostal(provinceName: string, cityName: string): Prom
   }
 }
 
-/** The SPX zone for a province ("North Luzon"…), or "" if unknown. */
-export async function lookupZone(provinceName: string): Promise<PhZone | ""> {
-  try {
-    return (await loadPhProvinces()).find((p) => p.name === provinceName)?.zone ?? ""
-  } catch {
-    return ""
-  }
-}
-
 /** The province list, or null while it loads (or if it failed — `error` says so). */
 export function usePhProvinces() {
   const [provinces, setProvinces] = useState<PhProvinceSummary[] | null>(null)

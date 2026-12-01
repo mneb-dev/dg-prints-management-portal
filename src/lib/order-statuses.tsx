@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useMemo } from "react"
 import type { LucideIcon } from "lucide-react"
 
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
@@ -35,11 +35,16 @@ export function useOrderStatuses() {
   }
 }
 
-/** Only enabled statuses, ordered by sortOrder — for badges, menus, dashboard tiles, and
+/** Only enabled statuses, ordered by sortOrder — for badges, menus, the dashboard pipeline, and
  * the category status-flow picker. */
 export function useActiveOrderStatuses() {
   const { statuses, isLoading, isError, error } = useOrderStatuses()
-  const active = statuses.filter((s) => s.enabled).sort((a, b) => a.sortOrder - b.sortOrder)
+  // Memoized so callers get the same array until the list actually changes (it's used by every
+  // Orders-table row's status menu).
+  const active = useMemo(
+    () => statuses.filter((s) => s.enabled).sort((a, b) => a.sortOrder - b.sortOrder),
+    [statuses]
+  )
   return { statuses: active, isLoading, isError, error }
 }
 
@@ -50,23 +55,26 @@ export function useActiveOrderStatuses() {
 export function useOrderStatusLookup() {
   const { statuses } = useOrderStatuses()
 
-  function find(name: string) {
-    return statuses.find((s) => s.name === name)
-  }
+  // One name → status map per list, instead of a linear search on every label/icon/color lookup
+  // (several per row on the Orders page); the returned functions keep their identity until the
+  // list changes.
+  return useMemo(() => {
+    const byName = new Map(statuses.map((s) => [s.name, s]))
 
-  function getLabel(name: string): string {
-    return find(name)?.label ?? name
-  }
+    function getLabel(name: string): string {
+      return byName.get(name)?.label ?? name
+    }
 
-  function getIcon(name: string): LucideIcon {
-    return getOrderStatusIcon(find(name)?.icon ?? "circle")
-  }
+    function getIcon(name: string): LucideIcon {
+      return getOrderStatusIcon(byName.get(name)?.icon ?? "circle")
+    }
 
-  function getColors(name: string) {
-    return getOrderStatusColors(find(name)?.color ?? "muted")
-  }
+    function getColors(name: string) {
+      return getOrderStatusColors(byName.get(name)?.color ?? "muted")
+    }
 
-  return { getLabel, getIcon, getColors }
+    return { getLabel, getIcon, getColors }
+  }, [statuses])
 }
 
 /** Order-status create/rename/re-icon/toggle/delete/reorder — no list fetch. For the
