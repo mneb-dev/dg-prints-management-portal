@@ -68,8 +68,15 @@ export function StatusPipelineCard() {
   const maxCount = Math.max(0, ...rows.map((row) => row.count))
   const activeTotal = rows.reduce((sum, row) => sum + row.count, 0)
   const delayedTotal = rows.reduce((sum, row) => sum + row.over3d, 0)
+  // "Needs attention": orders stuck 7+ days. The line links to the stage holding the most of them.
+  const staleRows = rows.filter((row) => row.over7d > 0)
+  const staleTotal = staleRows.reduce((sum, row) => sum + row.over7d, 0)
+  const stalestRow = staleRows.reduce<(typeof rows)[number] | null>(
+    (worst, row) => (worst === null || row.over7d > worst.over7d ? row : worst),
+    null
+  )
 
-  // Same drill-down the dashboard's status tiles use.
+  // Opens the Orders page filtered to one status.
   function goToOrders(status: string) {
     setOrdersFilter({ status, page: 1 })
     navigate("/orders")
@@ -132,6 +139,20 @@ export function StatusPipelineCard() {
           </Empty>
         ) : (
           <div className="flex flex-col">
+            {hasAging && stalestRow ? (
+              <button
+                type="button"
+                onClick={() => goToOrders(stalestRow.status)}
+                aria-label={`${plural(staleTotal, "order", "orders")} waiting 7+ days — view ${stalestRow.label} orders`}
+                className="mb-3 flex cursor-pointer items-center gap-2 self-start rounded-sm text-left text-sm font-medium text-status-warning outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <span aria-hidden className="size-2 shrink-0 rounded-full bg-status-warning" />
+                <span>
+                  {plural(staleTotal, "order", "orders")} waiting 7+ days
+                  {staleRows.length === 1 ? ` in ${stalestRow.label}` : ""}
+                </span>
+              </button>
+            ) : null}
             {/* One line per stage. Rows are subgrids of this grid, so every column lines up across
                 stages. The name column is always the full longest name (never truncated — a
                 `minmax(0, …)` track here gets starved by the 1fr bar column), and the bar takes
