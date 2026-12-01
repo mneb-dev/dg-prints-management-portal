@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { useCallback, useState, type CSSProperties } from "react"
 
 import { RouteIcon } from "lucide-react"
 
@@ -43,6 +43,36 @@ function stepTiming(fromIndex: number, toIndex: number) {
       return i > toIndex && i <= fromIndex ? (fromIndex - i) * STEP_STAGGER_MS : 0
     },
   }
+}
+
+/** Horizontal track sizes, largest first. A tier is used when each step gets at least `minStep`
+ * px (chip + minimum connector + its margins), so long workflows and narrow spaces (phones, the
+ * order slide-over) shrink the track instead of overflowing it. */
+const TRACK_SIZES = [
+  { minStep: 80, chipPx: 36, chip: "size-9 [&>svg]:size-4!", connector: "mx-1.5 min-w-8" },
+  { minStep: 52, chipPx: 28, chip: "size-7 [&>svg]:size-3.5!", connector: "mx-1 min-w-4" },
+  { minStep: 36, chipPx: 24, chip: "size-6 [&>svg]:size-3!", connector: "mx-0.5 min-w-2" },
+  { minStep: 0, chipPx: 20, chip: "size-5 [&>svg]:size-2.5!", connector: "min-w-0.5" },
+] as const
+
+function pickTrackSize(width: number | null, stepCount: number) {
+  if (width === null || stepCount === 0) return TRACK_SIZES[0]
+  const perStep = width / stepCount
+  return TRACK_SIZES.find((size) => perStep >= size.minStep) ?? TRACK_SIZES[TRACK_SIZES.length - 1]
+}
+
+/** Width of an element, kept current with a ResizeObserver. Measured from the ref callback,
+ * which runs before paint, so the first frame already uses the right layout (no flash). */
+function useElementWidth() {
+  const [width, setWidth] = useState<number | null>(null)
+  const ref = useCallback((element: HTMLElement | null) => {
+    if (!element) return
+    setWidth(element.getBoundingClientRect().width)
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, width] as const
 }
 
 /** A step chip's color change waits for the fill to reach it; the current chip's pop-in waits too. */
@@ -96,17 +126,14 @@ function UpdatedBy({ order, withDot = false }: { order: Order; withDot?: boolean
 function ProgressHeader({
   order,
   description,
-  hideUpdatedOnMobile = false,
 }: {
   order: Order
   description: string
-  /** On the step track, mobile shows who/when under the current step instead. */
-  hideUpdatedOnMobile?: boolean
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <OrderFormSectionHeader icon={RouteIcon} title="Order progress" description={description} />
-      <span className={hideUpdatedOnMobile ? "hidden lg:inline-flex" : "inline-flex"}>
+      <span className="inline-flex">
         <UpdatedBy order={order} withDot />
       </span>
     </div>
@@ -146,11 +173,48 @@ function StatusSummary({ order, status }: { order: Order; status: OrderStatus })
   )
 }
 
+/** The current step's name + relative time, placed under its chip (see the track's comment). */
+function CurrentStepLabel({
+  label,
+  updatedAt,
+  position,
+  chipPx,
+  delayMs,
+}: {
+  label: string
+  updatedAt: string | null | undefined
+  /** 0 = first step, 1 = last step. */
+  position: number
+  chipPx: number
+  delayMs: number
+}) {
+  const align = position === 0 ? "items-start" : position === 1 ? "items-end" : "items-center"
+  return (
+    <div
+      style={{
+        left: `calc(${chipPx / 2}px + (100% - ${chipPx}px) * ${position})`,
+        transform: `translateX(${-position * 100}%)`,
+        animationDelay: `${delayMs}ms`,
+      }}
+      className={cn(
+        "absolute bottom-0 flex flex-col gap-1 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300 [animation-fill-mode:both]",
+        align
+      )}
+    >
+      <span className="text-xs leading-none font-medium whitespace-nowrap">{label}</span>
+      {updatedAt && (
+        <span className="text-[0.7rem] leading-none whitespace-nowrap text-muted-foreground tabular-nums">
+          {formatRelativeDate(updatedAt)}
+        </span>
+      )}
+    </div>
+  )
+}
+
 /** Read-only visualization of an order's position in its category's status workflow.
  * Purely a display — status changes still happen through `OrderStatusMenu` elsewhere on
- * the page. Renders a vertical list below `lg` (matches this page's own mobile/desktop
- * split) and a horizontal track at `lg` and up, since a horizontal track can't show every
- * step of an 8-step flow at once on a phone-width screen. */
+ * the page. Always a horizontal track; it measures the space it actually has (it also lives in
+ * the narrow order slide-over, and workflows can have many statuses) and shrinks to fit. */
 export function OrderStatusStepper({ order }: { order: Order }) {
   const { categories } = useCategories()
   const { statuses } = useActiveOrderStatuses()
@@ -162,6 +226,8 @@ export function OrderStatusStepper({ order }: { order: Order }) {
     statuses.map((s) => s.name)
   )
   const currentIndex = workflowStatuses.indexOf(order.status)
+  const [trackRef, trackWidth] = useElementWidth()
+  const trackSize = pickTrackSize(trackWidth, workflowStatuses.length)
 
   // Track where the order was before its latest move, so a status change animates from the old
   // step to the new one. Uses React's "adjust state while rendering" pattern (no ref reads during
@@ -212,14 +278,10 @@ export function OrderStatusStepper({ order }: { order: Order }) {
       <ProgressHeader
         order={order}
         description={`Step ${currentIndex + 1} of ${workflowStatuses.length} · ${getLabel(order.status)}`}
-        hideUpdatedOnMobile
       />
-      {/* Mobile: vertical list, every label always visible, 44px touch targets. A
-          horizontal track can only show 2-3 of up to 8 steps at once on a phone-width
-          screen, and a sideways scroll gesture inside a small region isn't discoverable
-          on touch — effectively hiding steps. Vertical reuses the page's existing
-          vertical-scroll affordance instead. */}
-      <div className="flex flex-col lg:hidden">
+      {/* Connectors grow (flex-1) so the track spans the full card width; chips stay fixed-size
+          within the size tier picked for the width each step gets. */}
+      <div ref={trackRef} className="relative flex items-center pb-10">
         {workflowStatuses.map((status, i) => {
           const isCurrent = i === currentIndex
           const isReached = i <= currentIndex
@@ -228,80 +290,8 @@ export function OrderStatusStepper({ order }: { order: Order }) {
           const isLast = i === workflowStatuses.length - 1
 
           return (
-            <div key={status} className="flex gap-3">
-              <div className="flex flex-col items-center">
-                <span className="relative inline-flex">
-                  {isCurrent && (
-                    <ArrivalPulse pulseKey={pulseKey} delayMs={arrivalDelay} colorClass={currentColor.solid} />
-                  )}
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <button
-                          type="button"
-                          style={chipStyle(timing.chipDelay(i), isCurrent)}
-                          className={cn(
-                            badgeVariants({ variant: "plain" }),
-                            badgeColorClass,
-                            "border-transparent size-11 shrink-0 rounded-full p-0 cursor-default [&>svg]:size-5!",
-                            CHIP_TRANSITION,
-                            isCurrent && ENTRANCE_ANIMATION
-                          )}
-                        />
-                      }
-                    >
-                      <Icon />
-                      <span className="sr-only">{getLabel(status)}</span>
-                    </TooltipTrigger>
-                    <TooltipContent>{getLabel(status)}</TooltipContent>
-                  </Tooltip>
-                </span>
-                {!isLast && (
-                  <div className="relative my-1.5 min-h-6 w-0.5 flex-1 overflow-hidden rounded-full bg-border">
-                    <div
-                      style={{ transitionDelay: `${timing.connectorDelay(i)}ms` }}
-                      className={cn(
-                        "absolute inset-x-0 top-0",
-                        currentColor.solid,
-                        CONNECTOR_TRANSITION,
-                        i < currentIndex ? "h-full" : "h-0"
-                      )}
-                    />
-                  </div>
-                )}
-              </div>
-              <div className="flex min-h-11 flex-col justify-center gap-0.5 self-start pb-3">
-                <span
-                  className={cn(
-                    "text-sm font-medium transition-colors duration-300",
-                    isCurrent ? "text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  {stepLabel(status)}
-                </span>
-                {isCurrent && <UpdatedBy order={order} />}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* Desktop: horizontal track. Connectors grow (flex-1) so the track always spans
-          the full card width instead of clumping to the left on a wide page — only the
-          chip columns stay fixed-size. overflow-x-auto is a defensive fallback only — at
-          lg's 1024px minimum width, even an 8-step flow fits without scrolling. */}
-      <div className="hidden items-center px-6 pb-10 lg:flex">
-        {workflowStatuses.map((status, i) => {
-          const isCurrent = i === currentIndex
-          const isReached = i <= currentIndex
-          const badgeColorClass = isReached ? currentColor.badge : unreachedBadgeClass
-          const Icon = getIcon(status)
-          const isLast = i === workflowStatuses.length - 1
-
-          return (
-            <div key={status} className={cn("flex items-center", isLast ? "shrink-0" : "flex-1")}>
-              <div className="relative flex shrink-0 flex-col items-center">
-                <span className="relative inline-flex">
+            <div key={status} className={cn("flex min-w-0 items-center", isLast ? "shrink-0" : "flex-1")}>
+              <span className="relative inline-flex shrink-0">
                 {isCurrent && (
                   <ArrivalPulse pulseKey={pulseKey} delayMs={arrivalDelay} colorClass={currentColor.solid} />
                 )}
@@ -314,7 +304,8 @@ export function OrderStatusStepper({ order }: { order: Order }) {
                         className={cn(
                           badgeVariants({ variant: "plain" }),
                           badgeColorClass,
-                          "border-transparent size-9 shrink-0 rounded-full p-0 cursor-default [&>svg]:size-4!",
+                          "border-transparent shrink-0 rounded-full p-0 cursor-default",
+                          trackSize.chip,
                           CHIP_TRANSITION,
                           isCurrent && ENTRANCE_ANIMATION
                         )}
@@ -334,30 +325,9 @@ export function OrderStatusStepper({ order }: { order: Order }) {
                     )}
                   </TooltipContent>
                 </Tooltip>
-                </span>
-                {/* Label + time, centered under the icon without widening its column. */}
-                <div className="absolute top-full left-1/2 mt-2 flex -translate-x-1/2 flex-col items-center gap-1">
-                <span
-                  key={isCurrent ? `current-${pulseKey}` : status}
-                  style={isCurrent ? { animationDelay: `${arrivalDelay}ms` } : undefined}
-                  className={cn(
-                    "text-xs leading-none font-medium whitespace-nowrap",
-                    isCurrent
-                      ? "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-300 [animation-fill-mode:both]"
-                      : "invisible"
-                  )}
-                >
-                  {stepLabel(status)}
-                </span>
-                {isCurrent && order.statusUpdatedAt && (
-                  <span className="text-[0.7rem] leading-none whitespace-nowrap text-muted-foreground tabular-nums">
-                    {formatRelativeDate(order.statusUpdatedAt)}
-                  </span>
-                )}
-                </div>
-              </div>
+              </span>
               {!isLast && (
-                <div className="relative mx-1.5 h-0.5 min-w-8 flex-1 overflow-hidden rounded-full bg-border">
+                <div className={cn("relative h-0.5 flex-1 overflow-hidden rounded-full bg-border", trackSize.connector)}>
                   <div
                     style={{ transitionDelay: `${timing.connectorDelay(i)}ms` }}
                     className={cn(
@@ -372,6 +342,18 @@ export function OrderStatusStepper({ order }: { order: Order }) {
             </div>
           )
         })}
+
+        {/* Current step's label + time under its chip. Anchored at the chip's centre but slid
+            inward in proportion to its position (left-aligned on the first step, centred in the
+            middle, right-aligned on the last), so it never spills past the card edges. */}
+        <CurrentStepLabel
+          key={`current-${pulseKey}`}
+          label={stepLabel(order.status)}
+          updatedAt={order.statusUpdatedAt}
+          position={workflowStatuses.length > 1 ? currentIndex / (workflowStatuses.length - 1) : 0}
+          chipPx={trackSize.chipPx}
+          delayMs={arrivalDelay}
+        />
       </div>
     </div>
   )

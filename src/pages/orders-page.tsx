@@ -9,7 +9,7 @@ import {
   SlidersHorizontalIcon,
   UserXIcon,
 } from "lucide-react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
 import { ArrangeOrderDialog } from "@/components/orders/arrange-order-dialog"
@@ -18,6 +18,7 @@ import { CheckOnlinePaymentDialog } from "@/components/orders/check-online-payme
 import { SpxExportDialog } from "@/components/orders/spx-export-dialog"
 import { SpxBookingsImportDialog } from "@/components/orders/spx-bookings-import-dialog"
 import { DeleteOrderDialog } from "@/components/orders/delete-order-dialog"
+import { OrderDetailsSheet } from "@/components/orders/order-details-sheet"
 import { OrderTable } from "@/components/orders/order-table"
 import { PartialPaymentsBanner } from "@/components/orders/partial-payments-banner"
 import { PAYMENT_STATUS_LABELS, PaymentStatusDot } from "@/components/orders/payment-status-badge"
@@ -106,6 +107,31 @@ export function OrdersPage() {
   const canUseSpxBulk = canManage && (role === "admin" || role === "superadmin")
   const { orders, total, params, setParams, refetch, isLoading, isFetching, isError, error } = useOrders()
   useClampPage(params.page, params.pageSize, total, isFetching, (page) => setParams({ page }))
+  // The order slide-over lives in the URL (?order=<id>) so browser Back closes it and a reload
+  // reopens it. Links staff share still point at the full page, /orders/:id.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const viewingOrderId = searchParams.get("order")
+  const viewingListOrder = viewingOrderId ? orders.find((order) => order.id === viewingOrderId) : undefined
+
+  const location = useLocation()
+
+  function openOrderSheet(orderId: string) {
+    const next = new URLSearchParams(searchParams)
+    next.set("order", orderId)
+    setSearchParams(next, { state: { orderSheetPushed: true } })
+  }
+
+  function closeOrderSheet() {
+    // Opened by a click → step back so Back/Forward stay tidy; opened from a reloaded or pasted
+    // URL → there's nothing of ours to go back to, so just drop the param.
+    if ((location.state as { orderSheetPushed?: boolean } | null)?.orderSheetPushed) {
+      navigate(-1)
+      return
+    }
+    const next = new URLSearchParams(searchParams)
+    next.delete("order")
+    setSearchParams(next, { replace: true })
+  }
   const { categories } = useCategories()
   const { statuses } = useActiveOrderStatuses()
   const { getLabel, getColors } = useOrderStatusLookup()
@@ -691,7 +717,7 @@ export function OrdersPage() {
         role={role}
         onClearFilters={clearFilters}
         onCreate={() => navigate("/orders/new")}
-        onView={(order) => navigate(`/orders/${order.id}`)}
+        onView={(order) => openOrderSheet(order.id)}
         onEdit={(order) => navigate(`/orders/${order.id}/edit`)}
         onCancel={setCancellingOrder}
         onRefund={setRefundingOrder}
@@ -773,6 +799,8 @@ export function OrdersPage() {
         onOpenChange={(open) => !open && setRequestingOrOrder(null)}
         onConfirm={handleConfirmRequestOr}
       />
+
+      <OrderDetailsSheet orderId={viewingOrderId} listOrder={viewingListOrder} onClose={closeOrderSheet} />
 
       {canManage && (
         <CheckOnlinePaymentDialog open={checkPaymentOpen} onOpenChange={setCheckPaymentOpen} onOrderCreated={refetch} />

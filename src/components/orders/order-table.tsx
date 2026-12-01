@@ -72,6 +72,15 @@ function stopRowClick(event: MouseEvent) {
   event.stopPropagation()
 }
 
+/** Order-number link: a plain click opens the order like the row does (the slide-over); ctrl/cmd/
+ * shift/middle-click keep the real /orders/:id link so it can open the full page in a new tab. */
+function handleOrderLinkClick(event: MouseEvent, open: () => void) {
+  event.stopPropagation()
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  open()
+}
+
 /** "Type: Vinyl · Package: 100 pcs" for one item, or null when it has no options. */
 function formatOptions(item: Order["items"][number]): string | null {
   const options = describeOrderItemOptions(item)
@@ -289,7 +298,7 @@ export function OrderTable({
                         {/* Real link: keyboard/Tab access and ctrl/middle-click to a new tab. */}
                         <Link
                           to={`/orders/${order.id}`}
-                          onClick={stopRowClick}
+                          onClick={(event) => handleOrderLinkClick(event, () => onView(order))}
                           className="rounded-sm font-medium tabular-nums outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                         >
                           {order.orderNumber}
@@ -404,7 +413,7 @@ export function OrderTable({
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         to={`/orders/${order.id}`}
-                        onClick={stopRowClick}
+                        onClick={(event) => handleOrderLinkClick(event, () => onView(order))}
                         className="rounded-sm font-medium tabular-nums outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                       >
                         {order.orderNumber}
