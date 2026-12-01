@@ -1,26 +1,13 @@
 import { useMemo, useState } from "react"
 import {
-  differenceInCalendarDays,
   eachDayOfInterval,
-  eachMonthOfInterval,
-  eachWeekOfInterval,
   endOfDay,
   endOfMonth,
-  endOfWeek,
-  endOfYear,
   format,
-  getYear,
-  isSunday,
   isWithinInterval,
-  parseISO,
   startOfDay,
   startOfMonth,
-  startOfWeek,
-  startOfYear,
-  subDays,
   subMonths,
-  subWeeks,
-  subYears,
 } from "date-fns"
 import {
   ChevronDownIcon,
@@ -38,7 +25,7 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { Money } from "@/components/money"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   ChartContainer,
   ChartLegend,
@@ -47,7 +34,6 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
-import { DateRangeFilter } from "@/components/date-range-filter"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -64,7 +50,7 @@ import { ToggleGroup } from "@/components/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useAuth } from "@/lib/auth"
 import { ORDER_TERMINAL_STATUSES } from "@/lib/order-status"
-import { PAYMENT_STATUSES, useSalesOrders } from "@/lib/orders"
+import { getAmountCollected, useSalesOrders } from "@/lib/orders"
 import { MASKED_AMOUNT, useSalesVisibility } from "@/lib/sales-visibility"
 import type { Order, PaymentStatus } from "@/lib/orders"
 import { PAYMENT_STATUS_LABELS } from "@/components/orders/payment-status-badge"
@@ -72,31 +58,9 @@ import { useUserOptions } from "@/lib/users"
 import type { UserOption } from "@/lib/users"
 import { formatCurrency } from "@/lib/utils"
 
-type PeriodPreset = "this_week" | "this_month" | "last_3_months" | "last_6_months" | "this_year" | "custom"
-type BucketUnit = "day" | "week" | "month"
 type SalesPoint = { label: string; [seriesKey: string]: number | string }
 type Bucket = { label: string; start: Date; end: Date }
 type PeriodRange = { currentStart: Date; currentEnd: Date; previousStart: Date }
-
-const PRESET_LABELS: Record<PeriodPreset, string> = {
-  this_week: "This week",
-  this_month: "This month",
-  last_3_months: "Last 3 months",
-  last_6_months: "Last 6 months",
-  this_year: "This year",
-  custom: "Custom",
-}
-
-// Compact labels so all six admin presets fit in one segmented control; the full PRESET_LABELS
-// text stays available as each button's aria-label/title.
-const PRESET_SHORT_LABELS: Record<PeriodPreset, string> = {
-  this_week: "Week",
-  this_month: "Month",
-  last_3_months: "3M",
-  last_6_months: "6M",
-  this_year: "Year",
-  custom: "Custom",
-}
 
 type CompareBy = "total" | "creator" | "payment"
 
@@ -114,136 +78,45 @@ const COMPARE_ARIA_LABELS: Record<CompareBy, string> = {
 
 const COMPARE_OPTIONS: CompareBy[] = ["total", "creator", "payment"]
 
+// Only statuses that carry collected money: unpaid orders collect nothing, and refunded ones are
+// already dropped by the terminal-status check, so either would just be a flat ₱0 line.
+const COLLECTED_PAYMENT_STATUSES = ["partially_paid", "paid"] as const satisfies readonly PaymentStatus[]
+type CollectedPaymentStatus = (typeof COLLECTED_PAYMENT_STATUSES)[number]
+
 // Joined, pill-in-a-track segmented control built from ToggleGroup/Toggle — the active segment keeps
 // Toggle's own primary-token pressed styles.
 const SEGMENTED_GROUP_CLASS = "flex-nowrap gap-0.5 rounded-lg border border-input bg-muted/40 p-0.5"
 const SEGMENTED_ITEM_CLASS = "h-7 rounded-md border-0 px-2.5 text-xs"
 
-const PERIOD_DESCRIPTIONS: Record<PeriodPreset, string> = {
-  this_week: "Total for this week",
-  this_month: "Total for this month",
-  last_3_months: "Total for the last 3 months",
-  last_6_months: "Total for the last 6 months",
-  this_year: "Total for this year",
-  custom: "Total for the selected range",
-}
-
-// Admin/superadmin get every preset. Staff are restricted to short, coarse windows (this
-// week/this month) — no custom range and no multi-month lookback — since those combined with
-// unrestricted history would make it easier to infer overall business revenue even with amounts
-// masked.
-const ADMIN_PRESETS: PeriodPreset[] = [
-  "this_week",
-  "this_month",
-  "last_3_months",
-  "last_6_months",
-  "this_year",
-  "custom",
-]
-const STAFF_PRESETS: PeriodPreset[] = ["this_week", "this_month"]
-
-function computePeriodRange(
-  preset: PeriodPreset,
-  customFrom: string,
-  customTo: string,
-  now: Date
-): PeriodRange | null {
-  let currentStart: Date
-  let currentEnd: Date
-  let previousStart: Date
-
-  switch (preset) {
-    case "this_week":
-      currentStart = startOfWeek(now, { weekStartsOn: 1 })
-      currentEnd = endOfWeek(now, { weekStartsOn: 1 })
-      previousStart = startOfWeek(subWeeks(now, 1), { weekStartsOn: 1 })
-      break
-    case "this_month":
-      currentStart = startOfMonth(now)
-      currentEnd = endOfMonth(now)
-      previousStart = startOfMonth(subMonths(now, 1))
-      break
-    case "last_3_months":
-      currentStart = subMonths(now, 3)
-      currentEnd = now
-      previousStart = subMonths(now, 6)
-      break
-    case "last_6_months":
-      currentStart = subMonths(now, 6)
-      currentEnd = now
-      previousStart = subMonths(now, 12)
-      break
-    case "this_year":
-      currentStart = startOfYear(now)
-      currentEnd = endOfYear(now)
-      previousStart = startOfYear(subYears(now, 1))
-      break
-    case "custom": {
-      if (!customFrom || !customTo || customFrom > customTo) return null
-      currentStart = parseISO(customFrom)
-      currentEnd = parseISO(customTo)
-      const spanDays = differenceInCalendarDays(currentEnd, currentStart) + 1
-      previousStart = subDays(currentStart, spanDays)
-      break
-    }
-  }
-
-  const today = endOfDay(now)
-  const normalizedStart = startOfDay(currentStart)
-  const normalizedEnd = endOfDay(currentEnd)
-  // Never chart future dates — "This month"/"This year" etc. run through the calendar period's
-  // end, but the visible range stops at today.
-  const clampedEnd = normalizedEnd > today ? today : normalizedEnd
-
-  if (clampedEnd < normalizedStart) return null
-
+// The chart always covers the current month up to today (never future days), compared against
+// the whole previous month.
+function currentMonthRange(now: Date): PeriodRange {
   return {
-    currentStart: normalizedStart,
-    currentEnd: clampedEnd,
-    previousStart: startOfDay(previousStart),
+    currentStart: startOfMonth(now),
+    currentEnd: endOfDay(now),
+    previousStart: startOfMonth(subMonths(now, 1)),
   }
 }
 
-function pickBucketUnit(start: Date, end: Date): BucketUnit {
-  const dayCount = differenceInCalendarDays(end, start) + 1
-  if (dayCount <= 45) return "day"
-  if (dayCount <= 200) return "week"
-  return "month"
+// Money actually collected (getAmountCollected: full total when paid, the deposit when partially
+// paid, nothing when unpaid). Cancelled/refunded/returned orders are excluded so a refund drops out
+// of sales immediately — same predicate Finance's finance_summary() uses for revenue.
+function collectedAmount(order: Order): number {
+  return ORDER_TERMINAL_STATUSES.includes(order.status) ? 0 : getAmountCollected(order)
 }
 
-// Excludes cancelled/refunded/returned orders so a refund (or cancellation) immediately drops out
-// of the sales total instead of continuing to count money that was never kept — same predicate
-// Finance's finance_summary() uses for revenue.
 function sumOrdersInRange(orders: Order[], start: Date, end: Date): number {
   return orders.reduce((sum, order) => {
-    if (ORDER_TERMINAL_STATUSES.includes(order.status)) return sum
     const createdAt = new Date(order.createdAt)
-    return isWithinInterval(createdAt, { start, end }) ? sum + order.total : sum
+    return isWithinInterval(createdAt, { start, end }) ? sum + collectedAmount(order) : sum
   }, 0)
 }
 
-function buildBuckets(range: PeriodRange, unit: BucketUnit, includeSunday: boolean): Bucket[] {
-  const { currentStart, currentEnd } = range
-
-  if (unit === "day") {
-    return eachDayOfInterval({ start: currentStart, end: currentEnd })
-      .filter((day) => includeSunday || !isSunday(day))
-      .map((day) => ({ label: format(day, "MMM d"), start: startOfDay(day), end: endOfDay(day) }))
-  }
-
-  if (unit === "week") {
-    return eachWeekOfInterval({ start: currentStart, end: currentEnd }, { weekStartsOn: 1 }).map((weekStart) => ({
-      label: format(weekStart, "MMM d"),
-      start: weekStart,
-      end: endOfWeek(weekStart, { weekStartsOn: 1 }),
-    }))
-  }
-
-  const spansMultipleYears = getYear(currentStart) !== getYear(currentEnd)
-  return eachMonthOfInterval({ start: currentStart, end: currentEnd }).map((monthStart) => ({
-    label: format(monthStart, spansMultipleYears ? "MMM yyyy" : "MMM"),
-    start: monthStart,
-    end: endOfMonth(monthStart),
+function buildDailyBuckets(range: PeriodRange): Bucket[] {
+  return eachDayOfInterval({ start: range.currentStart, end: range.currentEnd }).map((day) => ({
+    label: format(day, "MMM d"),
+    start: startOfDay(day),
+    end: endOfDay(day),
   }))
 }
 
@@ -271,7 +144,7 @@ function buildCreatorSeries(orders: Order[], buckets: Bucket[], creatorIds: stri
 function buildPaymentStatusSeries(
   orders: Order[],
   buckets: Bucket[],
-  statuses: PaymentStatus[]
+  statuses: CollectedPaymentStatus[]
 ): SalesPoint[] {
   return buckets.map((bucket) => {
     const point: SalesPoint = { label: bucket.label }
@@ -288,15 +161,6 @@ function buildPaymentStatusSeries(
 
 type TrendKind = "up" | "down" | "flat" | "new" | "none"
 type Trend = { kind: TrendKind; pct: number }
-
-const PREVIOUS_PERIOD_LABELS: Record<PeriodPreset, string> = {
-  this_week: "vs last week",
-  this_month: "vs last month",
-  last_3_months: "vs prior 3 months",
-  last_6_months: "vs prior 6 months",
-  this_year: "vs last year",
-  custom: "vs prior period",
-}
 
 // Same tinted status-token variants the other Badges use — no bespoke colors.
 const TREND_BADGE_VARIANTS = {
@@ -328,13 +192,15 @@ function TrendIcon({ kind }: { kind: TrendKind }) {
   return <MinusIcon aria-hidden />
 }
 
-// Default "Compare by staff" lines when no one is explicitly picked: the highest-grossing creators
-// in the (already filtered) period, so the chart opens on the people who actually moved revenue.
+// Default "Compare by staff" lines when no one is explicitly picked: the creators who collected the
+// most in the (already filtered) period, so the chart opens on the people who actually moved revenue.
 function topCreatorIds(orders: Order[], limit: number): string[] {
   const totals = new Map<string, number>()
   for (const order of orders) {
-    if (order.createdBy == null || ORDER_TERMINAL_STATUSES.includes(order.status)) continue
-    totals.set(order.createdBy, (totals.get(order.createdBy) ?? 0) + order.total)
+    if (order.createdBy == null) continue
+    const amount = collectedAmount(order)
+    if (amount <= 0) continue
+    totals.set(order.createdBy, (totals.get(order.createdBy) ?? 0) + amount)
   }
   return [...totals.entries()]
     .sort((a, b) => b[1] - a[1])
@@ -343,7 +209,7 @@ function topCreatorIds(orders: Order[], limit: number): string[] {
 }
 
 const DEFAULT_CHART_CONFIG = {
-  total: { label: "Sales", color: "var(--color-chart-1)" },
+  total: { label: "Collected", color: "var(--color-chart-1)" },
 } satisfies ChartConfig
 
 const LINE_COLORS = [
@@ -354,6 +220,10 @@ const LINE_COLORS = [
   "var(--color-chart-5)",
 ]
 const MAX_SELECTED_CREATORS = LINE_COLORS.length
+
+// Straight segments with a dot per day — easier to read day-by-day than a smoothed curve.
+const LINE_DOT = { r: 3 }
+const LINE_ACTIVE_DOT = { r: 5 }
 
 function creatorFullName(user: UserOption): string {
   return `${user.firstName} ${user.lastName}`
@@ -376,11 +246,11 @@ function buildCreatorChartConfig(selectedIds: string[], userOptions: UserOption[
   return config
 }
 
-// Colors are assigned by each status's stable position in PAYMENT_STATUSES (not selection order),
-// so a status's line color never shifts just because it was reselected in a different order.
-function buildPaymentStatusChartConfig(selectedStatuses: PaymentStatus[]): ChartConfig {
+// Colors are assigned by each status's stable position (not selection order), so a status's line
+// color never shifts just because it was reselected in a different order.
+function buildPaymentStatusChartConfig(selectedStatuses: CollectedPaymentStatus[]): ChartConfig {
   const sortedStatuses = [...selectedStatuses].sort(
-    (a, b) => PAYMENT_STATUSES.indexOf(a) - PAYMENT_STATUSES.indexOf(b)
+    (a, b) => COLLECTED_PAYMENT_STATUSES.indexOf(a) - COLLECTED_PAYMENT_STATUSES.indexOf(b)
   )
   const config: ChartConfig = {}
   sortedStatuses.forEach((status, colorIndex) => {
@@ -393,55 +263,43 @@ function buildPaymentStatusChartConfig(selectedStatuses: PaymentStatus[]): Chart
 }
 
 export function SalesChartCard() {
-  const { role } = useAuth()
+  const { role, user } = useAuth()
   const isStaffView = role === "staff"
-  const presets = isStaffView ? STAFF_PRESETS : ADMIN_PRESETS
+  // Staff only ever see their own orders — filtered by the server's query, so they also fetch less.
+  const ownUserId = isStaffView ? user?.id : undefined
 
-  const [preset, setPreset] = useState<PeriodPreset>("this_week")
-  const [customFrom, setCustomFrom] = useState("")
-  const [customTo, setCustomTo] = useState("")
-  const [includeSunday, setIncludeSunday] = useState(true)
   const [selectedCreatorIds, setSelectedCreatorIds] = useState<string[]>([])
-  const [selectedPaymentStatuses, setSelectedPaymentStatuses] = useState<PaymentStatus[]>([])
+  const [selectedPaymentStatuses, setSelectedPaymentStatuses] = useState<CollectedPaymentStatus[]>([])
   const [compareBy, setCompareBy] = useState<CompareBy>("total")
 
-  const range = useMemo(
-    () => computePeriodRange(preset, customFrom, customTo, new Date()),
-    [preset, customFrom, customTo]
-  )
+  // Computed once per mount — the dashboard is reloaded far more often than a month rolls over.
+  const range = useMemo(() => currentMonthRange(new Date()), [])
 
-  const dateFrom = range ? format(range.previousStart, "yyyy-MM-dd") : ""
-  const dateTo = range ? format(range.currentEnd, "yyyy-MM-dd") : ""
-  const { salesOrders, isLoading, isError, isPossiblyTruncated } = useSalesOrders(dateFrom, dateTo)
+  // Hold off until a staff member's id is known, so they never fetch the unfiltered list.
+  const canFetch = !isStaffView || Boolean(ownUserId)
+  const dateFrom = canFetch ? format(range.previousStart, "yyyy-MM-dd") : ""
+  const dateTo = canFetch ? format(range.currentEnd, "yyyy-MM-dd") : ""
+  const { salesOrders, isLoading, isError } = useSalesOrders(dateFrom, dateTo, ownUserId)
   const { isVisible } = useSalesVisibility()
   const showAmounts = !isStaffView && isVisible
-  const { users: userOptions, isLoading: isLoadingUsers } = useUserOptions(
-    true,
-    true,
-    isStaffView ? "staff" : undefined
-  )
+  // The user list only feeds the admin "Created by" filter and comparison lines — staff skip it.
+  const { users: userOptions, isLoading: isLoadingUsers } = useUserOptions(!isStaffView, true)
   // Fetch includes inactive users so past orders from a former staff member can still be
   // isolated/rolled up, but inactive accounts shouldn't be offered as pickable filter options.
   const activeUserOptions = userOptions.filter((user) => user.status === "active")
 
   const { currentOrders, previousOrders } = useMemo(() => {
-    if (!range) return { currentOrders: [] as Order[], previousOrders: [] as Order[] }
     const current: Order[] = []
     const previous: Order[] = []
     for (const order of salesOrders) {
       const createdAt = new Date(order.createdAt)
-      if (!includeSunday && isSunday(createdAt)) continue
       ;(createdAt >= range.currentStart ? current : previous).push(order)
     }
     return { currentOrders: current, previousOrders: previous }
-  }, [salesOrders, range, includeSunday])
+  }, [salesOrders, range])
 
-  const allStaffIds = useMemo(() => new Set(userOptions.map((user) => user.id)), [userOptions])
-  const creatorIdSet = useMemo(() => {
-    if (selectedCreatorIds.length > 0) return new Set(selectedCreatorIds)
-    return isStaffView && !isLoadingUsers ? allStaffIds : new Set<string>()
-  }, [selectedCreatorIds, isStaffView, isLoadingUsers, allStaffIds])
-  const paymentStatusSet = useMemo(() => new Set(selectedPaymentStatuses), [selectedPaymentStatuses])
+  const creatorIdSet = useMemo(() => new Set(selectedCreatorIds), [selectedCreatorIds])
+  const paymentStatusSet = useMemo(() => new Set<PaymentStatus>(selectedPaymentStatuses), [selectedPaymentStatuses])
   const filteredCurrentOrders = useMemo(
     () =>
       currentOrders.filter(
@@ -461,7 +319,6 @@ export function SalesChartCard() {
     [previousOrders, creatorIdSet, paymentStatusSet]
   )
 
-  const bucketUnit = range ? pickBucketUnit(range.currentStart, range.currentEnd) : "day"
   // "Compare by" alone decides which lines the chart draws; the creator/payment filters only narrow
   // which orders are included. Staff always see the single total line.
   const effectiveCompareBy: CompareBy = isStaffView ? "total" : compareBy
@@ -474,13 +331,13 @@ export function SalesChartCard() {
           : topCreatorIds(filteredCurrentOrders, MAX_SELECTED_CREATORS),
     [effectiveCompareBy, selectedCreatorIds, filteredCurrentOrders]
   )
-  const paymentLineStatuses = useMemo<PaymentStatus[]>(
+  const paymentLineStatuses = useMemo<CollectedPaymentStatus[]>(
     () =>
       effectiveCompareBy !== "payment"
         ? []
         : selectedPaymentStatuses.length > 0
           ? selectedPaymentStatuses
-          : [...PAYMENT_STATUSES],
+          : [...COLLECTED_PAYMENT_STATUSES],
     [effectiveCompareBy, selectedPaymentStatuses]
   )
   const chartConfig = useMemo<ChartConfig>(() => {
@@ -495,29 +352,19 @@ export function SalesChartCard() {
         ? paymentLineStatuses
         : null
   const series = useMemo(() => {
-    if (!range) return []
-    const buckets = buildBuckets(range, bucketUnit, includeSunday)
+    const buckets = buildDailyBuckets(range)
     if (effectiveCompareBy === "creator") return buildCreatorSeries(filteredCurrentOrders, buckets, creatorLineIds)
     if (effectiveCompareBy === "payment")
       return buildPaymentStatusSeries(filteredCurrentOrders, buckets, paymentLineStatuses)
     return buildSeries(filteredCurrentOrders, buckets)
-  }, [
-    filteredCurrentOrders,
-    range,
-    bucketUnit,
-    includeSunday,
-    effectiveCompareBy,
-    creatorLineIds,
-    paymentLineStatuses,
-  ])
+  }, [filteredCurrentOrders, range, effectiveCompareBy, creatorLineIds, paymentLineStatuses])
 
   const hasActiveFilters =
-    selectedPaymentStatuses.length > 0 || selectedCreatorIds.length > 0 || !includeSunday || compareBy !== "total"
+    selectedPaymentStatuses.length > 0 || selectedCreatorIds.length > 0 || compareBy !== "total"
 
   function resetFilters() {
     setSelectedPaymentStatuses([])
     setSelectedCreatorIds([])
-    setIncludeSunday(true)
     setCompareBy("total")
   }
 
@@ -527,14 +374,8 @@ export function SalesChartCard() {
     return isCompareDimension ? ((chartConfig[key]?.color as string) ?? "var(--color-chart-1)") : "var(--color-chart-1)"
   }
 
-  const periodTotal = filteredCurrentOrders.reduce(
-    (sum, order) => (ORDER_TERMINAL_STATUSES.includes(order.status) ? sum : sum + order.total),
-    0
-  )
-  const previousTotal = filteredPreviousOrders.reduce(
-    (sum, order) => (ORDER_TERMINAL_STATUSES.includes(order.status) ? sum : sum + order.total),
-    0
-  )
+  const periodTotal = filteredCurrentOrders.reduce((sum, order) => sum + collectedAmount(order), 0)
+  const previousTotal = filteredPreviousOrders.reduce((sum, order) => sum + collectedAmount(order), 0)
   const trend = computeTrend(periodTotal, previousTotal)
 
   function toggleCreator(id: string, checked: boolean) {
@@ -545,13 +386,13 @@ export function SalesChartCard() {
     setSelectedCreatorIds((prev) => prev.filter((existing) => existing !== id))
   }
 
-  function togglePaymentStatus(status: PaymentStatus, checked: boolean) {
+  function togglePaymentStatus(status: CollectedPaymentStatus, checked: boolean) {
     setSelectedPaymentStatuses((prev) =>
       checked ? [...prev, status] : prev.filter((existing) => existing !== status)
     )
   }
 
-  function removePaymentStatus(status: PaymentStatus) {
+  function removePaymentStatus(status: CollectedPaymentStatus) {
     setSelectedPaymentStatuses((prev) => prev.filter((existing) => existing !== status))
   }
 
@@ -571,56 +412,26 @@ export function SalesChartCard() {
         ? PAYMENT_STATUS_LABELS[selectedPaymentStatuses[0]]
         : `${selectedPaymentStatuses.length} selected`
 
+  const monthLabel = format(range.currentStart, "MMMM yyyy")
+
   return (
     <Card className="xl:col-span-3">
       <CardHeader>
         <CardTitle>Sales overview</CardTitle>
         <CardDescription>
-          {effectiveCompareBy === "creator"
-            ? "Revenue trend · compared by staff"
+          {isStaffView
+            ? "Your sales this month — orders you created"
+            : effectiveCompareBy === "creator"
+            ? "Amount collected this month · compared by staff"
             : effectiveCompareBy === "payment"
-              ? "Revenue trend · compared by payment status"
-              : "Revenue trend for the selected period"}
+              ? "Amount collected this month · compared by payment status"
+              : "Amount collected this month"}
         </CardDescription>
-        <CardAction className="max-w-full overflow-x-auto">
-          <ToggleGroup
-            aria-label="Sales period"
-            value={[preset]}
-            onValueChange={(next) => {
-              const value = next[0] as PeriodPreset | undefined
-              if (value) setPreset(value)
-            }}
-            className={SEGMENTED_GROUP_CLASS}
-          >
-            {presets.map((value) => (
-              <Toggle
-                key={value}
-                value={value}
-                aria-label={PRESET_LABELS[value]}
-                title={PRESET_LABELS[value]}
-                className={SEGMENTED_ITEM_CLASS}
-              >
-                {isStaffView ? PRESET_LABELS[value] : PRESET_SHORT_LABELS[value]}
-              </Toggle>
-            ))}
-          </ToggleGroup>
-        </CardAction>
       </CardHeader>
       <CardContent>
         {!isStaffView ? (
           <div className="mb-4 flex flex-col gap-3 border-b pb-3">
             <div className="flex flex-wrap items-center gap-2">
-              {preset === "custom" ? (
-                <DateRangeFilter
-                  id="sales-date-range"
-                  from={customFrom}
-                  to={customTo}
-                  onChange={(from, to) => {
-                    setCustomFrom(from)
-                    setCustomTo(to)
-                  }}
-                />
-              ) : null}
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
@@ -649,7 +460,7 @@ export function SalesChartCard() {
                     All
                   </DropdownMenuCheckboxItem>
                   <DropdownMenuSeparator />
-                  {PAYMENT_STATUSES.map((status) => (
+                  {COLLECTED_PAYMENT_STATUSES.map((status) => (
                     <DropdownMenuCheckboxItem
                       key={status}
                       checked={selectedPaymentStatuses.includes(status)}
@@ -706,14 +517,6 @@ export function SalesChartCard() {
                   })}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Toggle
-                pressed={includeSunday}
-                onPressedChange={setIncludeSunday}
-                title={includeSunday ? "Sundays are included" : "Sundays are excluded"}
-                className="h-7 px-2.5 text-xs"
-              >
-                Sundays
-              </Toggle>
               <div className="ml-auto flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">Compare by</span>
                 <ToggleGroup
@@ -795,15 +598,7 @@ export function SalesChartCard() {
           </div>
         ) : null}
 
-        {!range ? (
-          <Empty className="border">
-            <EmptyMedia variant="icon">
-              <LineChartIcon />
-            </EmptyMedia>
-            <EmptyTitle>Pick a date range</EmptyTitle>
-            <EmptyDescription>Select both a start and end date to see sales for that period.</EmptyDescription>
-          </Empty>
-        ) : isLoading ? (
+        {isLoading ? (
           <Skeleton className="h-64 w-full" />
         ) : isError ? (
           <Empty className="border">
@@ -818,8 +613,12 @@ export function SalesChartCard() {
             <EmptyMedia variant="icon">
               <LineChartIcon />
             </EmptyMedia>
-            <EmptyTitle>No sales yet</EmptyTitle>
-            <EmptyDescription>Your revenue trend will appear here once orders come in.</EmptyDescription>
+            <EmptyTitle>No sales yet this month</EmptyTitle>
+            <EmptyDescription>
+              {isStaffView
+                ? "Paid orders you create will appear here."
+                : "Collected payments will appear here once orders come in."}
+            </EmptyDescription>
           </Empty>
         ) : (
           <>
@@ -831,15 +630,8 @@ export function SalesChartCard() {
                   </span>
                 ) : null}
                 <span className="text-xs text-muted-foreground">
-                  {preset === "custom"
-                    ? `Total for ${format(range.currentStart, "MMM d, yyyy")} – ${format(range.currentEnd, "MMM d, yyyy")}`
-                    : PERIOD_DESCRIPTIONS[preset]}
+                  {isStaffView ? `Your sales in ${monthLabel}` : `Collected in ${monthLabel}`}
                 </span>
-                {isPossiblyTruncated ? (
-                  <span className="text-xs text-status-warning">
-                    Showing up to 200 most recent orders in range.
-                  </span>
-                ) : null}
               </div>
               {trend.kind !== "none" ? (
                 <Tooltip>
@@ -853,13 +645,13 @@ export function SalesChartCard() {
                   >
                     <TrendIcon kind={trend.kind} />
                     <span className="font-semibold tabular-nums">{formatTrendValue(trend)}</span>
-                    <span className="font-normal opacity-80">{PREVIOUS_PERIOD_LABELS[preset]}</span>
+                    <span className="font-normal opacity-80">vs last month</span>
                   </TooltipTrigger>
                   <TooltipContent>
                     <div className="flex flex-col gap-0.5">
                       <span>
-                        Previous period: {format(range.previousStart, "MMM d, yyyy")} –{" "}
-                        {format(subDays(range.currentStart, 1), "MMM d, yyyy")}
+                        Last month: {format(range.previousStart, "MMM d, yyyy")} –{" "}
+                        {format(endOfMonth(range.previousStart), "MMM d, yyyy")}
                       </span>
                       {showAmounts ? (
                         <span className="tabular-nums">
@@ -900,7 +692,11 @@ export function SalesChartCard() {
                       formatter={(value, name) => {
                         const isMulti = multiLineKeys !== null
                         const key = String(name)
-                        const displayName = isMulti ? (chartConfig[key]?.label ?? key) : "Sales"
+                        const displayName = isMulti
+                          ? (chartConfig[key]?.label ?? key)
+                          : isStaffView
+                            ? "Your sales"
+                            : "Collected"
                         const swatch = isMulti ? (chartConfig[key]?.color as string) : "var(--color-chart-1)"
                         return (
                           <div className="flex w-full items-center gap-2">
@@ -919,16 +715,26 @@ export function SalesChartCard() {
                   multiLineKeys.map((key) => (
                     <Area
                       key={key}
-                      type="monotone"
+                      type="linear"
                       dataKey={key}
                       name={key}
                       stroke={`var(--color-${key})`}
                       strokeWidth={2}
                       fillOpacity={0}
+                      dot={{ ...LINE_DOT, fill: `var(--color-${key})` }}
+                      activeDot={LINE_ACTIVE_DOT}
                     />
                   ))
                 ) : (
-                  <Area type="monotone" dataKey="total" stroke="var(--color-total)" strokeWidth={2} fill="url(#salesFill)" />
+                  <Area
+                    type="linear"
+                    dataKey="total"
+                    stroke="var(--color-total)"
+                    strokeWidth={2}
+                    fill="url(#salesFill)"
+                    dot={{ ...LINE_DOT, fill: "var(--color-total)" }}
+                    activeDot={LINE_ACTIVE_DOT}
+                  />
                 )}
                 {multiLineKeys ? <ChartLegend content={<ChartLegendContent />} /> : null}
               </AreaChart>
