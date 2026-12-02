@@ -481,8 +481,8 @@ export type OrderStats = {
    * still works; the sidebar badge then hides. */
   createdToday?: number
   byStatus: Record<string, number>
-  /** Optional so an older server without aging support still works; the pipeline card simply
-   * hides its aging hints when this is absent. */
+  /** Optional so an older server without aging support still works; the status tiles simply
+   * hide their late chips when this is absent. */
   agingByStatus?: Record<string, StatusAging>
   byPaymentStatus: Record<string, number>
   byChannel: Record<string, number>
@@ -490,8 +490,37 @@ export type OrderStats = {
   totalOrders: number
 }
 
+/** One active order that has waited 3+ days in its current stage (oldest first) — the dashboard's
+ * "Needs attention" list. `waitingSince` is when it entered that stage (or was created). */
+export type NeedsAttentionOrder = {
+  id: string
+  orderNumber: string
+  customerName: string
+  status: OrderStatus
+  waitingSince: string
+}
+
+export const fetchNeedsAttentionThunk = createAsyncThunk<
+  NeedsAttentionOrder[],
+  void,
+  { rejectValue: string; state: RootState }
+>(
+  "orders/fetchNeedsAttention",
+  async (_arg, { rejectWithValue }) => {
+    try {
+      const { data } = await apiClient.get<{ items: NeedsAttentionOrder[] }>("/orders/needs-attention")
+      return data.items
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err))
+    }
+  },
+  {
+    condition: (_arg, { getState }) => getState().orders.needsAttentionStatus === "idle",
+  }
+)
+
 /** Whole-dataset order KPI aggregates (status/payment/channel counts, outstanding AR) —
- * powers the sidebar badges and the dashboard's pipeline, payments and breakdown cards without the last-100-orders cap
+ * powers the sidebar badges and the dashboard's status tiles, payments and breakdown cards without the last-100-orders cap
  * that `fetchRecentOrdersForRankingThunk` is subject to. */
 export const fetchOrderStatsThunk = createAsyncThunk<
   OrderStats,
@@ -517,6 +546,8 @@ type DashboardSummaryResponse = {
   recentOrders: Order[]
   customers: CustomerRanking[]
   windowDays: number
+  /** Absent on a server that predates the Needs attention list. */
+  needsAttention?: NeedsAttentionOrder[]
 }
 
 /** Combines the three "fetch once per session" dashboard queries (stats, last-100-orders
@@ -628,6 +659,9 @@ type OrdersState = {
   orderStats: OrderStats | null
   orderStatsStatus: "idle" | "loading" | "succeeded" | "failed"
   orderStatsError: string | null
+  needsAttention: NeedsAttentionOrder[]
+  needsAttentionStatus: "idle" | "loading" | "succeeded" | "failed"
+  needsAttentionError: string | null
   salesOrders: SalesPoint[]
   salesStatus: "idle" | "loading" | "succeeded" | "failed"
   salesError: string | null
@@ -657,6 +691,9 @@ const initialState: OrdersState = {
   orderStats: null,
   orderStatsStatus: "idle",
   orderStatsError: null,
+  needsAttention: [],
+  needsAttentionStatus: "idle",
+  needsAttentionError: null,
   salesOrders: [],
   salesStatus: "idle",
   salesError: null,
@@ -676,6 +713,7 @@ const ordersSlice = createSlice({
      * for the Dashboard page's manual refresh button. */
     markDashboardStale(state) {
       state.orderStatsStatus = "idle"
+      state.needsAttentionStatus = "idle"
       state.rankingStatus = "idle"
       state.customerRankingStatus = "idle"
       state.salesKey = null
@@ -685,6 +723,7 @@ const ordersSlice = createSlice({
      * (Hot products / Recent orders) is left alone; it refreshes with the Dashboard's Refresh. */
     markOrdersChanged(state) {
       state.orderStatsStatus = "idle"
+      state.needsAttentionStatus = "idle"
       state.customerRankingStatus = "idle"
       state.salesKey = null
     },
@@ -795,6 +834,18 @@ const ordersSlice = createSlice({
         state.orderStatsStatus = "failed"
         state.orderStatsError = action.payload ?? "Failed to load order stats."
       })
+      .addCase(fetchNeedsAttentionThunk.pending, (state) => {
+        state.needsAttentionStatus = "loading"
+        state.needsAttentionError = null
+      })
+      .addCase(fetchNeedsAttentionThunk.fulfilled, (state, action: PayloadAction<NeedsAttentionOrder[]>) => {
+        state.needsAttentionStatus = "succeeded"
+        state.needsAttention = action.payload
+      })
+      .addCase(fetchNeedsAttentionThunk.rejected, (state, action) => {
+        state.needsAttentionStatus = "failed"
+        state.needsAttentionError = action.payload ?? "Failed to load orders needing attention."
+      })
       .addCase(fetchDashboardSummaryThunk.pending, (state) => {
         state.orderStatsStatus = "loading"
         state.orderStatsError = null
@@ -812,6 +863,13 @@ const ordersSlice = createSlice({
         state.customerRankingStatus = "succeeded"
         state.customerRankings = action.payload.customers
         state.customerRankingWindowDays = action.payload.windowDays
+        // An older server leaves it out: mark it idle so the list fetches it on its own.
+        if (action.payload.needsAttention) {
+          state.needsAttentionStatus = "succeeded"
+          state.needsAttention = action.payload.needsAttention
+        } else {
+          state.needsAttentionStatus = "idle"
+        }
       })
       .addCase(fetchDashboardSummaryThunk.rejected, (state, action) => {
         state.orderStatsStatus = "failed"

@@ -9,6 +9,7 @@ import {
   deleteOrderThunk,
   fetchDashboardSummaryThunk,
   fetchOrderByIdThunk,
+  fetchNeedsAttentionThunk,
   fetchOrderStatsThunk,
   fetchOrdersThunk,
   fetchRecentOrdersForRankingThunk,
@@ -58,6 +59,7 @@ export type {
   OrderChannel,
   OrderInput,
   OrderItem,
+  NeedsAttentionOrder,
   OrderItemPricing,
   OrderStats,
   OrderStatus,
@@ -225,6 +227,24 @@ export function useOrderStats() {
 
   return {
     stats,
+    isLoading: status === "loading" || status === "idle",
+    isError: status === "failed",
+  }
+}
+
+/** Active orders waiting 3+ days in their stage, oldest first (max 8) — the dashboard's Needs
+ * attention list. Refetches after an order write or the Dashboard's Refresh, like the stats. */
+export function useNeedsAttention() {
+  const orders = useAppSelector((state) => state.orders.needsAttention)
+  const status = useAppSelector((state) => state.orders.needsAttentionStatus)
+  const dispatch = useAppDispatch()
+
+  useEffect(() => {
+    dispatch(fetchNeedsAttentionThunk())
+  }, [dispatch, status])
+
+  return {
+    orders,
     isLoading: status === "loading" || status === "idle",
     isError: status === "failed",
   }
