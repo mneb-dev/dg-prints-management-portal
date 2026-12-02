@@ -35,7 +35,7 @@ export function useOrderStatuses() {
   }
 }
 
-/** Only enabled statuses, ordered by sortOrder — for badges, menus, the dashboard pipeline, and
+/** Only enabled statuses, ordered by sortOrder — for badges, menus, the dashboard status tiles, and
  * the category status-flow picker. */
 export function useActiveOrderStatuses() {
   const { statuses, isLoading, isError, error } = useOrderStatuses()

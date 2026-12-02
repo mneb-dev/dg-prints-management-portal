@@ -7,7 +7,7 @@ import { formatDuration } from "@/lib/utils"
 
 export const ORDER_TERMINAL_STATUSES: OrderStatus[] = ["cancelled", "refunded", "returned"]
 
-/** Statuses left out of the dashboard's Order status pipeline (shown in its Closed row), on top of the
+/** Statuses left out of the dashboard's status tiles and Needs attention list, on top of the
  * terminal ones — "released" is the fulfillment finish line, not an in-progress step worth
  * tracking as a running count there. */
 export const DASHBOARD_EXCLUDED_STATUSES: OrderStatus[] = ["released"]

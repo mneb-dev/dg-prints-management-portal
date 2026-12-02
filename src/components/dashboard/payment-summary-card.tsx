@@ -87,7 +87,7 @@ export function PaymentSummaryCard() {
           <CardTitle>Payments needing follow-up</CardTitle>
         </div>
       </CardHeader>
-      {/* flex-1: when the card is stretched to the pipeline's height, the balance box takes the
+      {/* flex-1: when the card is stretched to its row neighbour's height, the balance box takes the
           extra room instead of leaving a blank gap under the rows. */}
       <CardContent className="flex flex-1 flex-col gap-3">
         {isLoading ? (

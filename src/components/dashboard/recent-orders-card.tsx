@@ -29,7 +29,7 @@ export function RecentOrdersCard() {
         <CardTitle>Recent orders</CardTitle>
         <CardDescription>Newest activity across all channels</CardDescription>
         <CardAction>
-          {/* Clears any filter a dashboard card (pipeline, payments) primed on the Orders list,
+          {/* Clears any filter a dashboard card (status tiles, payments) primed on the Orders list,
               so "View all" really lands on the unfiltered list. */}
           <Button
             variant="ghost"

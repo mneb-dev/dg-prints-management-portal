@@ -7,11 +7,11 @@ import { RefreshButton } from "@/components/refresh-button"
 import { Button } from "@/components/ui/button"
 import { ChannelMixCard } from "@/components/dashboard/channel-mix-card"
 import { HotProductsCard } from "@/components/dashboard/hot-products-card"
+import { NeedsAttentionCard } from "@/components/dashboard/needs-attention-card"
 import { PaymentSummaryCard } from "@/components/dashboard/payment-summary-card"
 import { RecentOrdersCard } from "@/components/dashboard/recent-orders-card"
 import { SalesChartCard } from "@/components/dashboard/sales-chart-card"
 import { StatCard } from "@/components/dashboard/stat-card"
-import { StatusPipelineCard } from "@/components/dashboard/status-pipeline-card"
 import { TopCustomersCard } from "@/components/dashboard/top-customers-card"
 import { useAuth } from "@/lib/auth"
 import { CURING_STATUS_NAME, DASHBOARD_EXCLUDED_STATUSES } from "@/lib/order-status"
@@ -43,7 +43,7 @@ export function DashboardPage() {
     (s) => !ORDER_TERMINAL_STATUSES.includes(s.name) && !DASHBOARD_EXCLUDED_STATUSES.includes(s.name)
   )
 
-  // Late flag, same rule as the Order status pipeline: orders waiting 3+ days are late (never in
+  // Late flag, same rule as the Needs attention list: orders waiting 3+ days are late (never in
   // Curing, a planned wait); the chip turns to a warning once the stage's oldest order is 7+ days
   // old. Skipped when the server sends no aging data. "now" is fixed per mount (ages are whole days).
   const [now] = useState(() => Date.now())
@@ -117,7 +117,7 @@ export function DashboardPage() {
       <SalesChartCard />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <StatusPipelineCard />
+        <NeedsAttentionCard />
         <PaymentSummaryCard />
       </div>
 
