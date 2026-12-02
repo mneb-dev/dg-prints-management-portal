@@ -472,6 +472,17 @@ export type PartialPaymentsSummary = {
   balance: number
   oldestAt: string | null
   over7d: number
+  /** The subset already in "To Pack" — ready to ship but still owing a balance. Optional so an
+   * older server still works; the banner then hides that callout. */
+  toPack?: PartialToPackSummary
+}
+
+export type PartialToPackSummary = {
+  count: number
+  balance: number
+  oldestAt: string | null
+  /** The "To Pack" status key (found by label on the server) — what the Orders list filters by. */
+  statusKey: string
 }
 
 export type OrderStats = {

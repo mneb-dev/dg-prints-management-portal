@@ -458,12 +458,24 @@ export function OrdersPage() {
       />
 
       <PartialPaymentsBanner
-        isFiltered={params.paymentStatus === "partially_paid"}
+        statusFilter={params.status}
+        paymentStatusFilter={params.paymentStatus}
         onShow={() => {
           resetSearchBox()
           setParams({
             ...DEFAULT_ORDERS_PARAMS,
             pageSize: params.pageSize,
+            paymentStatus: "partially_paid",
+            sortBy: "created_at",
+            sortDir: "asc",
+          })
+        }}
+        onShowToPack={(statusKey) => {
+          resetSearchBox()
+          setParams({
+            ...DEFAULT_ORDERS_PARAMS,
+            pageSize: params.pageSize,
+            status: statusKey,
             paymentStatus: "partially_paid",
             sortBy: "created_at",
             sortDir: "asc",

@@ -68,6 +68,7 @@ export type {
   OrRequest,
   OrRequestInput,
   PartialPaymentsSummary,
+  PartialToPackSummary,
   Payment,
   PaymentMethod,
   PaymentStatus,
