@@ -3,6 +3,7 @@ import {
   MoreHorizontalIcon,
   Loader2Icon,
   PackageCheckIcon,
+  PackageIcon,
   PackageSearchIcon,
   PencilIcon,
   PlusIcon,
@@ -60,6 +61,7 @@ import { OrderStatusBadge } from "./order-status-badge"
 import { OrderStatusMenu } from "./order-status-menu"
 import { PaymentStatusBadge } from "./payment-status-badge"
 import { copyToClipboard } from "@/lib/clipboard"
+import { useOrderStatusLookup } from "@/lib/order-statuses"
 import { spxTrackingUrl } from "@/lib/spx-tracking"
 import { PaymentStatusMenu } from "./payment-status-menu"
 
@@ -762,7 +764,12 @@ function AmountDue({ order, due }: { order: Order; due: number }) {
 const FOLLOW_UP_AFTER_DAYS = 3
 
 function FollowUpChip({ order, expanded }: { order: Order; expanded?: boolean }) {
+  const { getLabel } = useOrderStatusLookup()
   const days = daysSince(order.createdAt)
+  // Ready to ship but still owing money: always flagged, louder than the age-based reminder.
+  if (getLabel(order.status).trim().toLowerCase() === "to pack") {
+    return <CollectBeforePackingChip expanded={expanded} />
+  }
   if (days < FOLLOW_UP_AFTER_DAYS) return null
   const chip = (
     <Badge
@@ -785,6 +792,32 @@ function FollowUpChip({ order, expanded }: { order: Order; expanded?: boolean })
       <TooltipContent>
         Partially paid {days} days ago — remind the customer about the remaining balance
       </TooltipContent>
+    </Tooltip>
+  )
+}
+
+/** A partially paid order already in "To Pack" — collect the balance before it ships (Export to SPX
+ * also skips it until it's paid). See PartialPaymentsBanner's "ready to pack" callout. */
+function CollectBeforePackingChip({ expanded }: { expanded?: boolean }) {
+  const chip = (
+    <Badge
+      variant="secondary"
+      className={cn(
+        "gap-1 bg-order-status-tangerine/15 px-1.5 text-foreground ring-1 ring-order-status-tangerine/50",
+        expanded ? "h-5 text-xs" : "h-4.5 text-[0.65rem]"
+      )}
+    >
+      <PackageIcon aria-hidden className="size-3 shrink-0 text-order-status-tangerine" />
+      <span className="leading-tight">Collect before packing</span>
+    </Badge>
+  )
+  if (expanded) return chip
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<span onClick={stopRowClick} />} className="inline-flex cursor-default">
+        {chip}
+      </TooltipTrigger>
+      <TooltipContent>Ready to pack but still has a balance — collect it before shipping</TooltipContent>
     </Tooltip>
   )
 }
