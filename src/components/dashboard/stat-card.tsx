@@ -32,6 +32,7 @@ export function StatCard({
   dotClassName = DEFAULT_DOT_CLASSNAME,
   dotRingClassName = DEFAULT_DOT_RING_CLASSNAME,
   valueClassName,
+  badge,
   href,
   onClick,
 }: {
@@ -51,6 +52,8 @@ export function StatCard({
   dotRingClassName?: string
   /** Extra classes for the value, e.g. `text-destructive` for a loss. */
   valueClassName?: string
+  /** Small chip shown beside the value (minimal, icon-free tiles only), e.g. a "3 late" flag. */
+  badge?: ReactNode
   href?: string
   onClick?: () => void
 }) {
@@ -87,7 +90,10 @@ export function StatCard({
               {label}
             </span>
           </div>
-          <span className={cn("truncate text-xl leading-tight font-bold tabular-nums sm:text-2xl", valueClassName)}>{value}</span>
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <span className={cn("truncate text-xl leading-tight font-bold tabular-nums sm:text-2xl", valueClassName)}>{value}</span>
+            {badge}
+          </div>
         </CardContent>
       )}
       {description ? (
