@@ -16,10 +16,10 @@ function Calendar({
 
   return (
     <DayPicker
-      className={cn("bg-popover p-3 text-popover-foreground", className)}
+      className={cn("bg-popover p-4 text-popover-foreground", className)}
       classNames={{
         months: cn("relative flex flex-col gap-4", defaultClassNames.months),
-        month: cn("flex w-full flex-col gap-3", defaultClassNames.month),
+        month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
         nav: cn(
           "absolute inset-x-0 top-0 flex w-full items-center justify-between",
           defaultClassNames.nav

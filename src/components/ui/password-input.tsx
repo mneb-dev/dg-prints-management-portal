@@ -15,7 +15,7 @@ export function PasswordInput({ className, ...props }: PasswordInputProps) {
     <div className="relative">
       <Input
         type={showPassword ? "text" : "password"}
-        className={cn("pr-8 pointer-coarse:pr-10", className)}
+        className={cn("pr-8 pointer-coarse:pr-12", className)}
         {...props}
       />
       <Button
