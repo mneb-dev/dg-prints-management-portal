@@ -365,7 +365,7 @@ export function RunPayrollDialog({
                       <EmptyDescription>Set one in Edit User first.</EmptyDescription>
                     </Empty>
                   ) : (
-                    <div className="-mr-1 flex max-h-72 flex-col gap-1.5 overflow-y-auto pr-1">
+                    <div className="-mr-1 flex max-h-72 flex-col gap-2 overflow-y-auto pr-1">
                       {staff.map((person) => {
                         const isSelected = selectedStaffIds.has(person.id)
                         return (
@@ -376,7 +376,7 @@ export function RunPayrollDialog({
                             aria-checked={isSelected}
                             onClick={() => toggleStaff(person.id)}
                             className={cn(
-                              "flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                              "flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-4 py-2 text-left text-sm transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                               isSelected
                                 ? "border-primary bg-accent/50"
                                 : "border-border hover:bg-accent/30"
@@ -411,7 +411,7 @@ export function RunPayrollDialog({
                   title="Days worked"
                   description={`${dayCount} ${dayCount === 1 ? "day" : "days"} selected`}
                 >
-                  <div className="flex flex-col items-center gap-3 sm:items-start">
+                  <div className="flex flex-col items-center gap-4 sm:items-start">
                     <div className="flex flex-wrap items-center gap-2">
                       <ToggleGroup
                         aria-label="Quick pick days"
@@ -456,15 +456,15 @@ export function RunPayrollDialog({
                 description="Click a day count to mark half days, or a deduction to take something off pay."
               >
                 {includedStaff.length > 0 && dayCount > 0 ? (
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-4">
                     <div className="overflow-x-auto rounded-lg border">
                       <Table>
                         <TableHeader className="bg-muted/40">
                           <TableRow className="hover:bg-transparent">
-                            <TableHead className="px-3 text-xs font-medium text-muted-foreground">Staff</TableHead>
-                            <TableHead className="px-3 text-right text-xs font-medium text-muted-foreground">Days</TableHead>
-                            <TableHead className="px-3 text-right text-xs font-medium text-muted-foreground">Deductions</TableHead>
-                            <TableHead className="px-3 text-right text-xs font-medium text-muted-foreground">Net pay</TableHead>
+                            <TableHead className="px-4 text-xs font-medium text-muted-foreground">Staff</TableHead>
+                            <TableHead className="px-4 text-right text-xs font-medium text-muted-foreground">Days</TableHead>
+                            <TableHead className="px-4 text-right text-xs font-medium text-muted-foreground">Deductions</TableHead>
+                            <TableHead className="px-4 text-right text-xs font-medium text-muted-foreground">Net pay</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -472,20 +472,20 @@ export function RunPayrollDialog({
                             const halfCount = halfDayOverrides[person.id]?.size ?? 0
                             return (
                               <TableRow key={person.id} className="hover:bg-transparent">
-                                <TableCell className="px-3">
+                                <TableCell className="px-4">
                                   {person.firstName} {person.lastName}
                                 </TableCell>
-                                <TableCell className="px-3 text-right tabular-nums text-muted-foreground">
+                                <TableCell className="px-4 text-right tabular-nums text-muted-foreground">
                                   <Popover>
-                                    <PopoverTrigger className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 underline decoration-dotted underline-offset-4 hover:bg-muted hover:text-foreground">
+                                    <PopoverTrigger className="inline-flex items-center gap-2 rounded-md px-2 py-1 underline decoration-dotted underline-offset-4 hover:bg-muted hover:text-foreground">
                                       {formatDays(personTotal)}
                                       {halfCount > 0 && (
-                                        <Badge variant="secondary" className="px-1.5 text-[10px]">
+                                        <Badge variant="secondary" className="px-2 text-[10px]">
                                           {halfCount} half
                                         </Badge>
                                       )}
                                     </PopoverTrigger>
-                                    <PopoverContent align="end" className="w-64 p-3">
+                                    <PopoverContent align="end" className="w-64 p-4">
                                       <p className="mb-2 text-xs font-medium text-muted-foreground">
                                         Mark half days for {person.firstName}
                                       </p>
@@ -513,28 +513,28 @@ export function RunPayrollDialog({
                                     </PopoverContent>
                                   </Popover>
                                 </TableCell>
-                                <TableCell className="px-3 text-right tabular-nums text-muted-foreground">
+                                <TableCell className="px-4 text-right tabular-nums text-muted-foreground">
                                   <Popover onOpenChange={(isOpen) => handleDeductionsOpenChange(person.id, isOpen)}>
                                     <PopoverTrigger
                                       className={cn(
-                                        "inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 underline decoration-dotted underline-offset-4 hover:bg-muted hover:text-foreground",
+                                        "inline-flex items-center gap-2 rounded-md px-2 py-1 underline decoration-dotted underline-offset-4 hover:bg-muted hover:text-foreground",
                                         error && "text-destructive"
                                       )}
                                     >
                                       {deductionTotal > 0 ? `−${formatCurrency(deductionTotal)}` : items.length > 0 ? "—" : "Add"}
                                       {items.length > 1 && (
-                                        <Badge variant="secondary" className="px-1.5 text-[10px]">
+                                        <Badge variant="secondary" className="px-2 text-[10px]">
                                           {items.length}
                                         </Badge>
                                       )}
                                     </PopoverTrigger>
-                                    <PopoverContent align="end" className="w-80 p-3">
+                                    <PopoverContent align="end" className="w-80 p-4">
                                       <p className="mb-2 text-xs font-medium text-muted-foreground">
                                         Deductions for {person.firstName} · pay {formatCurrency(gross)}
                                       </p>
                                       <div className="flex flex-col gap-2">
                                         {(deductions[person.id] ?? []).map((deduction, index) => (
-                                          <div key={deduction.id} className="flex items-center gap-1.5">
+                                          <div key={deduction.id} className="flex items-center gap-2">
                                             <CurrencyInput
                                               aria-label={`Deduction ${index + 1} amount`}
                                               placeholder="0"
@@ -580,7 +580,7 @@ export function RunPayrollDialog({
                                     </PopoverContent>
                                   </Popover>
                                 </TableCell>
-                                <TableCell className="px-3 text-right font-medium tabular-nums">
+                                <TableCell className="px-4 text-right font-medium tabular-nums">
                                   {formatCurrency(net)}
                                   {deductionTotal > 0 && (
                                     <span className="block text-xs font-normal text-muted-foreground line-through">
@@ -613,7 +613,7 @@ export function RunPayrollDialog({
                     />
                   </div>
                 ) : (
-                  <p className="rounded-lg border border-dashed px-4 py-3 text-center text-sm text-muted-foreground">
+                  <p className="rounded-lg border border-dashed px-4 py-4 text-center text-sm text-muted-foreground">
                     Select at least one staff member and one day to see the payout.
                   </p>
                 )}

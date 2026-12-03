@@ -127,7 +127,7 @@ export function ChannelMixCard() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <IconBadge icon={Share2Icon} size="sm" />
           <div className="min-w-0">
             <CardTitle>Channel mix</CardTitle>
@@ -140,7 +140,7 @@ export function ChannelMixCard() {
         {isLoading ? (
           <div className="flex items-center gap-4">
             <Skeleton className="size-28 shrink-0 rounded-full" />
-            <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
               {Array.from({ length: LOADING_LEGEND_ROWS }).map((_, index) => (
                 <Skeleton key={index} className="h-4 w-full" />
               ))}
@@ -214,7 +214,7 @@ export function ChannelMixCard() {
               </div>
             </div>
 
-            <ul className="-mx-2 flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
+            <ul className="-mx-2 flex min-w-0 flex-1 flex-col gap-1 text-sm">
               {rows.map((row) => {
                 const label = row.isOther ? `Other (${row.otherChannelCount})` : row.channel
                 const isClickable = !row.isOther && row.count > 0
@@ -235,7 +235,7 @@ export function ChannelMixCard() {
                   </>
                 )
                 const rowClassName = cn(
-                  "flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors duration-200 ease-out",
+                  "flex w-full items-center justify-between gap-2 rounded-md px-2 py-2 text-left transition-colors duration-200 ease-out",
                   isActive && "bg-accent/60",
                   row.count === 0 && "opacity-60"
                 )

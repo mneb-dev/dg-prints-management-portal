@@ -47,7 +47,7 @@ export function FormStepper({
                 aria-current={isCurrent ? "step" : undefined}
                 aria-label={`Step ${index + 1}: ${step.title}${isDone ? " (complete)" : ""}`}
                 className={cn(
-                  "group flex items-center gap-2 rounded-full py-0.5 pr-2 pl-0.5 text-sm outline-none transition-colors duration-150",
+                  "group flex items-center gap-2 rounded-full py-1 pr-2 pl-1 text-sm outline-none transition-colors duration-150",
                   "focus-visible:ring-3 focus-visible:ring-ring/50",
                   clickable ? "cursor-pointer hover:bg-accent/60" : "cursor-default"
                 )}

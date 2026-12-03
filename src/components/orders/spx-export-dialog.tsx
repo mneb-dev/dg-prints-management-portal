@@ -132,7 +132,7 @@ export function SpxExportDialog({
 
         <DialogBody className="min-h-48">
           {downloaded && (
-            <div className="mb-3 flex flex-col gap-2 rounded-lg bg-status-success/10 px-3 py-2.5 text-sm">
+            <div className="mb-3 flex flex-col gap-2 rounded-lg bg-status-success/10 px-4 py-2 text-sm">
               <span className="flex items-start gap-2">
                 <CircleCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-status-success" />
                 <span>
@@ -186,7 +186,7 @@ export function SpxExportDialog({
                     <li
                       key={row.orderId}
                       className={cn(
-                        "flex flex-col gap-3 rounded-lg border p-3 transition-opacity",
+                        "flex flex-col gap-4 rounded-lg border p-4 transition-opacity",
                         !isOn && "opacity-60",
                         problems.length > 0 && "border-destructive/50"
                       )}
@@ -199,7 +199,7 @@ export function SpxExportDialog({
                           onChange={(event) => toggle(row.orderId, event.target.checked)}
                           aria-label={`Include ${row.orderNumber}`}
                         />
-                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
                           <span className="flex flex-wrap items-baseline gap-x-2">
                             <span className="font-medium">{row.orderNumber}</span>
                             <span>{row.recipientName}</span>
@@ -269,7 +269,7 @@ export function SpxExportDialog({
                             className="h-8"
                           />
                           {problems.length > 0 && (
-                            <ul className="flex flex-col gap-0.5 text-xs text-destructive">
+                            <ul className="flex flex-col gap-1 text-xs text-destructive">
                               {problems.map((problem) => (
                                 <li key={problem}>{problem}</li>
                               ))}

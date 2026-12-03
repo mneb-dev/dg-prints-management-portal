@@ -112,7 +112,7 @@ export function RecordPaymentDialog({
       isPending={isPending}
       onConfirm={() => order && targetStatus && handleConfirm(order, targetStatus)}
     >
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <Field data-invalid={!!errors.method}>
             <FieldLabel htmlFor="record-payment-method">Payment Method</FieldLabel>
             <ToggleGroup

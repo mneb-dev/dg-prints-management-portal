@@ -15,7 +15,7 @@ export function FilterToolbar({
   children: ReactNode
 }) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-2 rounded-lg border bg-card/40 p-3", className)}>
+    <div className={cn("flex flex-wrap items-center gap-2 rounded-lg border bg-card/40 p-4", className)}>
       {children}
     </div>
   )
@@ -76,7 +76,7 @@ export function ActiveFilterChips({
   if (filters.length === 0) return null
 
   return (
-    <div className="flex w-full flex-wrap items-center gap-1.5 border-t pt-2.5">
+    <div className="flex w-full flex-wrap items-center gap-2 border-t pt-2">
       {label && <span className="text-xs text-muted-foreground">{label}</span>}
       {filters.map((filter) => (
         <Badge key={filter.key} variant="secondary" className="gap-1 pr-1">
@@ -85,7 +85,7 @@ export function ActiveFilterChips({
             type="button"
             onClick={filter.onRemove}
             disabled={disabled}
-            className="rounded-full p-0.5 hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50"
+            className="rounded-full p-1 hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-50"
           >
             <XIcon className="size-3" />
             <span className="sr-only">Remove filter: {filter.label}</span>

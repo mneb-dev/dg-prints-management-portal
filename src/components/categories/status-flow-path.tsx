@@ -22,11 +22,11 @@ export function StatusFlowPath({
 
   if (showLabels) {
     return (
-      <ol aria-label={summary} className={cn("flex flex-wrap items-center gap-x-1.5 gap-y-2 text-xs", className)}>
+      <ol aria-label={summary} className={cn("flex flex-wrap items-center gap-x-2 gap-y-2 text-xs", className)}>
         {statuses.map((status, index) => (
           <Fragment key={status}>
             {index > 0 && <li aria-hidden className="h-px w-3 bg-border" />}
-            <li className="flex animate-in items-center gap-1.5 rounded-full border bg-card px-2 py-1 duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none">
+            <li className="flex animate-in items-center gap-2 rounded-full border bg-card px-2 py-1 duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none">
               <span
                 aria-hidden
                 className={cn("size-2 shrink-0 translate-y-px rounded-full", getColors(status).solid)}

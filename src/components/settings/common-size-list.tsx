@@ -53,7 +53,7 @@ export function CommonSizeList({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {isLoading ? (
         <div className="flex flex-wrap gap-2">
           <Skeleton className="h-7 w-20 rounded-full" />
@@ -61,7 +61,7 @@ export function CommonSizeList({
           <Skeleton className="h-7 w-16 rounded-full" />
         </div>
       ) : sizes.length === 0 ? (
-        <p className="rounded-lg border border-dashed px-3 py-3 text-center text-sm text-muted-foreground">
+        <p className="rounded-lg border border-dashed px-4 py-4 text-center text-sm text-muted-foreground">
           No quick sizes yet.
         </p>
       ) : (
@@ -72,7 +72,7 @@ export function CommonSizeList({
             return (
               <li
                 key={`${label}-${index}`}
-                className="flex h-7 animate-in items-center gap-1 rounded-full border bg-background pr-1 pl-2.5 text-xs font-medium tabular-nums duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none"
+                className="flex h-7 animate-in items-center gap-1 rounded-full border bg-background pr-1 pl-2 text-xs font-medium tabular-nums duration-200 fade-in-0 zoom-in-95 motion-reduce:animate-none"
               >
                 {label}
                 <button
@@ -133,7 +133,7 @@ function AddRow({
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-2">
       <Input
         type="number"
         inputMode="decimal"

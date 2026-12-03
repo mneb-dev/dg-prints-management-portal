@@ -165,7 +165,7 @@ export function CategoryTable({
                 </span>
               </TableCell>
               <TableCell className="px-4">
-                <Badge variant="secondary" className="gap-1.5">
+                <Badge variant="secondary" className="gap-2">
                   <span
                     aria-hidden
                     className={cn(

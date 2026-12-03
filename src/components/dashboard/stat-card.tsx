@@ -61,7 +61,7 @@ export function StatCard({
   const card = (
     <Card size="sm" interactive={isClickable} className={cn("group/statcard", isClickable && CLICKABLE_CLASSNAME)}>
       {Icon ? (
-        <CardContent className="flex items-center gap-2.5">
+        <CardContent className="flex items-center gap-2">
           <div
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-xl transition-transform sm:size-10 group-hover/statcard:scale-105",
@@ -77,7 +77,7 @@ export function StatCard({
         </CardContent>
       ) : (
         <CardContent className="flex flex-col gap-1">
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-2">
             <span
               aria-hidden
               className={cn(

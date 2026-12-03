@@ -211,7 +211,7 @@ export function CategoryFormDialog({
                 })}
               </ToggleGroup>
               {/* Live preview of the exact flow being built — the same path the categories table shows. */}
-              <div className="mt-1 flex flex-col gap-2 rounded-lg bg-muted/40 p-3">
+              <div className="mt-1 flex flex-col gap-2 rounded-lg bg-muted/40 p-4">
                 <span className="text-xs text-muted-foreground">Orders in this category go</span>
                 <StatusFlowPath statuses={draft.statusFlow} showLabels />
               </div>

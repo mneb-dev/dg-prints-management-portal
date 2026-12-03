@@ -63,7 +63,7 @@ export function IncentiveTierList({
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="overflow-hidden rounded-xl border bg-card shadow-[var(--shadow-soft)]">
-        <div className={`${ROW_GRID} border-b bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground`}>
+        <div className={`${ROW_GRID} border-b bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground`}>
           <span className="max-sm:hidden">Tier</span>
           <span>When team sales reach</span>
           <span />
@@ -71,13 +71,13 @@ export function IncentiveTierList({
           <span />
         </div>
         {isLoading ? (
-          <div className="flex flex-col gap-2 p-3">
+          <div className="flex flex-col gap-2 p-4">
             <Skeleton className="h-8 w-full" />
             <Skeleton className="h-8 w-full" />
             <Skeleton className="h-8 w-full" />
           </div>
         ) : tiers.length === 0 ? (
-          <p className="px-3 py-6 text-center text-sm text-muted-foreground">No tiers yet. Add the first one below.</p>
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">No tiers yet. Add the first one below.</p>
         ) : (
           tiers.map((tier, index) => (
             <TierRow
@@ -143,7 +143,7 @@ function TierRow({
   )
 
   return (
-    <div className={`${ROW_GRID} min-h-11 border-b px-3 py-1.5 transition-colors hover:bg-muted/30`}>
+    <div className={`${ROW_GRID} min-h-11 border-b px-4 py-2 transition-colors hover:bg-muted/30`}>
       <Badge variant="secondary" className="col-span-full w-fit tabular-nums sm:col-span-1">
         Tier {step}
       </Badge>

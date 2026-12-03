@@ -35,7 +35,7 @@ const TAB_DESCRIPTIONS: Record<IncentivesTab, string> = {
 
 // Segmented tabs — the same raised-pill track as the app's other one-click switchers.
 const TAB_CLASS =
-  "h-7 gap-1.5 rounded-md px-3 hover:text-foreground data-[active]:font-semibold data-[active]:text-accent-foreground [&_svg]:size-4"
+  "h-7 gap-2 rounded-md px-2 hover:text-foreground data-[active]:font-semibold data-[active]:text-accent-foreground [&_svg]:size-4"
 
 export function IncentivesPage() {
   const { role } = useAuth()
@@ -158,7 +158,7 @@ export function IncentivesPage() {
       <PageHeader title="Incentives" description={TAB_DESCRIPTIONS[tab]} />
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as IncentivesTab)}>
-        <TabsList className="w-fit gap-0.5 rounded-lg border border-input bg-muted/60 p-0.5">
+        <TabsList className="w-fit gap-1 rounded-lg border border-input bg-muted/60 p-1">
           <TabsTrigger value="incentives" className={TAB_CLASS}>
             <TrophyIcon aria-hidden />
             Sales-target bonus

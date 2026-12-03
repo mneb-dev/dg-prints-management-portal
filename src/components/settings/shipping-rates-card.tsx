@@ -67,9 +67,9 @@ export function ShippingRatesCard() {
     <div className="rounded-xl border bg-card p-4 shadow-[var(--shadow-soft)]">
       <Field>
         <FieldLabel>Shipping fees</FieldLabel>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {REGIONS.map(({ key, label }) => (
-            <div key={key} className="flex flex-col gap-1.5">
+            <div key={key} className="flex flex-col gap-2">
               <label htmlFor={`settings-shipping-${key}`} className="text-xs font-medium text-muted-foreground">
                 {label}
               </label>
@@ -95,7 +95,7 @@ export function ShippingRatesCard() {
               <Button size="sm" variant="ghost" onClick={() => setDraft(toDraft(settings.shippingRates))}>
                 Reset
               </Button>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span aria-hidden className="size-2 rounded-full bg-order-status-gold" />
                 Unsaved changes
               </span>

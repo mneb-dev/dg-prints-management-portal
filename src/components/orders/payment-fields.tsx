@@ -23,9 +23,9 @@ const SHOPEE_METHOD = "Bank Transfer"
  * standing is the selected status. Segments grow to share the width but never shrink below their
  * label (`basis-auto`, no truncation) — if the card gets too narrow the track wraps onto a second
  * row instead of clipping. */
-const SEGMENT_TRACK_CLASS = "flex-wrap gap-0.5 rounded-lg border border-input bg-muted/60 p-0.5"
+const SEGMENT_TRACK_CLASS = "flex-wrap gap-1 rounded-lg border border-input bg-muted/60 p-1"
 const SEGMENT_CLASS = cn(
-  "group/seg h-8 flex-1 basis-auto gap-2 rounded-md border-0 px-3 text-muted-foreground transition-[background-color,color,box-shadow] duration-200 hover:bg-background/60 hover:text-foreground",
+  "group/seg h-8 flex-1 basis-auto gap-2 rounded-md border-0 px-2 text-muted-foreground transition-[background-color,color,box-shadow] duration-200 hover:bg-background/60 hover:text-foreground",
   "data-[pressed]:bg-accent data-[pressed]:font-semibold data-[pressed]:text-accent-foreground data-[pressed]:shadow-sm data-[pressed]:ring-1 data-[pressed]:ring-primary/40 data-[pressed]:hover:bg-accent",
   "dark:bg-transparent dark:data-[pressed]:bg-accent"
 )
@@ -125,7 +125,7 @@ export function PaymentFields({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <Field data-invalid={!!errors?.channel}>
         <FieldLabel htmlFor="order-channel">Order channel</FieldLabel>
         <ToggleGroup
@@ -176,8 +176,8 @@ export function PaymentFields({
             line items' collapse, so the form moves with one motion language. */}
         <Collapsible open={showDetails}>
           <CollapsibleContent className="group/panel h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[ending-style]:h-0 data-[starting-style]:h-0 motion-reduce:transition-none">
-            <div className="pt-3 transition-[opacity,translate] duration-300 ease-out group-data-[ending-style]/panel:-translate-y-1 group-data-[ending-style]/panel:opacity-0 group-data-[starting-style]/panel:-translate-y-1 group-data-[starting-style]/panel:opacity-0 motion-reduce:transition-none">
-              <div className="flex flex-col gap-4 rounded-lg border bg-muted/30 p-3">
+            <div className="pt-4 transition-[opacity,translate] duration-300 ease-out group-data-[ending-style]/panel:-translate-y-1 group-data-[ending-style]/panel:opacity-0 group-data-[starting-style]/panel:-translate-y-1 group-data-[starting-style]/panel:opacity-0 motion-reduce:transition-none">
+              <div className="flex flex-col gap-4 rounded-lg border bg-muted/30 p-4">
                 <Field data-invalid={!!errors?.paymentMethod}>
                   <FieldLabel htmlFor="order-payment-method">Method</FieldLabel>
                   <ToggleGroup

@@ -75,11 +75,11 @@ export function ShopPaymentMethodsCard() {
             // At least one option must stay on, or paid checkouts would have nothing to pay with.
             const isLastOn = on && draft.length === 1
             return (
-              <li key={option.type} className="flex min-h-11 items-center justify-between gap-3 px-3 py-2">
+              <li key={option.type} className="flex min-h-11 items-center justify-between gap-4 px-4 py-2">
                 <label htmlFor={`shop-payment-${option.type}`} className="flex items-center gap-2 text-sm font-medium">
                   {option.label}
                   {draft[0] === option.type && (
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
+                    <span className="rounded-full bg-muted px-2 py-1 text-xs font-normal text-muted-foreground">
                       Default
                     </span>
                   )}
@@ -104,7 +104,7 @@ export function ShopPaymentMethodsCard() {
               <Button size="sm" variant="ghost" onClick={() => setDraft(saved)}>
                 Reset
               </Button>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span aria-hidden className="size-2 rounded-full bg-order-status-gold" />
                 Unsaved changes
               </span>

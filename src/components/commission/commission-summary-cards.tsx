@@ -32,7 +32,7 @@ export function CommissionSummaryCards({
   releasedOrderCount: number
   isLoading: boolean
 }) {
-  const gridClassName = cn("grid grid-cols-2 gap-3", showTotals && "lg:grid-cols-4")
+  const gridClassName = cn("grid grid-cols-2 gap-4", showTotals && "lg:grid-cols-4")
 
   if (isLoading) {
     return (

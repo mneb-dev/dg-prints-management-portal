@@ -38,7 +38,7 @@ function AvatarOption({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        "group/option relative mx-auto rounded-full p-0.5 ring-2 ring-transparent outline-none",
+        "group/option relative mx-auto rounded-full p-1 ring-2 ring-transparent outline-none",
         "transition-[scale,box-shadow] duration-200 ease-out hover:scale-105 hover:ring-primary/40 motion-reduce:hover:scale-100",
         "focus-visible:ring-ring/60 disabled:cursor-not-allowed",
         selected && "ring-primary hover:ring-primary"
@@ -133,7 +133,7 @@ export function AvatarPicker({
         <DialogBody>
           <div
             key={pack.id}
-            className="grid animate-in grid-cols-4 gap-3 py-1 duration-200 fade-in-0 motion-reduce:animate-none sm:grid-cols-6"
+            className="grid animate-in grid-cols-4 gap-4 py-1 duration-200 fade-in-0 motion-reduce:animate-none sm:grid-cols-6"
           >
             <AvatarOption
               label="No avatar"

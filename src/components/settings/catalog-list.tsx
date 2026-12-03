@@ -64,7 +64,7 @@ export function CatalogList({
   return (
     <div className="w-full">
       <div className="overflow-hidden rounded-xl border bg-card shadow-[var(--shadow-soft)]">
-        <div className="flex items-center justify-between gap-2 border-b bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 border-b bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
           <span className="tabular-nums">
             {isLoading ? "Loading…" : `${shownCount} of ${items.length} shown`}
           </span>
@@ -72,13 +72,13 @@ export function CatalogList({
         </div>
 
         {isLoading ? (
-          <div className="flex flex-col gap-2 p-3">
+          <div className="flex flex-col gap-2 p-4">
             <Skeleton className="h-7 w-full" />
             <Skeleton className="h-7 w-full" />
             <Skeleton className="h-7 w-full" />
           </div>
         ) : items.length === 0 ? (
-          <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">
             No {noun} yet. Add the first one below.
           </p>
         ) : (
@@ -134,14 +134,14 @@ function CatalogRow({
       ref={attachRow}
       style={rowStyle}
       className={cn(
-        "group/row flex min-h-11 items-center gap-2 border-b bg-card px-3 py-1.5 transition-[background-color,box-shadow] duration-150 hover:bg-muted/30",
+        "group/row flex min-h-11 items-center gap-2 border-b bg-card px-4 py-2 transition-[background-color,box-shadow] duration-150 hover:bg-muted/30",
         isDragging && "bg-card shadow-lg ring-1 ring-primary/30 hover:bg-card",
         !item.enabled && !isDragging && "bg-muted/20"
       )}
     >
       {dragHandle}
       <EditableName value={item.name} dimmed={!item.enabled} onCommit={onRename} />
-      <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+      <label className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
         <Switch size="sm" checked={item.enabled} onCheckedChange={(checked) => onToggle(!!checked)} />
         <span className="w-11">{item.enabled ? "Shown" : "Hidden"}</span>
       </label>
@@ -196,7 +196,7 @@ function EditableName({
         if (event.key === "Escape") setDraft(value)
       }}
       className={cn(
-        "min-w-0 flex-1 truncate rounded-md px-1.5 py-1 text-sm font-medium outline-none transition-colors hover:bg-muted/60 focus:bg-muted focus:ring-2 focus:ring-ring/40",
+        "min-w-0 flex-1 truncate rounded-md px-2 py-1 text-sm font-medium outline-none transition-colors hover:bg-muted/60 focus:bg-muted focus:ring-2 focus:ring-ring/40",
         dimmed && "text-muted-foreground"
       )}
     />

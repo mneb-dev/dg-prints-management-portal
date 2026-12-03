@@ -17,9 +17,9 @@ export function OrderFormSectionHeader({
   description?: ReactNode
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className="flex min-w-0 items-center gap-2">
       <IconBadge icon={icon} size="sm" />
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-col gap-1">
         <CardTitle className="flex min-w-0 items-center gap-2">{title}</CardTitle>
         {description ? <CardDescription className="truncate">{description}</CardDescription> : null}
       </div>

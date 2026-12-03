@@ -69,7 +69,7 @@ export function ArrangeOrderDialog({
       onConfirm={() => order && onConfirm(order)}
     >
       {order?.arranged && (
-        <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm">
+        <div className="flex items-center gap-2 rounded-md bg-muted/50 px-4 py-2 text-sm">
           <CircleCheckIcon aria-hidden className="size-4 shrink-0 text-status-success" />
           <span>
             Shipment arranged
@@ -82,7 +82,7 @@ export function ArrangeOrderDialog({
 
       {shipping && (
         <div className="flex flex-col gap-2 text-sm">
-          <div className="grid grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1">
+          <div className="grid grid-cols-[auto_1fr_auto] items-start gap-x-2 gap-y-1">
             <span className="text-muted-foreground">Name</span>
             <span className="text-right font-medium text-foreground">{shipping.name}</span>
             <CopyButton label="Name" value={shipping.name} />
@@ -114,9 +114,9 @@ export function ArrangeOrderDialog({
       )}
 
       {withNotes.length > 0 && (
-        <div className="flex flex-col gap-1 border-t pt-3">
+        <div className="flex flex-col gap-1 border-t pt-4">
           <span className="text-xs font-medium text-muted-foreground">Notes</span>
-          <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+          <div className="flex flex-col gap-1 text-xs text-muted-foreground">
             {withNotes.map((noted) => {
               const full = describeOrderItemFull(noted)
               return (

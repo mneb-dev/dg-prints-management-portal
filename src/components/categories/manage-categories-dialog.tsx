@@ -15,11 +15,11 @@ import { useCategories, useCategoryActions, type Category } from "@/lib/categori
 import { useOrderStatuses, useOrderStatusActions } from "@/lib/order-statuses"
 
 const TAB_CLASS =
-  "h-7 gap-1.5 rounded-md px-3 hover:text-foreground data-[active]:font-semibold data-[active]:text-accent-foreground"
+  "h-7 gap-2 rounded-md px-2 hover:text-foreground data-[active]:font-semibold data-[active]:text-accent-foreground"
 
 function TabCount({ value }: { value: number }) {
   return (
-    <span className="rounded-full bg-background/70 px-1.5 text-[0.65rem] leading-4 font-semibold text-muted-foreground tabular-nums">
+    <span className="rounded-full bg-background/70 px-2 text-[0.65rem] leading-4 font-semibold text-muted-foreground tabular-nums">
       {value}
     </span>
   )
@@ -81,7 +81,7 @@ export function ManageCategoriesDialog({
         <Tabs defaultValue="categories">
           {/* Segmented tabs (same track as the app's other one-click switchers); the indicator is
               the raised pill that slides between them. */}
-          <TabsList className="w-fit gap-0.5 rounded-lg border border-input bg-muted/60 p-0.5">
+          <TabsList className="w-fit gap-1 rounded-lg border border-input bg-muted/60 p-1">
             <TabsTrigger value="categories" className={TAB_CLASS}>
               Categories
               <TabCount value={categories.length} />
@@ -95,7 +95,7 @@ export function ManageCategoriesDialog({
 
           <TabsContent
             value="categories"
-            className="flex animate-in flex-col gap-3 duration-200 fade-in-0 motion-reduce:animate-none"
+            className="flex animate-in flex-col gap-4 duration-200 fade-in-0 motion-reduce:animate-none"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-muted-foreground">Group products and set each group's order flow.</p>
@@ -121,7 +121,7 @@ export function ManageCategoriesDialog({
 
           <TabsContent
             value="order-statuses"
-            className="flex animate-in flex-col gap-3 duration-200 fade-in-0 motion-reduce:animate-none"
+            className="flex animate-in flex-col gap-4 duration-200 fade-in-0 motion-reduce:animate-none"
           >
             <p className="text-sm text-muted-foreground">
               Drag to reorder. Built-in statuses can be renamed but not deleted. Changes show everywhere

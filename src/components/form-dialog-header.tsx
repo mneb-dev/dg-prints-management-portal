@@ -16,9 +16,9 @@ export function FormDialogHeader({
   description?: ReactNode
 }) {
   return (
-    <DialogHeader className="flex-row items-start gap-3">
+    <DialogHeader className="flex-row items-start gap-2">
       <IconBadge icon={icon} size="md" className="rounded-full" />
-      <div className="flex min-w-0 flex-col gap-1 pt-0.5">
+      <div className="flex min-w-0 flex-col gap-1 pt-1">
         <DialogTitle>{title}</DialogTitle>
         {description ? <DialogDescription className="text-pretty">{description}</DialogDescription> : null}
       </div>

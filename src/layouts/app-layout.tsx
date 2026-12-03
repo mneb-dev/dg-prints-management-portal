@@ -68,8 +68,8 @@ export function AppLayout() {
                           key={segment.label}
                           className={
                             isLast
-                              ? "flex min-w-0 items-center gap-1.5"
-                              : "hidden items-center gap-1.5 md:flex"
+                              ? "flex min-w-0 items-center gap-2"
+                              : "hidden items-center gap-2 md:flex"
                           }
                         >
                           {index > 0 && <BreadcrumbSeparator className="max-md:hidden" />}

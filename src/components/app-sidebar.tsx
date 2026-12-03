@@ -137,7 +137,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
           <SidebarGroup key={group.label} className="py-1">
             <SidebarGroupLabel className="text-[0.65rem] tracking-wider uppercase">{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu className="gap-0.5">
+              <SidebarMenu className="gap-1">
                 {group.items.map((item) => {
                   const isActive =
                     location.pathname === item.url || location.pathname.startsWith(`${item.url}/`)
@@ -183,7 +183,7 @@ export function AppSidebar({ ...props }: ComponentProps<typeof Sidebar>) {
                         <SidebarMenuBadge
                           aria-label={badge.label}
                           className={cn(
-                            "rounded-full px-1.5",
+                            "rounded-full px-2",
                             isActive
                               ? "bg-sidebar-primary text-sidebar-primary-foreground peer-hover/menu-button:text-sidebar-primary-foreground peer-data-active/menu-button:text-sidebar-primary-foreground"
                               : badge.isNew

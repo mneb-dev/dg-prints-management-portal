@@ -60,7 +60,7 @@ export function HotProductsCard({ className }: { className?: string }) {
   return (
     <Card className={className}>
       <CardHeader>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <IconBadge icon={FlameIcon} size="sm" />
           <div className="min-w-0">
             <CardTitle>Hot products</CardTitle>
@@ -73,9 +73,9 @@ export function HotProductsCard({ className }: { className?: string }) {
         {isLoading ? (
           <div className="flex flex-col">
             {Array.from({ length: HOT_PRODUCT_TOP_N }).map((_, i) => (
-              <div key={i} className="flex items-center gap-3 border-b py-3 last:border-b-0">
+              <div key={i} className="flex items-center gap-2 border-b py-2 last:border-b-0">
                 <Skeleton className="size-6 rounded-full" />
-                <div className="flex flex-1 flex-col gap-1.5">
+                <div className="flex flex-1 flex-col gap-2">
                   <Skeleton className="h-4 w-36" />
                   <Skeleton className="h-3 w-20" />
                 </div>
@@ -94,14 +94,14 @@ export function HotProductsCard({ className }: { className?: string }) {
         ) : (
           // One shared grid (rank · product · count); each row is a two-line subgrid. Rows are
           // deliberately not interactive — the Orders list can't filter by product.
-          <ol className="-mx-2 grid grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-x-3">
+          <ol className="-mx-2 grid grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-x-2">
             {hotProducts.map(({ product, isPinned, count }, index) => {
               const rank = index + 1
               const hasMedal = index < RANK_BADGE_CLASSES.length && count > 0
               return (
                 <li
                   key={product.id}
-                  className="col-span-full grid grid-cols-subgrid grid-rows-[auto_auto] items-center gap-y-1.5 border-b px-2 py-2.5 text-sm last:border-b-0"
+                  className="col-span-full grid grid-cols-subgrid grid-rows-[auto_auto] items-center gap-y-2 border-b px-2 py-2 text-sm last:border-b-0"
                 >
                   {hasMedal ? (
                     <span
@@ -117,7 +117,7 @@ export function HotProductsCard({ className }: { className?: string }) {
                       {rank}
                     </span>
                   )}
-                  <span className="flex min-w-0 items-center gap-1.5">
+                  <span className="flex min-w-0 items-center gap-2">
                     <span title={product.name} className="truncate leading-tight font-medium">
                       {product.name}
                     </span>

@@ -346,7 +346,7 @@ export function OrderTable({
                             </TooltipTrigger>
                             <TooltipContent className="max-w-sm text-[11px]">
                               {/* Items are separated by whitespace alone. */}
-                              <div className="flex flex-col gap-2.5">
+                              <div className="flex flex-col gap-2">
                                 {withNotes.map((noted) => {
                                   const full = describeOrderItemFull(noted)
                                   return (
@@ -410,7 +410,7 @@ export function OrderTable({
 
             return (
               <DataCardItem key={order.id} onOpen={() => onView(order)} aria-label={`Order ${order.orderNumber}`}>
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
@@ -456,7 +456,7 @@ export function OrderTable({
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 flex-wrap items-center gap-1.5" onClick={stopRowClick}>
+                  <div className="flex min-w-0 flex-wrap items-center gap-2" onClick={stopRowClick}>
                     <PaymentControl
                       order={order}
                       editable={canManage && !isReleaseLocked}
@@ -487,7 +487,7 @@ export function OrderTable({
         {footer}
       </div>
       {isFetching && (
-        <div className="absolute top-3 right-3 z-20 flex items-center gap-1.5 rounded-full bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm ring-1 ring-border">
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-2 rounded-full bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm ring-1 ring-border">
           <Loader2Icon className="size-3.5 animate-spin" />
           Updating…
         </div>
@@ -597,7 +597,7 @@ function RowActions({
             {isAdminTier && (
               <DropdownMenuItem disabled={arrangeBlocker !== null} onClick={() => onArrange(order)}>
                 <PackageCheckIcon />
-                <span className="flex flex-col gap-0.5">
+                <span className="flex flex-col gap-1">
                   <span className="leading-tight">Arrange shipment</span>
                   {arrangeBlocker ? (
                     <span className="text-xs leading-tight text-muted-foreground">{arrangeBlocker}</span>
@@ -614,7 +614,7 @@ function RowActions({
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" disabled={isReleaseLocked} onClick={() => onDelete(order)}>
                   <Trash2Icon />
-                  <span className="flex flex-col gap-0.5">
+                  <span className="flex flex-col gap-1">
                     <span className="leading-tight">Delete order</span>
                     {isReleaseLocked ? (
                       <span className="text-xs leading-tight text-muted-foreground">
@@ -639,7 +639,7 @@ function OrChip({ orRequest, expanded }: { orRequest: NonNullable<Order["orReque
   const isIssued = Boolean(orRequest.invoiceNumber)
   if (expanded) {
     return (
-      <Badge variant="secondary" className="h-5 gap-1 px-1.5 text-xs">
+      <Badge variant="secondary" className="h-5 gap-1 px-2 text-xs">
         <span
           aria-hidden
           className={cn("size-1.5 shrink-0 rounded-full", isIssued ? "bg-status-success" : "bg-status-warning")}
@@ -651,7 +651,7 @@ function OrChip({ orRequest, expanded }: { orRequest: NonNullable<Order["orReque
   return (
     <Tooltip>
       <TooltipTrigger render={<span onClick={stopRowClick} />} className="inline-flex cursor-default">
-        <Badge variant="secondary" className="h-4.5 gap-1 px-1.5 text-[0.65rem]">
+        <Badge variant="secondary" className="h-4.5 gap-1 px-2 text-[0.65rem]">
           <span
             aria-hidden
             className={cn(
@@ -693,7 +693,7 @@ function ArrangedChip({
   )
   if (expanded) {
     return (
-      <Badge variant="secondary" render={link} className="h-5 gap-1 px-1.5 text-xs">
+      <Badge variant="secondary" render={link} className="h-5 gap-1 px-2 text-xs">
         <TruckIcon aria-hidden className="size-3 shrink-0 text-status-success" />
         Arranged
       </Badge>
@@ -702,11 +702,11 @@ function ArrangedChip({
   return (
     <Tooltip>
       <TooltipTrigger render={link} className="inline-flex cursor-pointer rounded-sm">
-        <Badge variant="secondary" className="h-4.5 px-1.5">
+        <Badge variant="secondary" className="h-4.5 px-2">
           <TruckIcon aria-hidden className="size-3 shrink-0 text-status-success" />
         </Badge>
       </TooltipTrigger>
-      <TooltipContent className="flex flex-col items-start gap-0.5">
+      <TooltipContent className="flex flex-col items-start gap-1">
         <span>{arrangedAt ? `Shipment arranged · ${formatDateTime(arrangedAt)}` : "Shipment arranged"}</span>
         <span>Click to copy the SPX tracking link</span>
       </TooltipContent>
@@ -750,7 +750,7 @@ function needsFollowUp(order: Order): boolean {
 function AmountDue({ order, due }: { order: Order; due: number }) {
   if (order.payment.status === "partially_paid") {
     return (
-      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-order-status-gold/15 px-1.5 py-0.5 text-xs font-medium text-foreground tabular-nums ring-1 ring-order-status-gold/40">
+      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-order-status-gold/15 px-2 py-1 text-xs font-medium text-foreground tabular-nums ring-1 ring-order-status-gold/40">
         <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-order-status-gold" />
         {formatCurrency(due)} balance
       </span>
@@ -775,7 +775,7 @@ function FollowUpChip({ order, expanded }: { order: Order; expanded?: boolean })
     <Badge
       variant="secondary"
       className={cn(
-        "gap-1 bg-order-status-gold/15 px-1.5 text-foreground ring-1 ring-order-status-gold/40",
+        "gap-1 bg-order-status-gold/15 px-2 text-foreground ring-1 ring-order-status-gold/40",
         expanded ? "h-5 text-xs" : "h-4.5 text-[0.65rem]"
       )}
     >
@@ -803,7 +803,7 @@ function CollectBeforePackingChip({ expanded }: { expanded?: boolean }) {
     <Badge
       variant="secondary"
       className={cn(
-        "gap-1 bg-order-status-tangerine/15 px-1.5 text-foreground ring-1 ring-order-status-tangerine/50",
+        "gap-1 bg-order-status-tangerine/15 px-2 text-foreground ring-1 ring-order-status-tangerine/50",
         expanded ? "h-5 text-xs" : "h-4.5 text-[0.65rem]"
       )}
     >

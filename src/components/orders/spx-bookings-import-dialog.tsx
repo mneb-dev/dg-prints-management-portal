@@ -145,7 +145,7 @@ export function SpxBookingsImportDialog({
           </div>
 
           {isReading ? (
-            <div className="flex justify-center py-10">
+            <div className="flex justify-center py-12">
               <Spinner className="size-6 text-muted-foreground" />
             </div>
           ) : error ? (
@@ -153,7 +153,7 @@ export function SpxBookingsImportDialog({
           ) : entries ? (
             <div className="flex flex-col gap-2 pb-1">
               {missingNumber > 0 && (
-                <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+                <p className="rounded-lg bg-muted px-4 py-2 text-xs text-muted-foreground">
                   {missingNumber} {missingNumber === 1 ? "parcel has" : "parcels have"} no order number — booked
                   directly in SPX, so {missingNumber === 1 ? "it can't" : "they can't"} be matched. Mark{" "}
                   {missingNumber === 1 ? "that order" : "those orders"} arranged by hand.
@@ -167,7 +167,7 @@ export function SpxBookingsImportDialog({
                     <li key={`${entry.row.trackingNumber}-${index}`}>
                       <label
                         className={cn(
-                          "flex items-start gap-2.5 px-3 py-2 text-sm",
+                          "flex items-start gap-2 px-4 py-2 text-sm",
                           selectable ? "cursor-pointer" : "opacity-60"
                         )}
                       >
@@ -179,7 +179,7 @@ export function SpxBookingsImportDialog({
                           onChange={(event) => toggle(index, event.target.checked)}
                           aria-label={`Mark ${entry.row.orderNumber ?? entry.row.trackingNumber} arranged`}
                         />
-                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="flex min-w-0 flex-1 flex-col gap-1">
                           <span className="flex flex-wrap items-baseline gap-x-2">
                             <span className="font-medium">{entry.row.orderNumber ?? "—"}</span>
                             <span className="min-w-0 truncate text-muted-foreground">
@@ -194,7 +194,7 @@ export function SpxBookingsImportDialog({
                         <Badge
                           variant="secondary"
                           className={cn(
-                            "h-auto max-w-[45%] shrink-0 py-0.5 text-right whitespace-normal",
+                            "h-auto max-w-[45%] shrink-0 py-1 text-right whitespace-normal",
                             tone === "ok" && "bg-status-success/15 text-status-success"
                           )}
                         >

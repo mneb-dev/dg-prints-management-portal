@@ -86,10 +86,10 @@ export function IncentiveOwnShareChart({
                 <span className="text-2xl font-semibold tabular-nums">{formatCurrency(ownShare!.commissionShare)}</span>
                 {comparisonPercent != null ? (
                   // Neutral pill; only the arrow and number carry the up/down color.
-                  <span className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">
                     <span
                       className={cn(
-                        "flex items-center gap-0.5 font-semibold tabular-nums",
+                        "flex items-center gap-1 font-semibold tabular-nums",
                         comparisonPercent >= 0 ? "text-order-status-teal" : "text-destructive"
                       )}
                     >

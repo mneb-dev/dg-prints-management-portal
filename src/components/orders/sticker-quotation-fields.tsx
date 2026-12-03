@@ -129,7 +129,7 @@ export function StickerQuotationFields({
                   type="button"
                   onClick={() => onSelectPackage?.(candidate.id)}
                   className={cn(
-                    "relative flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left outline-none transition-colors",
+                    "relative flex flex-col items-start gap-1 rounded-lg border p-2 text-left outline-none transition-colors",
                     "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                     !isSelected && "hover:bg-muted/50",
                     isSelected && "border-primary/30 bg-primary/5 dark:border-primary/20 dark:bg-primary/10"

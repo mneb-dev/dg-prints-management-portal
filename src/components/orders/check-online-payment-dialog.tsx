@@ -112,13 +112,13 @@ export function CheckOnlinePaymentDialog({
                 return (
                   <li
                     key={checkout.id}
-                    className="flex flex-col gap-3 rounded-lg border border-border p-3 sm:flex-row sm:items-center"
+                    className="flex flex-col gap-4 rounded-lg border border-border p-4 sm:flex-row sm:items-center"
                   >
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-medium">{checkout.customerName}</span>
                         <span className="text-sm text-muted-foreground tabular-nums">{checkout.customerPhone}</span>
-                        <Badge variant="outline" className="gap-1.5">
+                        <Badge variant="outline" className="gap-2">
                           <span aria-hidden className={cn("size-2 rounded-full", status.dot)} />
                           {status.label}
                           {checkout.status === "paid" && checkout.paymentMethod ? ` · ${checkout.paymentMethod}` : ""}

@@ -89,7 +89,7 @@ export function BreakdownCard({
   return (
     <Card>
       <CardHeader>
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2">
           <IconBadge icon={icon} size="sm" />
           <div className="min-w-0">
             <CardTitle>{title}</CardTitle>
@@ -101,7 +101,7 @@ export function BreakdownCard({
         {isLoading ? (
           <div className="flex items-center gap-4">
             <Skeleton className="size-28 shrink-0 rounded-full" />
-            <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-4">
               {Array.from({ length: LOADING_LEGEND_ROWS }).map((_, index) => (
                 <Skeleton key={index} className="h-4 w-full" />
               ))}
@@ -158,7 +158,7 @@ export function BreakdownCard({
                       {row.name}
                     </span>
                   </span>
-                  <span className="flex shrink-0 items-baseline gap-1.5 tabular-nums">
+                  <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
                     <span className="font-medium">{money(row.amount)}</span>
                     <span className="w-8 text-right text-xs text-muted-foreground">{row.percent}%</span>
                   </span>

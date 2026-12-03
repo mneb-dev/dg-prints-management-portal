@@ -142,7 +142,7 @@ function UploadTile({
       <img src={item.previewUrl} alt="" className="size-full object-cover opacity-60 blur-[1px]" />
       <div
         className={cn(
-          "absolute inset-0 flex flex-col justify-end gap-1.5 p-2.5",
+          "absolute inset-0 flex flex-col justify-end gap-2 p-2",
           isError ? "bg-destructive/15" : "bg-gradient-to-t from-background/90 via-background/40 to-transparent"
         )}
       >
@@ -164,7 +164,7 @@ function UploadTile({
         ) : (
           <>
             <div className="flex items-center justify-between gap-2 text-xs font-medium">
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-2">
                 {item.phase !== "uploading" && <Spinner className="size-3" />}
                 {PHASE_LABEL[item.phase]}
               </span>
@@ -309,7 +309,7 @@ export function ProductImagesDialog({
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDragging(false)
             }}
             onDrop={handleDrop}
-            className="flex flex-col gap-3 pb-1"
+            className="flex flex-col gap-4 pb-1"
           >
             <input
               ref={inputRef}
@@ -329,7 +329,7 @@ export function ProductImagesDialog({
                 type="button"
                 onClick={() => inputRef.current?.click()}
                 className={cn(
-                  "flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-6 text-center transition-colors outline-none hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "flex min-h-56 cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-6 text-center transition-colors outline-none hover:border-primary/50 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50",
                   isDragging && "border-primary bg-accent/60"
                 )}
               >
@@ -346,7 +346,7 @@ export function ProductImagesDialog({
             ) : (
               <div
                 className={cn(
-                  "grid grid-cols-2 gap-3 rounded-2xl sm:grid-cols-4",
+                  "grid grid-cols-2 gap-4 rounded-2xl sm:grid-cols-4",
                   isDragging && "ring-2 ring-primary ring-offset-4 ring-offset-popover"
                 )}
               >
@@ -374,7 +374,7 @@ export function ProductImagesDialog({
                   <button
                     type="button"
                     onClick={() => inputRef.current?.click()}
-                    className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed text-muted-foreground transition-colors outline-none hover:border-primary/50 hover:bg-accent/40 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed text-muted-foreground transition-colors outline-none hover:border-primary/50 hover:bg-accent/40 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     <ImagePlusIcon className="size-5" />
                     <span className="text-xs font-medium">Add images</span>

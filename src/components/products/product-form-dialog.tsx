@@ -141,7 +141,7 @@ function OptionRow({
   }
 
   return (
-    <div className="flex animate-in flex-col gap-3 rounded-xl border bg-muted/20 p-3 duration-200 fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
+    <div className="flex animate-in flex-col gap-4 rounded-xl border bg-muted/20 p-4 duration-200 fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
       <div className="flex items-center gap-2">
         <Input
           value={option.name}
@@ -150,7 +150,7 @@ function OptionRow({
           aria-label="Option name"
           className="flex-1 bg-card"
         />
-        <label className="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+        <label className="flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground">
           <Switch
             size="sm"
             checked={option.required}
@@ -177,15 +177,15 @@ function OptionRow({
         </Tooltip>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {option.values.map((value, index) => (
             <Badge key={`${value}-${index}`} variant="secondary" className="animate-in gap-1 pr-1 duration-150 fade-in-0 zoom-in-95 motion-reduce:animate-none">
               {value}
               <button
                 type="button"
                 onClick={() => removeValue(index)}
-                className="rounded-full p-0.5 hover:bg-foreground/10"
+                className="rounded-full p-1 hover:bg-foreground/10"
               >
                 <XIcon className="size-3" />
                 <span className="sr-only">Remove {value}</span>
@@ -254,7 +254,7 @@ function SwitchRow({
     <Field
       orientation="horizontal"
       data-disabled={dimmed || undefined}
-      className={cn("items-start justify-between gap-4 px-4 py-3", dimmed && "opacity-50")}
+      className={cn("items-start justify-between gap-4 px-4 py-4", dimmed && "opacity-50")}
     >
       <div className="flex flex-col gap-1">
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -276,8 +276,8 @@ function SummaryRow({
   onEdit: () => void
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 px-4 py-3">
-      <div className="flex min-w-0 flex-col gap-0.5">
+    <div className="flex items-start justify-between gap-4 px-4 py-4">
+      <div className="flex min-w-0 flex-col gap-1">
         <span className="text-xs text-muted-foreground">{label}</span>
         <div className="min-w-0 text-sm">{children}</div>
       </div>
@@ -517,7 +517,7 @@ export function ProductFormDialog({
   const quotationKey = customQuotationKeyForCategory(draft.category)
 
   const stepAnimation = cn(
-    "flex animate-in flex-col gap-5 duration-200 fade-in-0 motion-reduce:animate-none",
+    "flex animate-in flex-col gap-4 duration-200 fade-in-0 motion-reduce:animate-none",
     direction === "forward" ? "slide-in-from-right-2" : "slide-in-from-left-2"
   )
 
@@ -640,7 +640,7 @@ export function ProductFormDialog({
                     const value = next[0]
                     if (value) setIsSinglePrice(value === "single")
                   }}
-                  className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                  className="grid grid-cols-1 gap-4 sm:grid-cols-2"
                 >
                   <ChoiceCard
                     value="single"
@@ -679,7 +679,7 @@ export function ProductFormDialog({
                     key="variants"
                     className="flex animate-in flex-col gap-6 duration-200 fade-in-0 slide-in-from-top-1 motion-reduce:animate-none"
                   >
-                    <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-4">
                       <div>
                         <h4 className="text-sm font-medium">Options</h4>
                         <p className="text-xs text-muted-foreground">What customers choose, e.g. Size or Finish.</p>
@@ -704,7 +704,7 @@ export function ProductFormDialog({
                       </Button>
                     </div>
 
-                    <div className="flex flex-col gap-3" data-invalid={!!pricingError}>
+                    <div className="flex flex-col gap-4" data-invalid={!!pricingError}>
                       <VariantPricingTable
                         options={draft.options}
                         pricing={draft.pricing}

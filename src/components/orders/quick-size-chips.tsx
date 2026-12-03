@@ -19,9 +19,9 @@ export function QuickSizeChips({
   if (!isLoading && sizes.length === 0) return null
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <span className="text-xs font-medium text-muted-foreground">Quick sizes</span>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {isLoading
           ? [0, 1, 2].map((index) => <Skeleton key={index} className="h-7 w-16 rounded-full" />)
           : sizes.map((size, index) => (
@@ -30,7 +30,7 @@ export function QuickSizeChips({
                 type="button"
                 onClick={() => onSelect(size)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap text-foreground outline-none transition-colors",
+                  "rounded-full border px-2 py-1 text-xs font-medium whitespace-nowrap text-foreground outline-none transition-colors",
                   "hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 )}
               >

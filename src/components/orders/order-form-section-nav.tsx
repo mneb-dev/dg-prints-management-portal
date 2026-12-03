@@ -89,7 +89,7 @@ export function OrderFormSectionNav({ sections }: { sections: OrderFormSection[]
 
   return (
     <nav aria-label="Order form sections" className="hidden xl:block">
-      <ul className="flex flex-col gap-0.5">
+      <ul className="flex flex-col gap-1">
         {sections.map((section) => {
           const isActive = activeId === section.id
           return (
@@ -102,7 +102,7 @@ export function OrderFormSectionNav({ sections }: { sections: OrderFormSection[]
                   document.getElementById(section.id)?.scrollIntoView({ behavior: "smooth", block: "start" })
                 }}
                 className={cn(
-                  "relative flex items-center gap-2 rounded-md py-1.5 pr-2 pl-3 text-sm transition-colors",
+                  "relative flex items-center gap-2 rounded-md py-2 pr-2 pl-4 text-sm transition-colors",
                   isActive
                     ? "bg-accent font-medium text-accent-foreground after:absolute after:inset-y-1.5 after:left-0 after:w-0.5 after:rounded-full after:bg-primary"
                     : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",

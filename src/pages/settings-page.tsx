@@ -62,7 +62,7 @@ function SettingsSection({
       aria-labelledby={`${id}-title`}
       className="grid scroll-mt-20 grid-cols-1 gap-4 border-t pt-6 first:border-t-0 first:pt-0 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8"
     >
-      <div className="flex items-start gap-3 lg:sticky lg:top-20 lg:self-start">
+      <div className="flex items-start gap-2 lg:sticky lg:top-20 lg:self-start">
         <IconBadge icon={icon} size="sm" />
         <div className="flex min-w-0 flex-col gap-1">
           <h2 id={`${id}-title`} className="text-base leading-snug font-semibold">
@@ -141,7 +141,7 @@ export function SettingsPage() {
           <a
             key={section.id}
             href={`#${section.id}`}
-            className="rounded-md px-2.5 py-1 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             {section.label}
           </a>
@@ -235,7 +235,7 @@ export function SettingsPage() {
                       >
                         Reset
                       </Button>
-                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span aria-hidden className="size-2 rounded-full bg-order-status-gold" />
                         Unsaved change
                       </span>

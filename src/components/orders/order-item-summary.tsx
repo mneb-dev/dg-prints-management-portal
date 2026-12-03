@@ -51,8 +51,8 @@ export function OrderItemSummary({
   return (
     // Rows are divided by the parent list (divide-y); the toggle, chevron chip and height/fade
     // animation match the order form's item cards so View and Edit move the same way.
-    <Collapsible defaultOpen={defaultOpen} className="py-3 first:pt-0 last:pb-0">
-      <CollapsibleTrigger className="group/toggle -mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left outline-none transition-colors duration-200 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50">
+    <Collapsible defaultOpen={defaultOpen} className="py-4 first:pt-0 last:pb-0">
+      <CollapsibleTrigger className="group/toggle -mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-4 rounded-lg px-2 py-2 text-left outline-none transition-colors duration-200 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
             {showIndex && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">#{index + 1}</span>}
@@ -63,7 +63,7 @@ export function OrderItemSummary({
             {item.productCategory} · Qty {item.quantity}
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2">
           <span className="font-semibold tabular-nums">{formatCurrency(item.lineTotal)}</span>
           <span
             aria-hidden
@@ -77,7 +77,7 @@ export function OrderItemSummary({
       <CollapsibleContent className="group/panel h-(--collapsible-panel-height) overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-[ending-style]:h-0 data-[starting-style]:h-0 motion-reduce:transition-none">
       {/* Details as a two-column label/value list; each row's wrapper is `contents` so labels and
           values line up in one grid. */}
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1.5 pt-3 text-sm transition-[opacity,translate] duration-300 ease-out group-data-[ending-style]/panel:-translate-y-1 group-data-[ending-style]/panel:opacity-0 group-data-[starting-style]/panel:-translate-y-1 group-data-[starting-style]/panel:opacity-0 motion-reduce:transition-none">
+      <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 pt-4 text-sm transition-[opacity,translate] duration-300 ease-out group-data-[ending-style]/panel:-translate-y-1 group-data-[ending-style]/panel:opacity-0 group-data-[starting-style]/panel:-translate-y-1 group-data-[starting-style]/panel:opacity-0 motion-reduce:transition-none">
         {item.selectedOptions.map((option) => (
           <div key={option.optionId} className="contents">
             <dt className="text-muted-foreground">{option.optionName}</dt>

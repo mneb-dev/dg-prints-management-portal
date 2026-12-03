@@ -76,7 +76,7 @@ export function PaymentSummaryCard() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <IconBadge
             icon={WalletIcon}
             size="sm"
@@ -89,7 +89,7 @@ export function PaymentSummaryCard() {
       </CardHeader>
       {/* flex-1: when the card is stretched to its row neighbour's height, the balance box takes the
           extra room instead of leaving a blank gap under the rows. */}
-      <CardContent className="flex flex-1 flex-col gap-3">
+      <CardContent className="flex flex-1 flex-col gap-4">
         {isLoading ? (
           <>
             <Skeleton className="min-h-22 w-full flex-1 rounded-lg" />
@@ -104,7 +104,7 @@ export function PaymentSummaryCard() {
                 needsFollowUp ? "border-primary bg-accent" : "border-transparent bg-muted"
               )}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-4">
                 <div className="flex flex-col gap-1">
                   <span className="text-sm text-muted-foreground">Outstanding balance</span>
                   <span
@@ -137,7 +137,7 @@ export function PaymentSummaryCard() {
                     aria-label={FOLLOW_UP_STATUSES.map(
                       (status) => `${PAYMENT_STATUS_LABELS[status]} ${sharePercent(status)}%`
                     ).join(", ")}
-                    className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-background/60"
+                    className="flex h-2 w-full gap-1 overflow-hidden rounded-full bg-background/60"
                   >
                     {FOLLOW_UP_STATUSES.map((status) =>
                       owedByStatus[status] > 0 ? (
@@ -151,7 +151,7 @@ export function PaymentSummaryCard() {
                   </div>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                     {FOLLOW_UP_STATUSES.map((status) => (
-                      <span key={status} className="flex items-center gap-1.5">
+                      <span key={status} className="flex items-center gap-2">
                         <PaymentStatusDot status={status} />
                         <span className="leading-tight text-muted-foreground">{PAYMENT_STATUS_LABELS[status]}</span>
                         <span className="leading-tight font-medium tabular-nums">{sharePercent(status)}%</span>
@@ -190,7 +190,7 @@ export function PaymentSummaryCard() {
                     className={cn(
                       // Clickable-row recipe: neutral chrome, brand-tinted border + wash on hover,
                       // press scale, focus ring.
-                      "group/tile flex cursor-pointer flex-col gap-1.5 rounded-lg border bg-card px-3 py-2.5 text-left outline-none",
+                      "group/tile flex cursor-pointer flex-col gap-2 rounded-lg border bg-card px-4 py-2 text-left outline-none",
                       "transition-[scale,border-color,background-color] duration-200 ease-out",
                       "hover:border-primary/40 hover:bg-accent/60 active:scale-[0.98] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                       "motion-reduce:active:scale-100",
@@ -199,7 +199,7 @@ export function PaymentSummaryCard() {
                   >
                     <span className="flex w-full items-center justify-between gap-2">
                       <PaymentStatusBadge status={status} />
-                      <span className="flex items-center gap-1.5">
+                      <span className="flex items-center gap-2">
                         <span
                           className={cn(
                             "text-lg leading-tight font-semibold tabular-nums",

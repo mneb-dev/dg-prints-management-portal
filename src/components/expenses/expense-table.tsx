@@ -111,7 +111,7 @@ function RowActions({
             <span className="leading-tight">Delete expense</span>
           </DropdownMenuItem>
           {autoSource && (
-            <p className="px-2 pt-1 pb-1.5 text-xs text-muted-foreground">
+            <p className="px-2 pt-1 pb-2 text-xs text-muted-foreground">
               {AUTO_SOURCE_LABELS[autoSource]}. {AUTO_DELETE_REASON}
             </p>
           )}
@@ -126,7 +126,7 @@ function AutoBadge({ source }: { source: ExpenseAutoSource }) {
   return (
     <Tooltip>
       <TooltipTrigger render={<span />} onClick={stopRowClick}>
-        <Badge variant="secondary" className="gap-1.5">
+        <Badge variant="secondary" className="gap-2">
           <span aria-hidden className="size-2 shrink-0 translate-y-px rounded-full bg-order-status-violet" />
           <span className="leading-tight">Auto</span>
         </Badge>
@@ -176,7 +176,7 @@ export function ExpenseTable({
             {Array.from({ length: 10 }).map((_, index) => (
               <TableRow key={index}>
                 <TableCell className="px-4">
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-2">
                     <Skeleton className="h-4 w-40" />
                     <Skeleton className="h-3 w-28" />
                   </div>
@@ -294,7 +294,7 @@ export function ExpenseTable({
                     )}
                   >
                     <TableCell className="max-w-80 px-4">
-                      <div className="flex min-w-0 flex-col gap-0.5">
+                      <div className="flex min-w-0 flex-col gap-1">
                         <span className="flex min-w-0 items-center gap-2">
                           <span className="truncate font-medium">{expense.category}</span>
                           {autoSource && <AutoBadge source={autoSource} />}
@@ -335,8 +335,8 @@ export function ExpenseTable({
                 aria-label={`${expense.category} expense`}
                 onOpen={canManage ? () => onEdit(expense) : undefined}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-col gap-0.5">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex min-w-0 flex-col gap-1">
                     <span className="font-medium">{expense.category}</span>
                     <span className="text-xs text-muted-foreground">
                       {formatDate(expense.date)} · {expense.paymentMethod}
@@ -346,7 +346,7 @@ export function ExpenseTable({
                 </div>
                 {expense.notes ? <p className="line-clamp-2 text-muted-foreground">{expense.notes}</p> : null}
                 {(autoSource || canManage) && (
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center justify-between gap-4">
                     <div className="flex min-w-0 flex-col gap-1 text-xs text-muted-foreground">
                       {/* Spelled out here: the table's hover tooltip isn't reachable on touch. */}
                       {autoSource ? <span>{AUTO_SOURCE_LABELS[autoSource]}</span> : null}
@@ -366,7 +366,7 @@ export function ExpenseTable({
         {footer}
       </div>
       {isFetching && (
-        <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm ring-1 ring-border">
+        <div className="absolute top-3 right-3 flex items-center gap-2 rounded-full bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm ring-1 ring-border">
           <Loader2Icon className="size-3.5 animate-spin" />
           Updating…
         </div>

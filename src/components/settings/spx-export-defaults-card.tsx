@@ -87,9 +87,9 @@ export function SpxExportDefaultsCard() {
           Every order in an "Export to SPX" file starts with this parcel size and item type. You can change single
           orders before downloading.
         </FieldDescription>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {NUMBER_FIELDS.map(({ key, label, unit, max }) => (
-            <div key={key} className="flex flex-col gap-1.5">
+            <div key={key} className="flex flex-col gap-2">
               <label htmlFor={`settings-spx-${key}`} className="text-xs font-medium text-muted-foreground">
                 {label} ({unit})
               </label>
@@ -106,7 +106,7 @@ export function SpxExportDefaultsCard() {
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-1.5 sm:max-w-64">
+        <div className="flex flex-col gap-2 sm:max-w-64">
           <span className="text-xs font-medium text-muted-foreground">Item type</span>
           <SpxItemTypeSelect
             value={draft.itemType}
@@ -129,7 +129,7 @@ export function SpxExportDefaultsCard() {
               <Button size="sm" variant="ghost" onClick={() => setDraft(toDraft(saved))}>
                 Reset
               </Button>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span aria-hidden className="size-2 rounded-full bg-order-status-gold" />
                 Unsaved changes
               </span>

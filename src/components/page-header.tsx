@@ -11,7 +11,7 @@ export function PageHeader({
 }) {
   return (
     // Phones stack the actions under the title (and let them wrap) instead of squeezing the title.
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <h1 className="truncate font-heading text-2xl font-bold tracking-tight text-foreground">
           {title}

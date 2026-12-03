@@ -50,9 +50,9 @@ export function SalesVisibilityToggle({ className }: { className?: string }) {
               aria-pressed={isHidden}
               aria-label={actionLabel}
               className={cn(
-                "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-[background-color,color,box-shadow,padding] duration-200 ease-out outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
+                "relative inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-medium transition-[background-color,color,box-shadow,padding] duration-200 ease-out outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
                 isHidden
-                  ? "bg-accent px-2 text-accent-foreground ring-1 ring-primary/30 hover:bg-accent/80 sm:px-3"
+                  ? "bg-accent px-2 text-accent-foreground ring-1 ring-primary/30 hover:bg-accent/80"
                   : "w-8 text-muted-foreground hover:bg-muted hover:text-foreground",
                 className
               )}
@@ -77,7 +77,7 @@ export function SalesVisibilityToggle({ className }: { className?: string }) {
             </>
           ) : null}
         </TooltipTrigger>
-        <TooltipContent className="flex flex-col items-start gap-0.5">
+        <TooltipContent className="flex flex-col items-start gap-1">
           <span className="flex items-center gap-2 font-medium">
             {actionLabel}
             <kbd className="rounded border border-background/30 px-1 font-sans text-[10px] leading-4 opacity-80">

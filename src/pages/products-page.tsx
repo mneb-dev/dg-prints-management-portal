@@ -328,7 +328,7 @@ export function ProductsPage() {
             </SelectContent>
           </Select>
 
-          <div className="flex items-center gap-1.5" title="Sort">
+          <div className="flex items-center gap-2" title="Sort">
             <ArrowUpDownIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <SortControl
               value={params.sortBy}

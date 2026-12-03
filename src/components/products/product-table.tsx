@@ -54,7 +54,7 @@ import type { Role } from "@/lib/users-slice"
 function ProductStatusBadge({ status }: { status: Product["status"] }) {
   const isActive = status === "Active"
   return (
-    <Badge variant="secondary" className="gap-1.5">
+    <Badge variant="secondary" className="gap-2">
       <span
         aria-hidden
         className={cn(
@@ -111,7 +111,7 @@ function ShopToggle({
 
   return (
     <span className="inline-flex items-center gap-1">
-      <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground" onClick={stopRowClick}>
+      <label className="inline-flex items-center gap-2 text-xs text-muted-foreground" onClick={stopRowClick}>
         <Switch
           size="sm"
           checked={checked}
@@ -331,9 +331,9 @@ export function ProductTable({
             {Array.from({ length: 10 }).map((_, index) => (
               <TableRow key={index}>
                 <TableCell className="px-4">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
                     <Skeleton className="size-10 shrink-0 rounded-lg" />
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                       <Skeleton className="h-4 w-40" />
                       <Skeleton className="h-3 w-24" />
                     </div>
@@ -448,9 +448,9 @@ export function ProductTable({
                     className="cursor-pointer transition-colors duration-150 hover:bg-accent/40"
                   >
                     <TableCell className="px-4">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         <ProductThumb product={product} />
-                        <div className="flex min-w-0 flex-col gap-0.5">
+                        <div className="flex min-w-0 flex-col gap-1">
                           <span className="flex min-w-0 items-center gap-2">
                             <span className={cn("truncate font-medium", isInactive && "text-muted-foreground")}>
                               {product.name}
@@ -506,10 +506,10 @@ export function ProductTable({
                 aria-label={product.name}
                 onOpen={() => (showActions ? onEdit(product) : onView?.(product))}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex min-w-0 items-center gap-2">
                     <ProductThumb product={product} />
-                    <div className="flex min-w-0 flex-col gap-0.5">
+                    <div className="flex min-w-0 flex-col gap-1">
                       <span className="flex min-w-0 items-center gap-2">
                         <span className={cn("font-medium", isInactive && "text-muted-foreground")}>{product.name}</span>
                         {isNewProduct(product, now) && <NewBadge />}
@@ -531,7 +531,7 @@ export function ProductTable({
                     </div>
                   )}
                 </div>
-                <div className="flex items-end justify-between gap-3">
+                <div className="flex items-end justify-between gap-4">
                   <div className="min-w-0">
                     <div className="tabular-nums">{range ?? "—"}</div>
                     <div className="text-xs text-muted-foreground">
@@ -552,7 +552,7 @@ export function ProductTable({
         {footer}
       </div>
       {isFetching && (
-        <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm ring-1 ring-border">
+        <div className="absolute top-3 right-3 flex items-center gap-2 rounded-full bg-background/90 px-2 py-1 text-xs text-muted-foreground shadow-sm ring-1 ring-border">
           <Loader2Icon className="size-3.5 animate-spin" />
           Updating…
         </div>

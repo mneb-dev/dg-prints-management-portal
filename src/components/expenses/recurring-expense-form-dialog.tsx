@@ -348,7 +348,7 @@ export function RecurringExpenseFormDialog({
                 </div>
 
                 {runs && runs.length === 0 && previewAmount !== null ? (
-                  <p className="rounded-lg border border-dashed px-4 py-3 text-center text-sm text-muted-foreground">
+                  <p className="rounded-lg border border-dashed px-4 py-4 text-center text-sm text-muted-foreground">
                     No runs left before the end date.
                   </p>
                 ) : runs && previewAmount !== null ? (
@@ -371,7 +371,7 @@ export function RecurringExpenseFormDialog({
                     ]}
                   />
                 ) : (
-                  <p className="rounded-lg border border-dashed px-4 py-3 text-center text-sm text-muted-foreground">
+                  <p className="rounded-lg border border-dashed px-4 py-4 text-center text-sm text-muted-foreground">
                     Enter an amount to preview the upcoming runs.
                   </p>
                 )}

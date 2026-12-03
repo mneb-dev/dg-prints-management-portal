@@ -23,7 +23,7 @@ export function RecapStrip({ items, className }: { items: RecapItem[]; className
       )}
     >
       {items.map((item) => (
-        <div key={item.label} className="flex flex-col gap-1 bg-card px-3 py-2">
+        <div key={item.label} className="flex flex-col gap-1 bg-card px-4 py-2">
           <dt className="text-xs text-muted-foreground">{item.label}</dt>
           <dd
             className={cn(

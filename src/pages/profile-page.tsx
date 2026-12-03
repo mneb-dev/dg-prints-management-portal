@@ -35,7 +35,7 @@ const ROLE_DOT_CLASS: Record<Role, string> = {
 /** Neutral chip + dot (docs/design-system.md). */
 function DotBadge({ dotClass, label }: { dotClass: string; label: string }) {
   return (
-    <Badge variant="secondary" className="gap-1.5">
+    <Badge variant="secondary" className="gap-2">
       <span aria-hidden className={cn("size-2 shrink-0 translate-y-px rounded-full", dotClass)} />
       <span className="leading-tight">{label}</span>
     </Badge>
@@ -47,7 +47,7 @@ function RuleCheck({ met, label }: { met: boolean; label: string }) {
   return (
     <li
       className={cn(
-        "flex items-center gap-1.5 transition-colors duration-200",
+        "flex items-center gap-2 transition-colors duration-200",
         met ? "text-foreground" : "text-muted-foreground"
       )}
     >
@@ -178,12 +178,12 @@ export function ProfilePage() {
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col gap-2 sm:pb-1">
-            <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex min-w-0 flex-col gap-1">
               <h2 className="truncate font-heading text-xl font-bold tracking-tight">{fullName}</h2>
               <p className="truncate text-sm text-muted-foreground">@{user?.username}</p>
             </div>
             {user && (
-              <div className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                 <DotBadge dotClass={ROLE_DOT_CLASS[user.role]} label={ROLE_LABELS[user.role]} />
                 <DotBadge
                   dotClass={user.status === "active" ? "bg-order-status-teal" : "bg-muted-foreground/40"}
@@ -277,7 +277,7 @@ export function ProfilePage() {
             </CardContent>
             <CardFooter className="justify-end gap-2">
               {isProfileDirty && (
-                <span className="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="mr-auto flex items-center gap-2 text-xs text-muted-foreground">
                   <span aria-hidden className="size-2 shrink-0 translate-y-px rounded-full bg-order-status-gold" />
                   <span className="leading-tight">Unsaved changes</span>
                 </span>
@@ -340,7 +340,7 @@ export function ProfilePage() {
                   <ul
                     id="profile-password-rules"
                     aria-label="Password requirements"
-                    className="grid grid-cols-1 gap-x-4 gap-y-2 rounded-lg border bg-muted/30 px-3 py-2.5 text-xs sm:grid-cols-2"
+                    className="grid grid-cols-1 gap-x-4 gap-y-2 rounded-lg border bg-muted/30 px-4 py-2 text-xs sm:grid-cols-2"
                   >
                     {PASSWORD_RULES.map((rule) => (
                       <RuleCheck key={rule.label} met={rule.test(newPassword)} label={rule.label} />
@@ -361,7 +361,7 @@ export function ProfilePage() {
                     autoComplete="new-password"
                   />
                   {passwordsMatch && !passwordErrors.confirmPassword && (
-                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <p className="flex items-center gap-2 text-xs text-muted-foreground">
                       <CheckIcon aria-hidden className="size-3.5 stroke-3 text-order-status-teal" />
                       <span className="leading-tight">Passwords match</span>
                     </p>
