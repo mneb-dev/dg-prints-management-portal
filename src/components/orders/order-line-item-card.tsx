@@ -228,7 +228,7 @@ export function OrderLineItemCard({
                         <span className="flex min-w-0 flex-1 items-center gap-2">
                           <span className="truncate">{candidate?.name}</span>
                           {hotProductIds.has(id) && (
-                            <Badge variant="secondary" className="h-4 gap-0.5 px-1.5 text-[10px]">
+                            <Badge variant="secondary" className="h-4 gap-1 px-2 text-[10px]">
                               <FlameIcon aria-hidden className="size-2.5! text-order-status-tangerine" />
                               Hot
                             </Badge>
@@ -247,7 +247,7 @@ export function OrderLineItemCard({
           </Field>
 
           {isMissingProduct && (
-            <p className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+            <p className="flex items-start gap-2 rounded-md bg-muted/50 px-4 py-2 text-sm text-muted-foreground">
               <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
               This item's product is no longer in the catalog, so pricing can't be recalculated.
             </p>
@@ -331,7 +331,7 @@ export function OrderLineItemCard({
 
           {/* Line total, always visible while the item is open (the collapsed header shows it too). */}
           {product && !isMissingProduct && (
-            <div className="-mb-1 flex items-center justify-between border-t pt-3 text-sm">
+            <div className="-mb-1 flex items-center justify-between border-t pt-4 text-sm">
               <span className="text-muted-foreground">Line total</span>
               <span className="text-base font-semibold tabular-nums">{formatCurrency(computed.lineTotal)}</span>
             </div>

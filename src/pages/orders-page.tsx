@@ -592,7 +592,7 @@ export function OrdersPage() {
               ) : null}
             </PopoverTrigger>
             <PopoverContent align="end" className="w-72 p-0">
-              <div className="flex flex-col gap-3 p-3">
+              <div className="flex flex-col gap-4 p-4">
                 <Field>
                   <FieldLabel htmlFor="orders-filter-category">Category</FieldLabel>
                   <Select
@@ -635,7 +635,7 @@ export function OrdersPage() {
                           if (!value || value === ANY_CREATED_BY) return ANY_CREATED_BY
                           const creator = creatorOptions.find((candidate) => candidate.id === value)
                           return (
-                            <span className="flex items-center gap-1.5">
+                            <span className="flex items-center gap-2">
                               {getCreatedByLabel(value)}
                               {creator && creator.status !== "active" ? (
                                 <UserXIcon className="size-3.5 shrink-0 text-muted-foreground" aria-label="Inactive user" />
@@ -733,7 +733,7 @@ export function OrdersPage() {
                   </Select>
                 </Field>
               </div>
-              <div className="flex justify-end border-t bg-muted/30 px-3 py-2">
+              <div className="flex justify-end border-t bg-muted/30 px-4 py-2">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -748,7 +748,7 @@ export function OrdersPage() {
             </PopoverContent>
           </Popover>
 
-          <div className="flex items-center gap-1.5" title="Sort">
+          <div className="flex items-center gap-2" title="Sort">
             <ArrowUpDownIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             <SortControl
               value={params.sortBy}

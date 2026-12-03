@@ -104,7 +104,7 @@ function ArrivalPulse({ pulseKey, delayMs, colorClass }: { pulseKey: number; del
 function UpdatedBy({ order, withDot = false }: { order: Order; withDot?: boolean }) {
   if (!order.statusUpdatedAt) return null
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+    <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
       {withDot && <span aria-hidden className="size-2 shrink-0 rounded-full bg-primary ring-3 ring-primary/15" />}
       <span>
         Updated by {actorLabel(order.statusUpdatedByName, order)} ·{" "}
@@ -151,7 +151,7 @@ function StatusSummary({ order, status }: { order: Order; status: OrderStatus })
   const curingDuration =
     status === CURING_STATUS_NAME ? formatCuringDuration(order.statusUpdatedAt) : null
   return (
-    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
       <span
         className={cn(
           badgeVariants({ variant: "plain" }),
@@ -248,7 +248,7 @@ export function OrderStatusStepper({ order }: { order: Order }) {
 
   if (isTerminalStatus(order.status)) {
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <ProgressHeader order={order} description="This order is closed" />
         <StatusSummary order={order} status={order.status} />
       </div>
@@ -265,7 +265,7 @@ export function OrderStatusStepper({ order }: { order: Order }) {
   // fall back to the same plain summary rather than rendering every step unhighlighted.
   if (currentIndex === -1) {
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         <ProgressHeader order={order} description={getLabel(order.status)} />
         <StatusSummary order={order} status={order.status} />
       </div>
@@ -276,14 +276,14 @@ export function OrderStatusStepper({ order }: { order: Order }) {
   const unreachedBadgeClass = "bg-secondary text-secondary-foreground"
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <ProgressHeader
         order={order}
         description={`Step ${currentIndex + 1} of ${workflowStatuses.length} · ${getLabel(order.status)}`}
       />
       {/* Connectors grow (flex-1) so the track spans the full card width; chips stay fixed-size
           within the size tier picked for the width each step gets. */}
-      <div ref={trackRef} className="relative flex items-center pb-10">
+      <div ref={trackRef} className="relative flex items-center pb-12">
         {workflowStatuses.map((status, i) => {
           const isCurrent = i === currentIndex
           const isReached = i <= currentIndex

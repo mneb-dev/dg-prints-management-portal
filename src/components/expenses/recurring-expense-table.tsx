@@ -142,7 +142,7 @@ function ScheduleStatusBadge({ item }: { item: RecurringExpense }) {
   const ended = isEnded(item)
   const active = item.active && !ended
   return (
-    <Badge variant="secondary" className="gap-1.5">
+    <Badge variant="secondary" className="gap-2">
       <span
         aria-hidden
         className={cn(
@@ -193,13 +193,13 @@ export function RecurringExpenseTable({
             {Array.from({ length: 5 }).map((_, index) => (
               <TableRow key={index}>
                 <TableCell className="px-4">
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-2">
                     <Skeleton className="h-4 w-40" />
                     <Skeleton className="h-3 w-28" />
                   </div>
                 </TableCell>
                 <TableCell className="px-4">
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-2">
                     <Skeleton className="h-4 w-16" />
                     <Skeleton className="h-3 w-28" />
                   </div>
@@ -278,7 +278,7 @@ export function RecurringExpenseTable({
                   className="cursor-pointer transition-colors duration-150 hover:bg-accent/40"
                 >
                   <TableCell className="max-w-80 px-4">
-                    <div className="flex min-w-0 flex-col gap-0.5">
+                    <div className="flex min-w-0 flex-col gap-1">
                       <span className={cn("truncate font-medium", (!item.active || isEnded(item)) && "text-muted-foreground")}>
                         {item.category}
                       </span>
@@ -315,8 +315,8 @@ export function RecurringExpenseTable({
           const isToggling = togglingId === item.id
           return (
             <DataCardItem key={item.id} aria-label={`${item.category} schedule`} onOpen={() => onEdit(item)}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-col gap-0.5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex min-w-0 flex-col gap-1">
                   <span className={cn("font-medium", (!item.active || isEnded(item)) && "text-muted-foreground")}>{item.category}</span>
                   <span className="text-xs text-muted-foreground">
                     {RECURRENCE_FREQUENCY_LABELS[item.frequency]} · {item.paymentMethod}
@@ -325,7 +325,7 @@ export function RecurringExpenseTable({
                 <span className="shrink-0 font-medium tabular-nums">{formatCurrency(item.amount)}</span>
               </div>
               {item.notes ? <p className="line-clamp-2 text-muted-foreground">{item.notes}</p> : null}
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <ScheduleStatusBadge item={item} />
                   {item.active || item.endDate ? (

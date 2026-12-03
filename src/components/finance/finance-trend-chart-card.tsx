@@ -58,7 +58,7 @@ export function FinanceTrendChartCard({
   return (
     <Card>
       <CardHeader>
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2">
           <IconBadge icon={LineChartIcon} size="sm" />
           <div className="min-w-0">
             <CardTitle>Revenue vs. expenses</CardTitle>
@@ -191,7 +191,7 @@ function LegendTotal({
 }) {
   return (
     <div className="flex items-baseline gap-2">
-      <dt className="flex items-center gap-1.5 text-muted-foreground">
+      <dt className="flex items-center gap-2 text-muted-foreground">
         {color ? (
           <span aria-hidden className="size-2 shrink-0 translate-y-px rounded-full" style={{ backgroundColor: color }} />
         ) : null}

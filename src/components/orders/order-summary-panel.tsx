@@ -17,7 +17,7 @@ function SummaryRow({
   valueClassName?: string
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-4">
       <dt className="min-w-0 truncate text-muted-foreground" title={label}>
         {label}
       </dt>
@@ -52,11 +52,11 @@ export function OrderTotals({
   const note = feeNote?.trim()
   return (
     <>
-      <dl className="flex flex-col gap-1.5 text-sm">
+      <dl className="flex flex-col gap-2 text-sm">
         <SummaryRow label="Subtotal" value={formatCurrency(subtotal)} />
         {additionalFees > 0 && (
           // The fee note can run to 250 characters, so it wraps on its own line under the fee.
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1">
             <SummaryRow label="Additional fees" value={formatCurrency(additionalFees)} />
             {note ? (
               <span className="text-xs break-words whitespace-pre-line text-muted-foreground">{note}</span>
@@ -64,7 +64,7 @@ export function OrderTotals({
           </div>
         )}
         {layoutFee > 0 && (
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1">
             <SummaryRow label="Layout fee" value={formatCurrency(layoutFee)} />
             {layoutByName ? <span className="text-xs text-muted-foreground">by {layoutByName}</span> : null}
           </div>
@@ -79,7 +79,7 @@ export function OrderTotals({
         )}
       </dl>
       <Separator />
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex items-end justify-between gap-4">
         <span className="text-sm text-muted-foreground">Total</span>
         <span className="text-2xl leading-tight font-semibold tabular-nums">{formatCurrency(total)}</span>
       </div>
@@ -166,7 +166,7 @@ export function OrderSummaryPanel({
         ref={listRef}
         onScroll={updateMoreBelow}
         className={cn(
-          "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain",
+          "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain",
           hasMoreBelow && "mask-b-from-[calc(100%-2.5rem)]"
         )}
       >
@@ -208,7 +208,7 @@ export function OrderSummaryPanel({
       </CardContent>
 
       {(showTotals || footer) && (
-        <CardContent className="-mt-1 flex shrink-0 flex-col gap-3">
+        <CardContent className="-mt-1 flex shrink-0 flex-col gap-4">
           {showTotals && (
             <>
               <Separator />

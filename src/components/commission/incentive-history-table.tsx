@@ -189,14 +189,14 @@ export function IncentiveHistoryTable() {
                 return (
                   <Fragment key={row.periodMonth}>
                     <TableRow className={cn("hover:bg-transparent", isExpanded && "border-b-0")}>
-                      <TableCell className="py-1.5 pr-4 pl-2 font-medium">
+                      <TableCell className="py-2 pr-4 pl-2 font-medium">
                         {/* Same toggle + chevron chip as the order item summary's collapsibles. */}
                         <button
                           type="button"
                           aria-expanded={isExpanded}
                           aria-label={`${isExpanded ? "Hide" : "Show"} split for ${monthLabel}`}
                           onClick={() => toggleExpanded(row.periodMonth)}
-                          className="group/toggle flex min-h-10 items-center gap-2.5 rounded-lg pr-3 pl-1.5 text-left outline-none transition-colors duration-200 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+                          className="group/toggle flex min-h-10 items-center gap-2 rounded-lg pr-2 pl-2 text-left outline-none transition-colors duration-200 hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50"
                         >
                           <span
                             aria-hidden
@@ -280,7 +280,7 @@ export function IncentiveHistoryTable() {
                     </TableRow>
                     {isExpanded ? (
                       <TableRow className="hover:bg-transparent">
-                        <TableCell colSpan={5} className="px-4 pt-0 pb-3 whitespace-normal">
+                        <TableCell colSpan={5} className="px-4 pt-0 pb-4 whitespace-normal">
                           <MonthSplitDonut periodMonth={row.periodMonth} className="ml-9 max-w-md" />
                         </TableCell>
                       </TableRow>

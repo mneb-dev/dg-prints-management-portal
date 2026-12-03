@@ -59,8 +59,8 @@ export function NeedsAttentionCard() {
         {isLoading ? (
           <div className="flex flex-col">
             {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
-              <div key={i} className="flex items-center gap-3 border-b py-3 last:border-b-0">
-                <div className="flex flex-1 flex-col gap-1.5">
+              <div key={i} className="flex items-center gap-2 border-b py-2 last:border-b-0">
+                <div className="flex flex-1 flex-col gap-2">
                   <Skeleton className="h-4 w-40" />
                   <Skeleton className="h-3 w-24" />
                 </div>
@@ -101,7 +101,7 @@ export function NeedsAttentionCard() {
                   key={order.id}
                   to={`/orders?order=${encodeURIComponent(order.id)}`}
                   aria-label={`Order ${order.orderNumber} for ${order.customerName}, waiting ${plural(days, "day", "days")}`}
-                  className="col-span-full grid grid-cols-subgrid items-center rounded-md border-b px-2 py-2.5 text-sm transition-colors duration-200 ease-out outline-none last:border-b-0 hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="col-span-full grid grid-cols-subgrid items-center rounded-md border-b px-2 py-2 text-sm transition-colors duration-200 ease-out outline-none last:border-b-0 hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <div className="flex min-w-0 flex-col gap-1">
                     <span title={order.customerName} className="truncate leading-tight font-medium">
@@ -117,7 +117,7 @@ export function NeedsAttentionCard() {
                   <span
                     title={`In this stage since ${formatDate(order.waitingSince)}`}
                     className={cn(
-                      "flex items-center justify-end gap-1.5 leading-tight tabular-nums",
+                      "flex items-center justify-end gap-2 leading-tight tabular-nums",
                       isStale ? "font-semibold text-status-warning" : "text-muted-foreground"
                     )}
                   >

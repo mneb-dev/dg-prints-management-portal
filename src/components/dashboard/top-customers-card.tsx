@@ -39,7 +39,7 @@ export function TopCustomersCard() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <IconBadge icon={UsersIcon} size="sm" />
           <div className="min-w-0">
             <CardTitle>Top customers</CardTitle>
@@ -54,7 +54,7 @@ export function TopCustomersCard() {
         {isLoading ? (
           <div className="flex flex-col">
             {Array.from({ length: VISIBLE_COUNT }).map((_, i) => (
-              <div key={i} className="flex items-center gap-3 border-b py-3 last:border-b-0">
+              <div key={i} className="flex items-center gap-2 border-b py-2 last:border-b-0">
                 <Skeleton className="size-5 rounded-full" />
                 <Skeleton className="size-8 rounded-full" />
                 <div className="flex flex-1 flex-col gap-2">
@@ -76,7 +76,7 @@ export function TopCustomersCard() {
         ) : (
           // One shared grid (rank · avatar · name · total); each row is a two-line subgrid so the
           // names, totals and spend bars line up down the list.
-          <ul className="-mx-2 grid grid-cols-[1.25rem_auto_minmax(0,1fr)_auto] gap-x-3">
+          <ul className="-mx-2 grid grid-cols-[1.25rem_auto_minmax(0,1fr)_auto] gap-x-2">
             {topCustomers.map((customer, index) => {
               const rank = index + 1
               const sharePercent = Math.round((customer.totalSpent / maxSpent) * 100)
@@ -87,7 +87,7 @@ export function TopCustomersCard() {
                     type="button"
                     onClick={() => viewCustomerOrders(customer.customerName)}
                     aria-label={`${customer.customerName}, rank ${rank}, ${formatCurrency(customer.totalSpent)} from ${orderLabel} — view orders`}
-                    className="group/row col-span-full grid cursor-pointer grid-cols-subgrid grid-rows-[auto_auto] items-center gap-y-1.5 rounded-md px-2 py-2.5 text-left text-sm transition-colors duration-200 ease-out outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="group/row col-span-full grid cursor-pointer grid-cols-subgrid grid-rows-[auto_auto] items-center gap-y-2 rounded-md px-2 py-2 text-left text-sm transition-colors duration-200 ease-out outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {rank <= RANK_BADGE_CLASSES.length ? (
                       <span
@@ -121,7 +121,7 @@ export function TopCustomersCard() {
                     </span>
                     {/* Line 2: order count, then the spend bar running out to under the total —
                         how this customer compares to #1. */}
-                    <span className="col-span-2 col-start-3 flex items-center gap-3">
+                    <span className="col-span-2 col-start-3 flex items-center gap-2">
                       <span className="shrink-0 text-xs leading-tight text-muted-foreground tabular-nums">
                         {orderLabel}
                       </span>

@@ -12,7 +12,7 @@ export function NewBadge({ className }: { className?: string }) {
         render={
           <span
             className={cn(
-              "inline-flex h-5 shrink-0 items-center rounded-full bg-primary/10 px-1.5 text-xs leading-tight font-semibold text-primary",
+              "inline-flex h-5 shrink-0 items-center rounded-full bg-primary/10 px-2 text-xs leading-tight font-semibold text-primary",
               className
             )}
           />

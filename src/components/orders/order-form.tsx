@@ -1305,10 +1305,10 @@ export function OrderForm({
                       <AutocompletePrimitive.List>
                         {(name: string) => (
                           <AutocompleteItem key={name} value={name}>
-                            <span className="flex flex-1 items-center gap-1.5">
+                            <span className="flex flex-1 items-center gap-2">
                               {name}
                               {topCustomerNames.has(name) && (
-                                <Badge variant="secondary" className="h-4 gap-1 px-1.5 text-[10px]">
+                                <Badge variant="secondary" className="h-4 gap-1 px-2 text-[10px]">
                                   <span aria-hidden className="size-1.5 rounded-full bg-order-status-gold" />
                                   Top
                                 </Badge>
@@ -1324,7 +1324,7 @@ export function OrderForm({
                   ) : showCustomerHint ? (
                     <FieldDescription
                       key={returningCustomer ? "returning" : "new"}
-                      className="flex animate-in items-center gap-1.5 text-xs duration-200 fade-in-0 motion-reduce:animate-none"
+                      className="flex animate-in items-center gap-2 text-xs duration-200 fade-in-0 motion-reduce:animate-none"
                     >
                       {returningCustomer ? (
                         <>
@@ -1350,7 +1350,7 @@ export function OrderForm({
                 >
                   <div className="flex items-center justify-between">
                     <FieldLabel htmlFor="order-customer-phone">Phone</FieldLabel>
-                    <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Switch
                         size="sm"
                         checked={effectiveSamePhone}
@@ -1676,18 +1676,18 @@ export function OrderForm({
             {paymentLocked && order ? (
               <div className="flex flex-col gap-4">
                 <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-2">
                     <dt className="text-xs text-muted-foreground">Channel</dt>
                     <dd className="font-medium">{order.channel}</dd>
                   </div>
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-2">
                     <dt className="text-xs text-muted-foreground">Status</dt>
                     <dd>
                       <PaymentStatusBadge status={order.payment.status} />
                     </dd>
                   </div>
                   {order.payment.status !== "refunded" && (
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-2">
                       <dt className="text-xs text-muted-foreground">Method</dt>
                       <dd className="font-medium">{order.payment.method || "—"}</dd>
                     </div>
@@ -1839,7 +1839,7 @@ export function OrderForm({
                 <button
                   type="button"
                   onClick={() => focusErrorField(orderedErrorKeys[0])}
-                  className="flex items-center justify-center gap-1.5 rounded-md py-1 text-xs font-medium text-destructive outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="flex items-center justify-center gap-2 rounded-md py-1 text-xs font-medium text-destructive outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <CircleAlertIcon aria-hidden className="size-3.5" />
                   {orderedErrorKeys.length === 1 ? "1 issue to fix" : `${orderedErrorKeys.length} issues to fix`} — show
@@ -1867,7 +1867,7 @@ export function OrderForm({
       {/* Below xl the summary sits under the form instead of beside it, so keep the running total
           and Save pinned to the bottom of the viewport while the form scrolls (same pattern as the
           Calculator's quote bar). From xl they live in the sticky summary panel. */}
-      <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-3 border-t bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-card/85 md:-mx-6 md:px-6 xl:hidden">
+      <div className="sticky bottom-0 z-10 -mx-4 flex items-center gap-2 border-t bg-card/95 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-card/85 md:-mx-6 md:px-6 xl:hidden">
         <div aria-live="polite" className="min-w-0 flex-1">
           <div className="text-xs text-muted-foreground">Total</div>
           <div className="truncate text-lg leading-tight font-semibold tabular-nums">{formatCurrency(previewTotal)}</div>

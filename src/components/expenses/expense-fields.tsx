@@ -41,7 +41,7 @@ export function ExpenseAmountField({
         placeholder="0.00"
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={!!error}
-        className="h-11 pl-7 text-lg font-semibold tabular-nums md:text-lg"
+        className="h-11 pl-8 text-lg font-semibold tabular-nums md:text-lg"
       />
       <FieldError>{error ?? undefined}</FieldError>
     </Field>

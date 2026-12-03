@@ -51,8 +51,8 @@ export function RecentOrdersCard() {
         {isLoading ? (
           <div className="flex flex-col">
             {Array.from({ length: VISIBLE_COUNT }).map((_, i) => (
-              <div key={i} className="flex items-center gap-3 border-b py-3 last:border-b-0">
-                <div className="flex flex-1 flex-col gap-1.5">
+              <div key={i} className="flex items-center gap-2 border-b py-2 last:border-b-0">
+                <div className="flex flex-1 flex-col gap-2">
                   <Skeleton className="h-4 w-40" />
                   <Skeleton className="h-3 w-28" />
                 </div>
@@ -95,7 +95,7 @@ export function RecentOrdersCard() {
                   key={order.id}
                   to={`/orders/${order.id}`}
                   aria-label={`Order ${order.orderNumber} for ${order.customerName}`}
-                  className="col-span-full grid grid-cols-subgrid items-center rounded-md border-b px-2 py-2.5 text-sm transition-colors duration-200 ease-out outline-none last:border-b-0 hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="col-span-full grid grid-cols-subgrid items-center rounded-md border-b px-2 py-2 text-sm transition-colors duration-200 ease-out outline-none last:border-b-0 hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <div className="flex min-w-0 flex-col gap-1">
                     <span title={order.customerName} className="truncate leading-tight font-medium">

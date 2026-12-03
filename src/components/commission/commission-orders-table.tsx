@@ -217,7 +217,7 @@ export function CommissionOrdersTable({
                 const releaseStatus = getCommissionReleaseStatus(row.paymentStatus, row.releasedAt)
                 return (
                   <DataCardItem key={row.id}>
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <div className="font-medium">{row.orderNumber}</div>
                         <div className="truncate text-xs text-muted-foreground">

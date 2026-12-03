@@ -96,7 +96,7 @@ export function NavUser() {
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2.5 px-1.5 py-2 text-left">
+                <div className="flex items-center gap-2 px-2 py-2 text-left">
                   {avatar}
                   <div className="grid min-w-0 flex-1 gap-1 leading-tight">
                     <span className="truncate text-sm font-medium text-foreground">{displayName}</span>

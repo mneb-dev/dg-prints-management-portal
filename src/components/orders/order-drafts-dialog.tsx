@@ -36,7 +36,7 @@ export function OrderDraftsDialog({
             {drafts.map((draft) => (
               <li
                 key={draft.id}
-                className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+                className="flex items-center justify-between gap-4 py-2 first:pt-0 last:pb-0"
               >
                 <div className="flex min-w-0 flex-col">
                   <span className="truncate font-medium">
@@ -47,7 +47,7 @@ export function OrderDraftsDialog({
                     {formatRelativeDate(draft.updatedAt).toLowerCase()}
                   </span>
                 </div>
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-2">
                   <Button type="button" variant="outline" size="sm" onClick={() => onLoad(draft)}>
                     Load
                   </Button>

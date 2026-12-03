@@ -27,7 +27,7 @@ export function ChoiceCard({
     <Toggle
       value={value}
       className={cn(
-        "group/choice relative h-auto items-start justify-start gap-3 rounded-xl border bg-card p-3.5 text-left whitespace-normal hover:bg-accent/30 data-[pressed]:border-primary data-[pressed]:bg-accent/50 data-[pressed]:text-foreground data-[pressed]:hover:bg-accent/50 dark:data-[pressed]:bg-accent/50",
+        "group/choice relative h-auto items-start justify-start gap-2 rounded-xl border bg-card p-4 text-left whitespace-normal hover:bg-accent/30 data-[pressed]:border-primary data-[pressed]:bg-accent/50 data-[pressed]:text-foreground data-[pressed]:hover:bg-accent/50 dark:data-[pressed]:bg-accent/50",
         className
       )}
     >
@@ -38,7 +38,7 @@ export function ChoiceCard({
           </span>
         )
       )}
-      <span className="flex min-w-0 flex-col gap-0.5 pr-5">
+      <span className="flex min-w-0 flex-col gap-1 pr-6">
         <span className="text-sm font-semibold">{title}</span>
         {description ? <span className="text-xs font-normal text-muted-foreground">{description}</span> : null}
       </span>

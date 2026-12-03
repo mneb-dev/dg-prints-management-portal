@@ -98,9 +98,9 @@ function SizePanel({
   children: ReactNode
 }) {
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-[var(--shadow-soft)]">
+    <section className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 shadow-[var(--shadow-soft)]">
       <header className="flex items-start justify-between gap-2">
-        <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-col gap-1">
           <h4 className="text-sm font-semibold">{title}</h4>
           {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
         </div>

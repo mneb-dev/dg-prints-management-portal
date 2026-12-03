@@ -85,8 +85,8 @@ type CollectedPaymentStatus = (typeof COLLECTED_PAYMENT_STATUSES)[number]
 
 // Joined, pill-in-a-track segmented control built from ToggleGroup/Toggle — the active segment keeps
 // Toggle's own primary-token pressed styles.
-const SEGMENTED_GROUP_CLASS = "flex-nowrap gap-0.5 rounded-lg border border-input bg-muted/40 p-0.5"
-const SEGMENTED_ITEM_CLASS = "h-7 rounded-md border-0 px-2.5 text-xs"
+const SEGMENTED_GROUP_CLASS = "flex-nowrap gap-1 rounded-lg border border-input bg-muted/40 p-1"
+const SEGMENTED_ITEM_CLASS = "h-7 rounded-md border-0 px-2 text-xs"
 
 // The chart always covers the current month up to today (never future days), compared against
 // the whole previous month.
@@ -430,7 +430,7 @@ export function SalesChartCard() {
       </CardHeader>
       <CardContent>
         {!isStaffView ? (
-          <div className="mb-4 flex flex-col gap-3 border-b pb-3">
+          <div className="mb-4 flex flex-col gap-4 border-b pb-4">
             <div className="flex flex-wrap items-center gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger
@@ -439,7 +439,7 @@ export function SalesChartCard() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="max-w-52 justify-between gap-1.5 text-xs"
+                      className="max-w-52 justify-between gap-2 text-xs"
                     />
                   }
                 >
@@ -479,7 +479,7 @@ export function SalesChartCard() {
                       variant="outline"
                       size="sm"
                       disabled={isLoadingUsers}
-                      className="max-w-56 justify-between gap-1.5 text-xs"
+                      className="max-w-56 justify-between gap-2 text-xs"
                     />
                   }
                 >
@@ -540,7 +540,7 @@ export function SalesChartCard() {
                   ))}
                 </ToggleGroup>
                 {hasActiveFilters ? (
-                  <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={resetFilters}>
+                  <Button type="button" variant="ghost" size="sm" className="gap-2 text-xs" onClick={resetFilters}>
                     <RotateCcwIcon className="size-3.5" />
                     Reset
                   </Button>
@@ -549,11 +549,11 @@ export function SalesChartCard() {
             </div>
 
             {selectedPaymentStatuses.length > 0 || selectedCreatorIds.length > 0 ? (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {selectedPaymentStatuses.map((status) => {
                   const name = PAYMENT_STATUS_LABELS[status]
                   return (
-                    <Badge key={status} variant="secondary" className="gap-1.5 pr-1">
+                    <Badge key={status} variant="secondary" className="gap-2 pr-1">
                       <span
                         aria-hidden
                         className="size-2 shrink-0 translate-y-px rounded-full"
@@ -563,7 +563,7 @@ export function SalesChartCard() {
                       <button
                         type="button"
                         onClick={() => removePaymentStatus(status)}
-                        className="rounded-full p-0.5 hover:bg-foreground/10"
+                        className="rounded-full p-1 hover:bg-foreground/10"
                       >
                         <XIcon className="size-3" />
                         <span className="sr-only">Remove filter: {name}</span>
@@ -575,7 +575,7 @@ export function SalesChartCard() {
                   const user = userOptions.find((candidate) => candidate.id === id)
                   const name = user ? creatorFullName(user) : "Unknown"
                   return (
-                    <Badge key={id} variant="secondary" className="gap-1.5 pr-1">
+                    <Badge key={id} variant="secondary" className="gap-2 pr-1">
                       <span
                         aria-hidden
                         className="size-2 shrink-0 translate-y-px rounded-full"
@@ -585,7 +585,7 @@ export function SalesChartCard() {
                       <button
                         type="button"
                         onClick={() => removeCreator(id)}
-                        className="rounded-full p-0.5 hover:bg-foreground/10"
+                        className="rounded-full p-1 hover:bg-foreground/10"
                       >
                         <XIcon className="size-3" />
                         <span className="sr-only">Remove filter: {name}</span>
@@ -622,8 +622,8 @@ export function SalesChartCard() {
           </Empty>
         ) : (
           <>
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <div className="flex flex-col gap-0.5">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-col gap-1">
                 {!isStaffView ? (
                   <span className="text-3xl font-semibold tabular-nums">
                     <Money amount={periodTotal} hidden={!isVisible} />
@@ -639,7 +639,7 @@ export function SalesChartCard() {
                     render={
                       <Badge
                         variant={TREND_BADGE_VARIANTS[trend.kind]}
-                        className="h-6 cursor-default gap-1.5 px-2.5 [&>svg]:size-3.5!"
+                        className="h-6 cursor-default gap-2 px-2 [&>svg]:size-3.5!"
                       />
                     }
                   >
@@ -648,7 +648,7 @@ export function SalesChartCard() {
                     <span className="font-normal opacity-80">vs last month</span>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <div className="flex flex-col gap-0.5">
+                    <div className="flex flex-col gap-1">
                       <span>
                         Last month: {format(range.previousStart, "MMM d, yyyy")} –{" "}
                         {format(endOfMonth(range.previousStart), "MMM d, yyyy")}

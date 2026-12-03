@@ -13,7 +13,7 @@ This repo is a single frontend app at the repo root (`dg-prints-management-porta
 - `npm run dev` — start the Vite dev server with HMR
 - `npm run build` — type-check (`tsc -b`) then production-build with Vite (output in `dist/`)
 - `npm run preview` — preview the production build locally
-- `npm run lint` — run Oxlint
+- `npm run lint` — run Oxlint, then `scripts/check-spacing.mjs` (`npm run check:spacing` alone)
 
 There is no test runner configured yet.
 
@@ -25,6 +25,7 @@ There is no test runner configured yet.
 - **Entry point**: `src/main.tsx` mounts `App` into `index.html`'s `#root`. `App.tsx` defines all routes with `react-router-dom`; authenticated pages render inside `AppLayout` behind `ProtectedRoute`, `/login` is wrapped in `PublicOnlyRoute` (see `src/lib/route-guards.tsx`).
 - **Code splitting**: every page except Login, Dashboard and NotFound is `React.lazy`-loaded in `App.tsx` (the `lazyPage` helper), with one `<Suspense>` around `AppLayout`'s `<Outlet/>`. New pages should be added the same way; heavy, rarely opened dialogs can be lazy too (see the SPX dialogs in `orders-page.tsx`).
 - **UI**: shadcn/ui (`base-nova` style) on top of `@base-ui/react` primitives (**not** Radix — see `.agents/skills/shadcn/rules/base-vs-radix.md` and the `migrate-radix-to-base` skill before using Radix-style APIs), Tailwind v4.
+- **Spacing**: padding and gaps only use 4/8/16/24/32/48px (Tailwind `1 2 4 6 8 12`); the lint step enforces it. Rules for picking a step: `docs/design-system.md` → "Spacing".
 
 ### State management: Redux Toolkit behind hook facades
 

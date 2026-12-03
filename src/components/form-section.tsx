@@ -22,20 +22,20 @@ export function FormSection({
 }) {
   return (
     <section className={cn("flex flex-col gap-4", className)}>
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-2">
         <span
           aria-hidden
           className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground tabular-nums"
         >
           {step}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h3 className="text-sm leading-6 font-semibold">{title}</h3>
           {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
         </div>
         {action ? <div className="-my-1 shrink-0">{action}</div> : null}
       </div>
-      <div className="flex flex-col gap-4 sm:pl-9">{children}</div>
+      <div className="flex flex-col gap-4 sm:pl-8">{children}</div>
     </section>
   )
 }

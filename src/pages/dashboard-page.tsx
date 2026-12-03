@@ -80,7 +80,7 @@ export function DashboardPage() {
       />
 
       {/* Clickable per-status tiles — each opens the Orders page filtered to that status. */}
-      <div className="flex min-w-0 snap-x snap-mandatory scroll-px-2 gap-3 overflow-x-auto overflow-y-visible p-2 xl:snap-none xl:overflow-visible xl:p-0">
+      <div className="flex min-w-0 snap-x snap-mandatory scroll-px-2 gap-2 overflow-x-auto overflow-y-visible p-2 xl:snap-none xl:overflow-visible xl:p-0">
         {workflowStatuses.map((item) => {
           const count = stats?.byStatus[item.name] ?? 0
           const { late, stale } = getLateInfo(item.name, count)
@@ -99,7 +99,7 @@ export function DashboardPage() {
                         `${late.toLocaleString()} waiting 3+ days` + (stale ? " · oldest over a week" : "")
                       }
                       className={cn(
-                        "flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-xs leading-tight whitespace-nowrap tabular-nums",
+                        "flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs leading-tight whitespace-nowrap tabular-nums",
                         stale ? "bg-status-warning/10 font-medium text-status-warning" : "bg-muted text-muted-foreground"
                       )}
                     >

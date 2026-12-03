@@ -174,9 +174,9 @@ export function ExpenseFormDialog({
         <DialogBody>
           <form id="expense-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
             {autoSource && (
-              <div className="flex gap-2.5 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm">
+              <div className="flex gap-2 rounded-lg border bg-muted/40 px-4 py-2 text-sm">
                 <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                <div className="flex flex-col gap-0.5">
+                <div className="flex flex-col gap-1">
                   <span className="font-medium">{AUTO_SOURCE_TITLES[autoSource]}</span>
                   <span className="text-muted-foreground">
                     Amount, category and date are locked. Undo the release on the Incentives page to change them.

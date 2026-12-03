@@ -43,7 +43,7 @@ export function PaymentRecap({
 
 function RecapCell({ label, value, valueClassName }: { label: string; value: string; valueClassName?: string }) {
   return (
-    <div className="flex flex-col gap-1 bg-card px-3 py-2">
+    <div className="flex flex-col gap-1 bg-card px-4 py-2">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className={cn("text-sm leading-tight font-semibold whitespace-nowrap tabular-nums", valueClassName)}>
         {value}

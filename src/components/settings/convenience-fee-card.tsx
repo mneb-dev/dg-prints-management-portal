@@ -70,7 +70,7 @@ export function ConvenienceFeeCard() {
             max={MAX_PERCENT}
             step="0.01"
             inputMode="decimal"
-            className="h-8 pr-7 tabular-nums"
+            className="h-8 pr-8 tabular-nums"
             value={draft}
             disabled={isLoading}
             aria-invalid={!!error}
@@ -92,7 +92,7 @@ export function ConvenienceFeeCard() {
               <Button size="sm" variant="ghost" onClick={() => setDraft(String(settings.convenienceFeePercent))}>
                 Reset
               </Button>
-              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span aria-hidden className="size-2 rounded-full bg-order-status-gold" />
                 Unsaved changes
               </span>

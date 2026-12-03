@@ -315,7 +315,7 @@ export function CalculatorPage() {
       {/* One card, top to bottom: category → details (incl. the package/price list) → the quote and
           its buttons, directly under the prices and pinned to the bottom of the screen while scrolling. */}
       <Card className="w-full max-w-4xl gap-0 overflow-visible py-0">
-        <CardContent className="flex flex-col gap-8 py-5">
+        <CardContent className="flex flex-col gap-8 py-4">
           <FormSection step={1} title="Category" description="What are you quoting?">
               <ToggleGroup
                 aria-label="Category"
@@ -324,7 +324,7 @@ export function CalculatorPage() {
                   const value = next[0] as ProductCategory | undefined
                   if (value) handleCategoryChange(value)
                 }}
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
               >
                 {CATEGORIES.map((entry) => (
                   <ChoiceCard
@@ -523,13 +523,13 @@ export function CalculatorPage() {
             </FormSection>
           )}
 
-          {!category && <p className="-mt-4 text-sm text-muted-foreground sm:pl-9">Pick a category to start a quote.</p>}
+          {!category && <p className="-mt-4 text-sm text-muted-foreground sm:pl-8">Pick a category to start a quote.</p>}
         </CardContent>
 
         {category && !noProducts && (
           // Quote footer: sits right under the package/price list and sticks to the bottom of the
           // viewport while a long list scrolls, so Copy / New order are always one tap away.
-          <div className="sticky bottom-0 z-10 flex flex-col gap-3 rounded-b-xl border-t bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:flex-row-reverse sm:items-center sm:justify-between">
+          <div className="sticky bottom-0 z-10 flex flex-col gap-4 rounded-b-xl border-t bg-card/95 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:flex-row-reverse sm:items-center sm:justify-between">
             <div aria-live="polite" className="min-w-0 sm:text-right">
               <span className="text-xs text-muted-foreground">Quote</span>
               {isStickerLike ? (
@@ -617,7 +617,7 @@ function ProductPicker({
 /** Small muted callout for "what to do next" hints — same style as the order form's notes. */
 function Hint({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+    <p className="flex items-start gap-2 rounded-md bg-muted/50 px-4 py-2 text-sm text-muted-foreground">
       <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
       {children}
     </p>

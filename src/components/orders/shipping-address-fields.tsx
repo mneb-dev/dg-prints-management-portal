@@ -129,11 +129,11 @@ export function ShippingAddressFields({
       {/* The whole row toggles delivery — a bigger, clearer target than the bare switch. */}
       <label
         className={cn(
-          "flex cursor-pointer items-center justify-between gap-4 rounded-lg border px-3 py-2.5 transition-colors duration-200 hover:bg-accent/40 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
+          "flex cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 py-2 transition-colors duration-200 hover:bg-accent/40 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
           enabled && "border-primary/40 bg-accent/30"
         )}
       >
-        <span className="flex flex-col gap-0.5">
+        <span className="flex flex-col gap-1">
           <span className="text-sm leading-tight font-medium">Deliver this order</span>
           <span className="text-xs text-muted-foreground">Add a recipient and shipping address</span>
         </span>
@@ -166,7 +166,7 @@ export function ShippingAddressFields({
                     }}
                     placeholder="Paste the customer's name, phone and address, e.g. Juan Dela Cruz 0917 123 4567 Blk 5 Lot 12 Mabini St., Brgy. Poblacion, Morong, Bataan"
                     maxLength={AUTOFILL_MAX}
-                    className="min-h-16 pb-10"
+                    className="min-h-16 pb-12"
                   />
                   <Button
                     type="button"
@@ -192,7 +192,7 @@ export function ShippingAddressFields({
                 <Field className={sameName ? "opacity-70" : undefined} data-invalid={!!errors?.name}>
                   <div className="flex items-center justify-between gap-2">
                     <FieldLabel htmlFor="shipping-name">Recipient name</FieldLabel>
-                    <label className="flex items-center gap-1.5 text-xs leading-tight text-muted-foreground">
+                    <label className="flex items-center gap-2 text-xs leading-tight text-muted-foreground">
                       <Switch
                         size="sm"
                         checked={sameName}
@@ -232,7 +232,7 @@ export function ShippingAddressFields({
               </div>
 
               {usingLegacy && (
-                <div className="flex flex-col gap-2 rounded-lg border border-dashed px-3 py-2.5 text-sm">
+                <div className="flex flex-col gap-2 rounded-lg border border-dashed px-4 py-2 text-sm">
                   <span className="text-xs font-medium text-muted-foreground">Saved address (older format)</span>
                   <span className="whitespace-pre-line">{legacyAddress}</span>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -276,7 +276,7 @@ export function ShippingAddressFields({
                     invalid={!!errors?.location}
                   />
                   {(autofillNote === "uncertain" || convertedFrom?.uncertain) && !errors?.location && (
-                    <p className="flex items-start gap-1.5 text-xs text-status-warning">
+                    <p className="flex items-start gap-2 text-xs text-status-warning">
                       <TriangleAlertIcon aria-hidden className="mt-px size-3.5 shrink-0" />
                       Autofill couldn't match every part exactly. Check the location and detail address.
                     </p>
@@ -326,7 +326,7 @@ export function ShippingAddressFields({
                   <FieldError>{errors?.zip}</FieldError>
                 </Field>
                 {complete && (
-                  <div className="flex flex-col justify-end gap-1 pb-1.5 text-sm">
+                  <div className="flex flex-col justify-end gap-1 pb-2 text-sm">
                     <span className="text-xs text-muted-foreground">Full address</span>
                     <span>{composeAddress(parts)}</span>
                   </div>
@@ -339,10 +339,10 @@ export function ShippingAddressFields({
                   <CurrencyInput id="shipping-fee" value={fee} onChange={(event) => onFeeChange(event.target.value)} />
                 </Field>
                 {freeShippingEligible && (
-                  <div className="flex items-end pb-1.5">
+                  <div className="flex items-end pb-2">
                     <Badge
                       variant="secondary"
-                      className="h-auto animate-in gap-1.5 py-1 whitespace-normal duration-300 fade-in-0 motion-reduce:animate-none"
+                      className="h-auto animate-in gap-2 py-1 whitespace-normal duration-300 fade-in-0 motion-reduce:animate-none"
                     >
                       <TruckIcon aria-hidden className="size-3.5! shrink-0 text-order-status-teal" />
                       <span>

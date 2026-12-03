@@ -159,7 +159,7 @@ export function AddressLocationPicker({
         id={id}
         aria-invalid={invalid}
         className={cn(
-          "flex h-8 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-transparent px-2.5 text-left text-base transition-colors outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+          "flex h-8 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-transparent px-2 text-left text-base transition-colors outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
         )}
       >
         <MapPinIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -169,7 +169,7 @@ export function AddressLocationPicker({
         <ChevronDownIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-(--anchor-width) min-w-72 flex-col p-0" initialFocus={searchRef}>
-        <nav aria-label="Address level" className="flex items-center gap-1 border-b px-2 py-1.5 text-xs">
+        <nav aria-label="Address level" className="flex items-center gap-1 border-b px-2 py-2 text-xs">
           {STEPS.map(({ step: s, label }, index) => {
             const reachable = s === "province" || (s === "city" && !!value.province) || (s === "barangay" && !!value.city)
             return (
@@ -181,7 +181,7 @@ export function AddressLocationPicker({
                   onClick={() => goTo(s)}
                   aria-current={step === s ? "step" : undefined}
                   className={cn(
-                    "min-w-0 truncate rounded px-1.5 py-0.5 transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40",
+                    "min-w-0 truncate rounded px-2 py-1 transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-40",
                     step === s ? "bg-accent font-medium text-foreground" : "text-muted-foreground"
                   )}
                 >
@@ -202,18 +202,18 @@ export function AddressLocationPicker({
               step === "province" ? "Search province or city" : step === "city" ? "Search city / municipality" : "Search barangay"
             }
             aria-label="Search"
-            className="h-9 w-full bg-transparent pr-2.5 pl-8 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+            className="h-9 w-full bg-transparent pr-2 pl-8 text-base outline-none placeholder:text-muted-foreground md:text-sm"
           />
         </div>
         <div ref={listRef} role="listbox" aria-label={STEPS.find((s) => s.step === step)?.label} className="max-h-72 overflow-y-auto p-1">
           {error ? (
-            <p className="px-2.5 py-4 text-center text-sm text-muted-foreground">Couldn't load the address list.</p>
+            <p className="px-2 py-4 text-center text-sm text-muted-foreground">Couldn't load the address list.</p>
           ) : loading ? (
             <div className="flex justify-center py-4">
               <Spinner />
             </div>
           ) : visible.length === 0 ? (
-            <p className="px-2.5 py-4 text-center text-sm text-muted-foreground">No matches</p>
+            <p className="px-2 py-4 text-center text-sm text-muted-foreground">No matches</p>
           ) : (
             visible.map((option, index) => (
               <button
@@ -225,7 +225,7 @@ export function AddressLocationPicker({
                 onMouseMove={() => setHighlight(index)}
                 onClick={option.select}
                 className={cn(
-                  "flex w-full items-baseline justify-between gap-3 rounded-md px-2 py-1.5 text-left text-sm outline-none",
+                  "flex w-full items-baseline justify-between gap-4 rounded-md px-2 py-2 text-left text-sm outline-none",
                   index === highlight && "bg-accent text-accent-foreground"
                 )}
               >
@@ -235,7 +235,7 @@ export function AddressLocationPicker({
             ))
           )}
           {options.length > MAX_OPTIONS && (
-            <p className="px-2 py-1.5 text-xs text-muted-foreground">Type to narrow down {options.length} results</p>
+            <p className="px-2 py-2 text-xs text-muted-foreground">Type to narrow down {options.length} results</p>
           )}
         </div>
       </PopoverContent>

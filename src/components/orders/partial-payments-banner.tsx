@@ -40,7 +40,7 @@ export function PartialPaymentsBanner({
     return (
       <div
         className={cn(
-          "flex flex-col gap-2 rounded-xl border border-l-4 px-4 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between",
+          "flex flex-col gap-2 rounded-xl border border-l-4 px-4 py-2 text-sm sm:flex-row sm:items-center sm:justify-between",
           isToPackView
             ? "border-l-order-status-tangerine bg-order-status-tangerine/10"
             : "border-l-order-status-gold bg-order-status-gold/10"
@@ -80,10 +80,10 @@ export function PartialPaymentsBanner({
   return (
     <div
       role="status"
-      className="flex flex-col gap-3 rounded-xl border border-l-4 border-l-order-status-gold bg-order-status-gold/10 p-4 shadow-[var(--shadow-button)]"
+      className="flex flex-col gap-4 rounded-xl border border-l-4 border-l-order-status-gold bg-order-status-gold/10 p-4 shadow-[var(--shadow-button)]"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-2">
           <div className="relative shrink-0">
             <IconBadge icon={WalletIcon} size="md" className="bg-order-status-gold text-white" />
             <span className="absolute -top-0.5 -right-0.5 flex size-3" aria-hidden>
@@ -91,7 +91,7 @@ export function PartialPaymentsBanner({
               <span className="relative inline-flex size-3 rounded-full border-2 border-card bg-order-status-gold" />
             </span>
           </div>
-          <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex min-w-0 flex-col gap-1">
             <p className="font-semibold">
               {plural(count, "order still has", "orders still have")} a balance to collect
             </p>
@@ -112,8 +112,8 @@ export function PartialPaymentsBanner({
       </div>
 
       {toPack ? (
-        <div className="flex flex-col gap-2 rounded-lg border border-order-status-tangerine/40 bg-card/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-start gap-2.5">
+        <div className="flex flex-col gap-2 rounded-lg border border-order-status-tangerine/40 bg-card/70 px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-2">
             <IconBadge icon={PackageIcon} size="sm" className="shrink-0 bg-order-status-tangerine text-white" />
             <p className="text-sm">
               <span className="font-semibold">

@@ -82,7 +82,7 @@ export function RequestOrDialog({
       onConfirm={() => order && handleConfirm(order)}
     >
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <Field data-invalid={!!fieldErrors.name}>
             <FieldLabel htmlFor="or-request-name">Name</FieldLabel>
             <Input
@@ -137,7 +137,7 @@ export function RequestOrDialog({
             </Field>
           ) : existingInvoice ? (
             <Field data-disabled>
-              <FieldLabel htmlFor="or-request-invoice-number" className="gap-1.5">
+              <FieldLabel htmlFor="or-request-invoice-number" className="gap-2">
                 Invoice number
                 <LockIcon aria-hidden className="size-3 text-muted-foreground" />
               </FieldLabel>

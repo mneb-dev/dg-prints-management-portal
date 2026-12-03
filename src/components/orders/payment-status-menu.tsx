@@ -73,8 +73,8 @@ export function PaymentStatusMenu({
             type="button"
             className={cn(
               badgeVariants({ variant: "secondary" }),
-              "justify-start border-transparent cursor-pointer pr-1.5 transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-60",
-              size === "lg" && "h-8 gap-1.5 px-3 text-sm [&>svg]:size-4!",
+              "justify-start border-transparent cursor-pointer pr-2 transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-60",
+              size === "lg" && "h-8 gap-2 px-2 text-sm [&>svg]:size-4!",
               triggerClassName
             )}
           />

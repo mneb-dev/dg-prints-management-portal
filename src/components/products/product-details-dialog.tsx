@@ -99,11 +99,11 @@ export function ProductDetailsDialog({
         {product && (
           <>
             <DialogHeader>
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <div className="flex min-w-0 flex-col gap-2">
                 <DialogTitle className="truncate">{product.name}</DialogTitle>
                 <DialogDescription className="flex flex-wrap items-center gap-2">
                   <span>{product.category}</span>
-                  <Badge variant="secondary" className="gap-1.5">
+                  <Badge variant="secondary" className="gap-2">
                     <span
                       aria-hidden
                       className={cn(
@@ -132,16 +132,16 @@ export function ProductDetailsDialog({
               </div>
             </DialogHeader>
 
-            <DialogBody className="flex flex-col gap-5">
+            <DialogBody className="flex flex-col gap-4">
               {product.images.length > 0 && (
                 // Keyed so opening another product starts on its main image.
                 <ImageGallery key={product.id} images={product.images} name={product.name} />
               )}
 
               {startingPrice !== null && (
-                <div className="flex items-baseline justify-between gap-3 rounded-xl bg-accent/50 px-4 py-3">
+                <div className="flex items-baseline justify-between gap-4 rounded-xl bg-accent/50 px-4 py-4">
                   <span className="text-sm text-muted-foreground">Starts at</span>
-                  <span className="flex items-baseline gap-1.5">
+                  <span className="flex items-baseline gap-2">
                     <span className="text-2xl leading-tight font-semibold tabular-nums">
                       {formatCurrency(startingPrice)}
                     </span>
@@ -155,15 +155,15 @@ export function ProductDetailsDialog({
               )}
 
               {product.options.length > 0 && (
-                <section className="flex flex-col gap-3">
+                <section className="flex flex-col gap-4">
                   <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                     Customers choose
                   </h3>
-                  <dl className="flex flex-col gap-3">
+                  <dl className="flex flex-col gap-4">
                     {product.options.map((option) => (
-                      <div key={option.id} className="flex flex-col gap-1.5">
+                      <div key={option.id} className="flex flex-col gap-2">
                         <dt className="text-sm font-medium">{option.name}</dt>
-                        <dd className="flex flex-wrap gap-1.5">
+                        <dd className="flex flex-wrap gap-2">
                           {option.values.map((value) => (
                             <Badge key={value} variant="outline" className="font-normal">
                               {value}
@@ -183,7 +183,7 @@ export function ProductDetailsDialog({
                 ) : (
                   <ul className="divide-y rounded-xl border">
                     {prices.map((row) => (
-                      <li key={row.id} className="flex items-baseline justify-between gap-4 px-3.5 py-2.5 text-sm">
+                      <li key={row.id} className="flex items-baseline justify-between gap-4 px-4 py-2 text-sm">
                         <span className="min-w-0">{row.label}</span>
                         <span className="flex shrink-0 items-baseline gap-1">
                           <span className="font-semibold tabular-nums">{formatCurrency(row.price)}</span>

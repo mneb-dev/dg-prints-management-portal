@@ -126,11 +126,11 @@ export function VariantPricingTable({
     updateEntry(id, { pricingType, unit })
   }
 
-  const headClass = "px-3 text-xs font-medium text-muted-foreground"
+  const headClass = "px-4 text-xs font-medium text-muted-foreground"
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h4 className="text-sm font-medium">Prices</h4>
           <p className="text-xs text-muted-foreground">
@@ -188,11 +188,11 @@ export function VariantPricingTable({
                 className={cn(!(entry.price > 0) && "shadow-[inset_2px_0_0_var(--color-order-status-gold)]")}
               >
                 {combination.map((condition, index) => (
-                  <TableCell key={condition.optionId} className={cn("px-3", index === 0 && "font-medium")}>
+                  <TableCell key={condition.optionId} className={cn("px-4", index === 0 && "font-medium")}>
                     {condition.value}
                   </TableCell>
                 ))}
-                <TableCell className="px-3">
+                <TableCell className="px-4">
                   <Select
                     value={entry.pricingType}
                     onValueChange={(value) => updatePricingType(entry.id, value as PricingType)}
@@ -209,7 +209,7 @@ export function VariantPricingTable({
                     </SelectContent>
                   </Select>
                 </TableCell>
-                <TableCell className="px-3">
+                <TableCell className="px-4">
                   {entry.pricingType === "Per Unit" ? (
                     <Select
                       value={entry.unit}
@@ -230,7 +230,7 @@ export function VariantPricingTable({
                     <span className="text-sm text-muted-foreground">{entry.unit}</span>
                   )}
                 </TableCell>
-                <TableCell className="px-3">
+                <TableCell className="px-4">
                   <CurrencyInput
                     wrapperClassName="w-32"
                     value={entry.price}

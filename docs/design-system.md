@@ -27,7 +27,7 @@ already reads as elevated, so it keeps its own (heavier) treatment.
 
 ## Items
 
-- `flex items-center gap-1.5`, `rounded-md`, `px-1.5 py-1`, `text-sm`.
+- `flex items-center gap-2`, `rounded-md`, `px-2 py-1`, `text-sm` (inset items `pl-8`).
 - Hover/focus: `bg-accent text-accent-foreground` (the soft indigo tint from the token pass, not a
   solid fill).
 - `variant="destructive"` (cancel/refund/return-style actions): `text-destructive`, and on
@@ -139,6 +139,7 @@ Every modal in the app follows one pattern. Two shapes share the same surface.
 - Popup `rounded-2xl border bg-popover shadow-[var(--shadow-elevated)]`, entering with
   `fade-in-0 zoom-in-95 slide-in-from-bottom-2` (200ms ease-out) and leaving in 150ms. There's no
   motion under `motion-reduce`.
+- Padding `p-6` with `gap-6`; the footer and scroll body cancel it with `-mx-6` (`-mb-6`) and re-add `px-6`.
 - Footer: a tinted strip (`bg-muted/40 border-t`). The primary action sits on the right. On mobile
   the buttons stack full width, with the primary on top.
 - Form dialogs are capped at `85vh`. A `<form>` (or `DialogBody`) between the header and footer is
@@ -217,3 +218,32 @@ pre-paint script in `index.html` applies `.dark` before React mounts, so there's
   for white text would make `text-primary` links and icons too dim on the dark background.
 - **Logo:** `Logo` renders both `dg-prints-logo.png` and `dg-prints-logo-dark.png` (white "PRINTS"
   wordmark) and lets `dark:` pick one.
+
+## Spacing
+
+All padding and gaps use one scale. `npm run lint` runs `scripts/check-spacing.mjs`, which fails on any
+other value (`npm run check:spacing` runs it alone).
+
+| px       | 4   | 8   | 16  | 24  | 32  | 48   |
+| -------- | --- | --- | --- | --- | --- | ---- |
+| Tailwind | `1` | `2` | `4` | `6` | `8` | `12` |
+
+This applies to `p`, `px`, `py`, `pt`, `pb`, `pl`, `pr`, `ps`, `pe`, `gap`, `gap-x` and `gap-y`, with any
+prefix (`md:`, `data-[…]:`), and to `--spacing(n)` in CSS variables such as `--card-spacing`. `0` is fine.
+
+Picking a step:
+
+- **Compact (`1`–`2`):** controls, chips, badges, menu and select items, tab triggers, tooltips, icon
+  next to label, avatar next to name, inline toolbars. Control heights (`h-7`, `h-8`, `h-9`) set the
+  vertical size, so controls only need horizontal padding.
+- **Container (`4`):** cards (`--card-spacing` is `4` for both sizes), panels, callouts, list rows,
+  table cells, popovers, filter bars, empty states, gaps between fields, cards and sections.
+- **Layout (`6`–`12`):** dialogs (`p-6`), pages (`p-4 md:p-6`), big separations between page sections.
+- A box with text is wider than tall: `px-4 py-2`.
+- Icon/step indents follow from the scale: a `size-6` step marker plus `gap-2` gives the `pl-8`
+  body indent in `FormSection`.
+
+Allowed exceptions: `gap-px` (hairline dividers drawn by a border-colored background, see
+`RecapStrip`), safe-area arbitraries like `pb-[max(1rem,env(safe-area-inset-bottom))]`, CSS-var values
+like `p-(--card-spacing)`, and a line marked `// spacing-ok` when nothing else works (say why).
+Margins aren't checked, but a negative margin that cancels a parent's padding must match it.

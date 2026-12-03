@@ -12,7 +12,7 @@ export function ChoiceTile({ className, children, ...props }: ComponentProps<typ
   return (
     <Toggle
       className={cn(
-        "group/tile h-8 gap-1.5 px-3",
+        "group/tile h-8 gap-2 px-2",
         "data-[pressed]:border-primary data-[pressed]:bg-accent data-[pressed]:text-accent-foreground data-[pressed]:hover:bg-accent",
         "dark:data-[pressed]:bg-accent",
         className

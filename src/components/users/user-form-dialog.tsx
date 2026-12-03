@@ -218,7 +218,7 @@ export function UserFormDialog({
                           icon={ROLE_CHOICES[role].icon}
                           title={ROLE_LABELS[role]}
                           description={ROLE_CHOICES[role].hint}
-                          className="p-3"
+                          className="p-4"
                         />
                       ))}
                     </ToggleGroup>

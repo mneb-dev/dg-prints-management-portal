@@ -95,7 +95,7 @@ export function ConfirmDialog({
           {description ? <AlertDialogDescription>{description}</AlertDialogDescription> : null}
         </AlertDialogHeader>
 
-        {children ? <div className="flex flex-col gap-3">{children}</div> : null}
+        {children ? <div className="flex flex-col gap-4">{children}</div> : null}
 
         <AlertDialogFooter className={cn(secondaryAction && "sm:[&>*:first-child]:mr-auto")}>
           {cancelLabel !== null && (

@@ -47,7 +47,7 @@ export function PaginationBar({
       aria-label="Pagination"
       className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-muted/40 px-4 py-2"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite" aria-atomic="true">
           {total === 0 ? (
             `No ${itemLabel}`

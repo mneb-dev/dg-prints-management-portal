@@ -36,7 +36,7 @@ export function DataCardItem({
     <li
       data-slot="data-card-item"
       className={cn(
-        "flex flex-col gap-2.5 px-4 py-3.5 text-sm",
+        "flex flex-col gap-2 px-4 py-4 text-sm",
         onOpen &&
           "cursor-pointer transition-colors duration-150 outline-none active:bg-accent/40 focus-visible:bg-accent/40",
         className
@@ -60,7 +60,7 @@ export function DataCardField({
   children: ReactNode
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-0.5", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-1", className)}>
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="min-w-0 truncate">{children}</dd>
     </div>
@@ -72,7 +72,7 @@ export function DataCardListSkeleton({ rows = 6 }: { rows?: number }) {
     <DataCardList aria-hidden>
       {Array.from({ length: rows }).map((_, index) => (
         <DataCardItem key={index}>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-4">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="h-4 w-16" />
           </div>

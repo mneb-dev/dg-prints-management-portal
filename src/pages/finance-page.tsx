@@ -83,7 +83,7 @@ export function FinancePage() {
         description={range ? formatRange(range) : "Pick a start and end date"}
         actions={
           isRefreshing ? (
-            <span className="flex items-center gap-1.5 rounded-full bg-background px-2 py-1 text-xs text-muted-foreground ring-1 ring-border">
+            <span className="flex items-center gap-2 rounded-full bg-background px-2 py-1 text-xs text-muted-foreground ring-1 ring-border">
               <Loader2Icon className="size-3.5 animate-spin" />
               Updating…
             </span>
@@ -92,7 +92,7 @@ export function FinancePage() {
       />
 
       {/* One period control for the whole page: KPIs, chart and breakdowns all follow it. */}
-      <div className="-mt-2 flex flex-col gap-3">
+      <div className="-mt-2 flex flex-col gap-4">
         <PeriodTrack presets={PERIOD_PRESETS} value={preset} onChange={setPreset} />
         {preset === "custom" && (
           <div className="animate-in duration-200 fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
@@ -109,7 +109,7 @@ export function FinancePage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-4">
         {showSkeleton ? (
           Array.from({ length: 4 }).map((_, index) => (
             <Skeleton key={index} className="h-[88px] w-full rounded-xl" />

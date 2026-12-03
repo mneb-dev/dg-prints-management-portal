@@ -16,7 +16,7 @@ export function DotBadge({
   className?: string
 }) {
   return (
-    <Badge variant="secondary" className={cn("gap-1.5", className)}>
+    <Badge variant="secondary" className={cn("gap-2", className)}>
       <span aria-hidden className={cn("size-2 shrink-0 translate-y-px rounded-full", dotClassName)} />
       <span className="leading-tight">{children}</span>
     </Badge>

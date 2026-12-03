@@ -52,7 +52,7 @@ export function ResponsiveFilters({
           <SheetTitle>Filters</SheetTitle>
         </SheetHeader>
         {/* Each control takes the full width here; inline they keep their own toolbar widths. */}
-        <div className="flex flex-col gap-3 overflow-y-auto overscroll-contain p-4 *:w-full [&_[data-slot=select-trigger]]:w-full">
+        <div className="flex flex-col gap-4 overflow-y-auto overscroll-contain p-4 *:w-full [&_[data-slot=select-trigger]]:w-full">
           {children}
         </div>
         <SheetFooter className="flex-row border-t">

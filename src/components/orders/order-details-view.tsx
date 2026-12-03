@@ -254,7 +254,7 @@ export function OrderDetailsView({
 
   const titleBlock = (
     <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         {isSheet ? (
           <h2 className="text-xl font-semibold tabular-nums">Order {order.orderNumber}</h2>
         ) : (
@@ -341,8 +341,8 @@ export function OrderDetailsView({
 
   // Header: identity + primary actions; anything destructive or rarely used lives in ⋯.
   const header = isSheet ? (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-3">
+    <div className="flex flex-col gap-4">
+      <div className="flex items-start justify-between gap-4">
         {titleBlock}
         <div className="-mt-1 -mr-2 flex shrink-0 items-center">
           <IconAction label="Copy link" onClick={() => copyToClipboard(orderPageUrl(order.id))}>
@@ -372,8 +372,8 @@ export function OrderDetailsView({
       <div className="flex flex-wrap items-center gap-2">{primaryActions}</div>
     </div>
   ) : (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="flex min-w-0 items-start gap-3">
+    <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex min-w-0 items-start gap-2">
         <Button variant="ghost" size="icon-sm" className="mt-0.5" render={<Link to="/orders" />} nativeButton={false}>
           <ArrowLeftIcon />
           <span className="sr-only">Back to Orders</span>
@@ -467,11 +467,11 @@ export function OrderDetailsView({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-3">
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <dt className="text-xs text-muted-foreground">Channel</dt>
             <dd className="font-medium">{order.channel || "—"}</dd>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <dt className="text-xs text-muted-foreground">Status</dt>
             <dd>
               {canManage && !isReleaseLocked ? (
@@ -485,7 +485,7 @@ export function OrderDetailsView({
             </dd>
           </div>
           {order.payment.status !== "unpaid" && order.payment.status !== "refunded" && (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <dt className="text-xs text-muted-foreground">Method</dt>
               <dd className="font-medium">
                 {order.payment.method || "—"}
@@ -567,7 +567,7 @@ export function OrderDetailsView({
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex flex-col gap-4">
         <OrderTotals
           subtotal={order.subtotal}
           additionalFees={order.additionalFees}
@@ -587,7 +587,7 @@ export function OrderDetailsView({
       <CardHeader>
         <OrderFormSectionHeader icon={UserIcon} title="Customer" />
       </CardHeader>
-      <CardContent className="flex flex-col gap-1.5 text-sm">
+      <CardContent className="flex flex-col gap-2 text-sm">
         <p className="font-medium">{order.customerName}</p>
         {order.customerPhone && (
           <div className="flex items-center gap-1">
@@ -598,7 +598,7 @@ export function OrderDetailsView({
           </div>
         )}
         {returningCustomer && (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-order-status-teal" />
             Returning customer · {returningCustomer.orderCount}{" "}
             {returningCustomer.orderCount === 1 ? "order" : "orders"}
@@ -697,7 +697,7 @@ export function OrderDetailsView({
 export function OrderDetailsSkeleton({ layout }: { layout: OrderDetailsLayout }) {
   const stepper = (
     <Card>
-      <CardContent className="flex items-center gap-3">
+      <CardContent className="flex items-center gap-2">
         {Array.from({ length: 4 }).flatMap((_, index) => [
           <Skeleton key={`chip-${index}`} className="size-9 shrink-0 rounded-full" />,
           index < 3 && <Skeleton key={`line-${index}`} className="h-0.5 flex-1" />,
@@ -722,8 +722,8 @@ export function OrderDetailsSkeleton({ layout }: { layout: OrderDetailsLayout })
   if (layout === "sheet") {
     return (
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-2">
             <Skeleton className="h-7 w-40" />
             <Skeleton className="h-5 w-20 rounded-full" />
           </div>
@@ -744,7 +744,7 @@ export function OrderDetailsSkeleton({ layout }: { layout: OrderDetailsLayout })
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Skeleton className="size-8 rounded-md" />
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-5 w-20 rounded-full" />
@@ -871,7 +871,7 @@ function ActionMenuItem({
   return (
     <DropdownMenuItem variant={variant} disabled={disabledReason !== null} onClick={onClick}>
       {icon}
-      <span className="flex flex-col gap-0.5">
+      <span className="flex flex-col gap-1">
         <span className="leading-tight">{label}</span>
         {disabledReason ? (
           <span className="text-xs leading-tight text-muted-foreground">{disabledReason}</span>
@@ -895,7 +895,7 @@ function ActivityEntry({
   isLast?: boolean
 }) {
   return (
-    <li className="flex gap-3">
+    <li className="flex gap-2">
       <div className="flex flex-col items-center">
         <span
           aria-hidden
@@ -906,7 +906,7 @@ function ActivityEntry({
         />
         {!isLast && <span aria-hidden className="w-px flex-1 bg-border" />}
       </div>
-      <div className={cn("flex flex-col gap-0.5", !isLast && "pb-4")}>
+      <div className={cn("flex flex-col gap-1", !isLast && "pb-4")}>
         <span className="font-medium">{label}</span>
         <span className="text-xs text-muted-foreground">
           by {by} ·{" "}

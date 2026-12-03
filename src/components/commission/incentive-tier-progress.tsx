@@ -57,7 +57,7 @@ export function IncentiveTierProgress({
           description={`${periodLabel} · in progress, releasable after the month ends`}
         />
       </CardHeader>
-      <CardContent className="flex flex-col gap-5">
+      <CardContent className="flex flex-col gap-4">
         {isLoading ? (
           <>
             <Skeleton className="h-14 w-64 rounded-lg" />
@@ -73,7 +73,7 @@ export function IncentiveTierProgress({
           </Empty>
         ) : (
           <>
-            <dl className="flex flex-wrap items-stretch gap-x-8 gap-y-3">
+            <dl className="flex flex-wrap items-stretch gap-x-8 gap-y-4">
               <div className="flex flex-col gap-1">
                 <dt className="text-xs text-muted-foreground">Current incentive</dt>
                 <dd className="text-2xl leading-tight font-semibold tabular-nums sm:text-3xl">{formatCurrency(pool)}</dd>
@@ -121,7 +121,7 @@ export function IncentiveTierProgress({
                         index === activeIndex && !tier.isMet ? "font-medium text-foreground" : "text-muted-foreground"
                       )}
                     >
-                      <span className="flex items-center gap-0.5 text-[10px] tabular-nums sm:text-xs">
+                      <span className="flex items-center gap-1 text-[10px] tabular-nums sm:text-xs">
                         {tier.isMet ? <CheckIcon aria-hidden className="size-3 stroke-3 text-order-status-teal" /> : null}
                         {formatCompactCurrency(tier.threshold)}
                       </span>
@@ -134,12 +134,12 @@ export function IncentiveTierProgress({
 
             {!isStaffView && activeTier ? (
               activeTier.isMet ? (
-                <p className="flex items-center gap-2 rounded-lg bg-order-status-teal/10 px-3 py-2 text-sm font-medium">
+                <p className="flex items-center gap-2 rounded-lg bg-order-status-teal/10 px-4 py-2 text-sm font-medium">
                   <PartyPopperIcon aria-hidden className="size-4 shrink-0 text-order-status-teal" />
                   Top incentive tier reached this month.
                 </p>
               ) : (
-                <p className="flex items-center gap-2 rounded-lg bg-accent/50 px-3 py-2 text-sm text-muted-foreground">
+                <p className="flex items-center gap-2 rounded-lg bg-accent/50 px-4 py-2 text-sm text-muted-foreground">
                   <ArrowUpRightIcon aria-hidden className="size-4 shrink-0 text-primary" />
                   <span>
                     <span className="font-semibold text-foreground tabular-nums">

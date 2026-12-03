@@ -43,7 +43,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             className="size-4 animate-in duration-200 fade-in-0 zoom-in-75 motion-reduce:animate-none"
           />
         </TooltipTrigger>
-        <TooltipContent className="flex flex-col items-start gap-0.5">
+        <TooltipContent className="flex flex-col items-start gap-1">
           <span className="font-medium">Theme: {currentLabel}</span>
           <span className="opacity-80">Click for {next.label}</span>
         </TooltipContent>
