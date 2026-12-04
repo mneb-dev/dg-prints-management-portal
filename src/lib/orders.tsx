@@ -8,6 +8,7 @@ import {
   DEFAULT_ORDERS_PARAMS,
   deleteOrderThunk,
   fetchDashboardSummaryThunk,
+  fetchOrderActivityThunk,
   fetchOrderByIdThunk,
   fetchNeedsAttentionThunk,
   fetchOrderStatsThunk,
@@ -55,6 +56,10 @@ export {
 export type {
   CustomerRanking,
   Order,
+  OrderActivity,
+  OrderActivityAction,
+  OrderActivityChange,
+  OrderActivityEntry,
   OrderAdminEditableFields,
   OrderChannel,
   OrderInput,
@@ -96,7 +101,7 @@ export function getAmountCollected(order: OrderAmounts): number {
 }
 
 /** Channel the server stamps on orders placed through the online shop's checkout. */
-const ONLINE_SHOP_CHANNEL = "Online shop"
+export const ONLINE_SHOP_CHANNEL = "Online shop"
 
 /** Who to credit for "Created by" / "Updated by": the staff member's name, "Online shop" for a
  *  shop order no staff member has touched yet, otherwise "Unknown user". */
@@ -348,6 +353,35 @@ export function useDashboardRefresh() {
 }
 
 /** Fetches a single order by id — for the Order detail/edit pages. */
+/** The order's activity log (newest first). Refetches whenever the order's saved version changes
+ * (an edit, arranged toggle or OR request), so the timeline follows writes made from the view. */
+export function useOrderActivity(order: Order | undefined) {
+  const dispatch = useAppDispatch()
+  const activity = useAppSelector((state) => state.orders.activity)
+  const activityOrderId = useAppSelector((state) => state.orders.activityOrderId)
+  const activityKey = useAppSelector((state) => state.orders.activityKey)
+  const status = useAppSelector((state) => state.orders.activityStatus)
+
+  const orderId = order?.id
+  const key = order
+    ? [order.id, order.updatedAt, order.arrangedAt ?? "", order.orRequest?.updatedAt ?? ""].join("|")
+    : null
+
+  useEffect(() => {
+    if (!orderId || !key || key === activityKey) return
+    dispatch(fetchOrderActivityThunk({ orderId, key }))
+    // activityKey is read only to skip a refetch another mounted view already started.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, orderId, key])
+
+  const forThisOrder = activityOrderId === orderId
+  return {
+    activity: forThisOrder ? activity : null,
+    isLoading: !forThisOrder || (status === "loading" && !activity),
+    isError: forThisOrder && status === "failed",
+  }
+}
+
 export function useOrder(id: string | undefined) {
   const dispatch = useAppDispatch()
   const order = useAppSelector((state) => state.orders.current)
