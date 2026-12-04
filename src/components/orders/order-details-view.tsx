@@ -61,7 +61,8 @@ import { useAuth } from "@/lib/auth"
 import { useCategories } from "@/lib/categories"
 import { copyToClipboard, SPX_ADMIN_CREATE_ORDER_URL } from "@/lib/clipboard"
 import { formatShippingForSpx } from "@/lib/ph-address"
-import { useActiveOrderStatuses } from "@/lib/order-statuses"
+import { activityActor, describeActivity } from "@/lib/order-activity"
+import { useActiveOrderStatuses, useOrderStatusLookup } from "@/lib/order-statuses"
 import {
   buildCopyableOrderText,
   buildCopyLines,
@@ -75,8 +76,10 @@ import {
   getOrderStatusOptions,
   isReleaseLockedForRole,
   isTerminalStatus,
+  ONLINE_SHOP_CHANNEL,
   useCustomerRankings,
   useOrderActions,
+  useOrderActivity,
   useOrderStatusUpdate,
 } from "@/lib/orders"
 import type { Order, OrderStatus, Payment } from "@/lib/orders"
@@ -630,24 +633,7 @@ export function OrderDetailsView({
             />
           )}
         </div>
-        {/* Mini timeline: newest first, dot + connector like the status stepper. */}
-        <ol className="flex flex-col text-sm">
-          {order.statusUpdatedAt && (
-            <ActivityEntry
-              label="Status updated"
-              by={actorLabel(order.statusUpdatedByName, order)}
-              at={order.statusUpdatedAt}
-              isLatest
-            />
-          )}
-          <ActivityEntry
-            label="Created"
-            by={actorLabel(order.createdByName, order)}
-            at={order.createdAt}
-            isLatest={!order.statusUpdatedAt}
-            isLast
-          />
-        </ol>
+        <OrderActivityTimeline order={order} />
       </CardContent>
     </Card>
   )
@@ -881,14 +867,83 @@ function ActionMenuItem({
   )
 }
 
+const ACTIVITY_PREVIEW_COUNT = 5
+
+/** Every recorded change to the order, newest first (GET /orders/:id/activity). Until the log
+ * loads (or if it fails) it shows what the order row itself knows: created + last status change. */
+function OrderActivityTimeline({ order }: { order: Order }) {
+  const { activity, isError } = useOrderActivity(order)
+  const { getLabel } = useOrderStatusLookup()
+  const [showAll, setShowAll] = useState(false)
+
+  if (!activity) {
+    return (
+      <div className="flex flex-col gap-2">
+        {/* Mini timeline: newest first, dot + connector like the status stepper. */}
+        <ol className="flex flex-col text-sm">
+          {order.statusUpdatedAt && (
+            <ActivityEntry
+              label="Status updated"
+              by={actorLabel(order.statusUpdatedByName, order)}
+              at={order.statusUpdatedAt}
+              isLatest
+            />
+          )}
+          <ActivityEntry
+            label="Created"
+            by={actorLabel(order.createdByName, order)}
+            at={order.createdAt}
+            isLatest={!order.statusUpdatedAt}
+            isLast
+          />
+        </ol>
+        {isError && <p className="text-xs text-muted-foreground">Couldn't load the full history.</p>}
+      </div>
+    )
+  }
+
+  const isOnlineShopOrder = order.channel === ONLINE_SHOP_CHANNEL
+  const ctx = { statusLabel: getLabel, users: activity.users }
+  const visible = showAll ? activity.entries : activity.entries.slice(0, ACTIVITY_PREVIEW_COUNT)
+  const hidden = activity.entries.length - visible.length
+
+  return (
+    <div className="flex flex-col gap-2">
+      <ol className="flex flex-col text-sm">
+        {visible.map((entry, index) => {
+          const { title, lines } = describeActivity(entry, ctx)
+          return (
+            <ActivityEntry
+              key={`${entry.at}-${index}`}
+              label={title}
+              lines={lines}
+              by={activityActor(entry, isOnlineShopOrder)}
+              at={entry.at}
+              isLatest={index === 0}
+              isLast={index === visible.length - 1}
+            />
+          )
+        })}
+      </ol>
+      {(hidden > 0 || showAll) && activity.entries.length > ACTIVITY_PREVIEW_COUNT && (
+        <Button variant="ghost" size="sm" className="self-start" onClick={() => setShowAll((value) => !value)}>
+          {showAll ? "Show less" : `Show all (${activity.entries.length})`}
+        </Button>
+      )}
+    </div>
+  )
+}
+
 function ActivityEntry({
   label,
+  lines = [],
   by,
   at,
   isLatest = false,
   isLast = false,
 }: {
   label: string
+  lines?: string[]
   by: string
   at: string
   isLatest?: boolean
@@ -908,6 +963,13 @@ function ActivityEntry({
       </div>
       <div className={cn("flex flex-col gap-1", !isLast && "pb-4")}>
         <span className="font-medium">{label}</span>
+        {lines.length > 0 && (
+          <ul className="flex flex-col gap-1 text-xs break-words text-muted-foreground">
+            {lines.map((line, index) => (
+              <li key={index}>{line}</li>
+            ))}
+          </ul>
+        )}
         <span className="text-xs text-muted-foreground">
           by {by} ·{" "}
           <Tooltip>

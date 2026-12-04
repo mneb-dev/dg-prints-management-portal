@@ -351,6 +351,56 @@ export const fetchOrderByIdThunk = createAsyncThunk<Order, string, { rejectValue
   }
 )
 
+export type OrderActivityAction =
+  | "created"
+  | "edited"
+  | "arranged"
+  | "unarranged"
+  | "or_request"
+  | "spx_import"
+  | "commission_released"
+  | "commission_unreleased"
+  | "status_renamed"
+
+/** One changed value: `field` is a dotted path (`payment.status`), or `item` for a line item
+ * (from/to = the line's summary; null side = added/removed; `detail` = what changed on it). */
+export type OrderActivityChange = {
+  field: string
+  from: unknown
+  to: unknown
+  label?: string
+  detail?: { field: string; from: unknown; to: unknown }[]
+}
+
+export type OrderActivityEntry = {
+  at: string
+  /** User id; null = online shop / system. */
+  by: string | null
+  byName: string
+  action: OrderActivityAction
+  changes?: OrderActivityChange[]
+  note?: string
+}
+
+/** GET /orders/:id/activity — newest first; `users` names the user ids that appear as values. */
+export type OrderActivity = {
+  entries: OrderActivityEntry[]
+  users: Record<string, string>
+}
+
+export const fetchOrderActivityThunk = createAsyncThunk<
+  OrderActivity,
+  { orderId: string; key: string },
+  { rejectValue: string }
+>("orders/fetchActivity", async ({ orderId }, { rejectWithValue }) => {
+  try {
+    const { data } = await apiClient.get<OrderActivity>(`/orders/${orderId}/activity`)
+    return data
+  } catch (err) {
+    return rejectWithValue(getErrorMessage(err))
+  }
+})
+
 export const HOT_PRODUCT_TOP_N = 5
 export const HOT_PRODUCT_MIN_ORDER_COUNT = 2
 
@@ -679,6 +729,12 @@ type OrdersState = {
   salesLatestRequestId: string | null
   /** Which range `salesOrders` holds (or is loading); null after an order write, so it refetches. */
   salesKey: string | null
+  /** The open order's activity log. `activityKey` = the order version it was loaded for. */
+  activity: OrderActivity | null
+  activityOrderId: string | null
+  activityKey: string | null
+  activityStatus: "idle" | "loading" | "succeeded" | "failed"
+  activityLatestRequestId: string | null
 }
 
 const initialState: OrdersState = {
@@ -710,6 +766,11 @@ const initialState: OrdersState = {
   salesError: null,
   salesLatestRequestId: null,
   salesKey: null,
+  activity: null,
+  activityOrderId: null,
+  activityKey: null,
+  activityStatus: "idle",
+  activityLatestRequestId: null,
 }
 
 const ordersSlice = createSlice({
@@ -906,6 +967,24 @@ const ordersSlice = createSlice({
         state.salesStatus = "failed"
         state.salesError = action.payload ?? "Failed to load sales data."
         state.salesKey = null
+      })
+      .addCase(fetchOrderActivityThunk.pending, (state, action) => {
+        // Another order's log is dropped right away; the same order's stays shown while refreshing.
+        if (state.activityOrderId !== action.meta.arg.orderId) state.activity = null
+        state.activityOrderId = action.meta.arg.orderId
+        state.activityKey = action.meta.arg.key
+        state.activityStatus = "loading"
+        state.activityLatestRequestId = action.meta.requestId
+      })
+      .addCase(fetchOrderActivityThunk.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.activityLatestRequestId) return
+        state.activityStatus = "succeeded"
+        state.activity = action.payload
+      })
+      .addCase(fetchOrderActivityThunk.rejected, (state, action) => {
+        if (action.meta.requestId !== state.activityLatestRequestId) return
+        state.activityStatus = "failed"
+        state.activityKey = null
       })
   },
 })

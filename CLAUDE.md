@@ -66,6 +66,9 @@ domain types/constants to the slice, re-exporting them from the facade rather th
   and the Orders page's right-side slide-over (`order-details-sheet.tsx`). Clicking a row/card or the order number
   on the Orders page opens the sheet via `?order=<id>` (Back closes it); ctrl/middle-click the number for the full page.
   The sheet renders instantly from the list row (list rows are full orders) and refreshes via `useOrder`.
+- The view's **Activity** card shows the order's full change history (`useOrderActivity` → `GET /orders/:id/activity`,
+  refetched when `updatedAt`/`arrangedAt`/`orRequest.updatedAt` change). `src/lib/order-activity.ts` turns the stored
+  dotted field paths into text (`FIELD_LABELS`, money/date/user fields); unknown fields fall back to a humanized name.
 
 ### Delivery address (SPX-style)
 
