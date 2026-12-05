@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { format } from "date-fns"
 import {
+  CalendarDaysIcon,
   CreditCardIcon,
   Loader2Icon,
   PieChartIcon,
@@ -64,6 +65,10 @@ export function FinancePage() {
   const orderCount = summary?.revenueOrderCount ?? 0
   const partialOrderCount = summary?.partialOrderCount ?? 0
   const expenseCount = summary?.expenseCount ?? 0
+  // The series has one point per calendar day of the range (zero-filled, ending today at the latest),
+  // so this is collected revenue per day including days with no sales — same figure as the chart's legend.
+  const dayCount = summary?.series.length ?? 0
+  const avgDailyRevenue = dayCount > 0 ? totalRevenue / dayCount : 0
 
   const expensesPct = formatSharePercent(totalExpenses, totalRevenue)
   const netProfitPct = formatSharePercent(netProfit, totalRevenue)
@@ -109,9 +114,10 @@ export function FinancePage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-4">
+      {/* Five KPIs: two across on small screens (the last spans the row), 3 + 2 on lg/xl, all five from 2xl. */}
+      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 min-[420px]:max-lg:[&>*:last-child]:col-span-2 lg:grid-cols-6 lg:max-2xl:[&>*]:col-span-2 lg:max-2xl:[&>*:nth-last-child(-n+2)]:col-span-3 2xl:grid-cols-5">
         {showSkeleton ? (
-          Array.from({ length: 4 }).map((_, index) => (
+          Array.from({ length: 5 }).map((_, index) => (
             <Skeleton key={index} className="h-[88px] w-full rounded-xl" />
           ))
         ) : (
@@ -146,6 +152,12 @@ export function FinancePage() {
               label="Outstanding"
               value={formatCurrency(outstandingBalance)}
               description="Unpaid balance on orders"
+            />
+            <StatCard
+              icon={CalendarDaysIcon}
+              label="Avg / day"
+              value={money(avgDailyRevenue)}
+              description={`Revenue over ${dayCount.toLocaleString()} ${dayCount === 1 ? "day" : "days"}, incl. days with no sales`}
             />
           </>
         )}
