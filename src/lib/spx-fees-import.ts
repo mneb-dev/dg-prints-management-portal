@@ -3,7 +3,7 @@ import { format, parseISO } from "date-fns"
 import type { ExpenseInput } from "@/lib/expenses-slice"
 import { findHeaderRow, readXlsxRows } from "@/lib/xlsx-read"
 
-// Reads the shipping fees from SPX's order report for "Import SPX bookings" (Orders page), which logs them as
+// Reads the shipping fees from SPX's order report for "Import SPX report" (Orders page), which logs them as
 // one expense: adds up the "Actual Shipping Fee" column and finds the date range from "Create Time". Pure — no
 // network — so it can be checked in Node.
 

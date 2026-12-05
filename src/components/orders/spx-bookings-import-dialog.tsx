@@ -49,7 +49,7 @@ function describe(entry: Entry): { label: string; tone: "ok" | "muted" } {
 }
 
 /**
- * "Import SPX bookings": reads SPX's order report and marks the orders named in its Customer Reference No.
+ * "Import SPX report": reads SPX's order report and marks the orders named in its Customer Reference No.
  * (set by Export to SPX) as arranged — SPX tracks parcels by that order number too — and, for users who can
  * manage expenses, logs the report's Actual Shipping Fee total as one expense (see spx-fees-import.ts).
  * A dry run shows what will change first. Mounted only while open.
@@ -199,7 +199,7 @@ export function SpxBookingsImportDialog({
       <DialogContent className="sm:max-w-2xl">
         <FormDialogHeader
           icon={ScanBarcodeIcon}
-          title={<>Import SPX bookings</>}
+          title={<>Import SPX report</>}
           description={
             <>
               Upload the order report downloaded from SPX. Orders named in its Customer Reference No. are marked

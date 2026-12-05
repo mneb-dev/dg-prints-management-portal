@@ -145,7 +145,7 @@ export function OrdersPage() {
   const navigate = useNavigate()
   const { hasPermission, role, user } = useAuth()
   const canManage = hasPermission("manage_orders")
-  // Export to SPX / Import SPX bookings are bulk shipping tools for admins only.
+  // Export to SPX / Import SPX report are bulk shipping tools for admins only.
   const canUseSpxBulk = canManage && (role === "admin" || role === "superadmin")
   const { orders, total, params, setParams, refetch, isLoading, isFetching, isError, error } = useOrders()
   useClampPage(params.page, params.pageSize, total, isFetching, (page) => setParams({ page }))
@@ -444,7 +444,7 @@ export function OrdersPage() {
             {canUseSpxBulk ? (
               <Button variant="outline" onClick={() => setTrackingImportOpen(true)}>
                 <ScanBarcodeIcon data-icon="inline-start" />
-                Import SPX bookings
+                Import SPX report
               </Button>
             ) : undefined}
             {canManage ? (
