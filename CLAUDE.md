@@ -101,7 +101,7 @@ domain types/constants to the slice, re-exporting them from the facade rather th
   and marks the orders in its Customer Reference No. arranged; parcels booked directly in SPX have "-" there and
   are skipped. Dry run first, then marks the picked rows.
 - **Import SPX fees** (Expenses page, admin/superadmin): reads the same SPX order report (`src/lib/spx-fees-import.ts`;
-  both SPX imports share `src/lib/xlsx-read.ts`), sums "Actual Basic Shipping Fee" (rows without a number, e.g.
+  both SPX imports share `src/lib/xlsx-read.ts`), sums "Actual Shipping Fee" (rows without a number, e.g.
   "Confirm later", are skipped and counted) and opens the normal expense form prefilled: date = latest "Create Time"
   (SPX writes it day-first, `30-11-2026 18:21`), Professional Services, GCash, notes `SPX Fees (Nov 1 – Nov 30, 2026)`.
   Warns (doesn't block) when an expense with the same note exists. Portal-only — uses `POST /expenses`.

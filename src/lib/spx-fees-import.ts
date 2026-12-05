@@ -3,14 +3,14 @@ import { format, parseISO } from "date-fns"
 import { findHeaderRow, readXlsxRows } from "@/lib/xlsx-read"
 
 // Reads an SPX order report (.xlsx exported from the SPX portal) for "Import SPX fees" on the Expenses page:
-// adds up the "Actual Basic Shipping Fee" column and finds the date range from "Create Time". Pure — no
+// adds up the "Actual Shipping Fee" column and finds the date range from "Create Time". Pure — no
 // network — so it can be checked in Node.
 
 export type SpxFeesSummary = {
   /** Earliest / latest Create Time, yyyy-MM-dd. The expense is dated `to`. */
   from: string
   to: string
-  /** Sum of Actual Basic Shipping Fee, in pesos (rounded to centavos). */
+  /** Sum of Actual Shipping Fee, in pesos (rounded to centavos). */
   total: number
   /** Parcels whose fee was added. */
   parcels: number
@@ -20,7 +20,7 @@ export type SpxFeesSummary = {
 
 const HEADERS = {
   created: "create time",
-  fee: "actual basic shipping fee",
+  fee: "actual shipping fee",
 } as const
 
 const pad = (n: number) => String(n).padStart(2, "0")
@@ -62,7 +62,7 @@ export function parseSpxFees(bytes: Uint8Array): SpxFeesSummary {
   const rows = readXlsxRows(bytes)
   const header = findHeaderRow(rows, [HEADERS.created, HEADERS.fee])
   if (!header) {
-    throw new Error('This doesn\'t look like SPX\'s report — no "Create Time" and "Actual Basic Shipping Fee" columns.')
+    throw new Error('This doesn\'t look like SPX\'s report — no "Create Time" and "Actual Shipping Fee" columns.')
   }
   const created = header.col(HEADERS.created)
   const fee = header.col(HEADERS.fee)

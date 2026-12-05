@@ -29,7 +29,7 @@ async function noteAlreadyUsed(note: string): Promise<boolean> {
 }
 
 /**
- * "Import SPX fees": reads the order report exported from the SPX portal, totals its Actual Basic Shipping
+ * "Import SPX fees": reads the order report exported from the SPX portal, totals its Actual Shipping
  * Fee and hands back a prefilled expense (dated the latest Create Time, Professional Services, GCash,
  * "SPX Fees (range)") for the normal expense form — staff check it there and save.
  */
