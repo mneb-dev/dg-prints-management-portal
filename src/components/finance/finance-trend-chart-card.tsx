@@ -1,7 +1,7 @@
 import { format, parseISO } from "date-fns"
 import { LineChartIcon, TriangleAlertIcon } from "lucide-react"
 import { useMemo, type ReactNode } from "react"
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { Area, AreaChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts"
 
 import { Money } from "@/components/money"
 import { IconBadge } from "@/components/icon-badge"
@@ -54,6 +54,9 @@ export function FinanceTrendChartCard({
     [series],
   )
   const showDots = chartData.length <= SHOW_DOTS_MAX_POINTS
+  // The series has one point per calendar day of the range (zero-filled, ending today at the latest),
+  // so this is collected revenue per day including days with no sales.
+  const avgDailyRevenue = series.length > 0 ? totals.revenue / series.length : 0
 
   return (
     <Card>
@@ -62,13 +65,14 @@ export function FinanceTrendChartCard({
           <IconBadge icon={LineChartIcon} size="sm" />
           <div className="min-w-0">
             <CardTitle>Revenue vs. expenses</CardTitle>
-            <CardDescription className="truncate">Daily totals for the selected period</CardDescription>
+            <CardDescription className="truncate">Daily totals and average sales per day</CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent>
         {range && !isLoading && !isError ? (
-          // Totals legend: the numbers are readable without hovering the chart.
+          // Totals legend: the numbers are readable without hovering the chart. Same order as the
+          // page's KPI cards (Revenue, Expenses, Net, Avg / day).
           <dl className="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
             <LegendTotal color={chartConfig.revenue.color} label="Revenue" value={masked(totals.revenue)} />
             <LegendTotal
@@ -80,6 +84,12 @@ export function FinanceTrendChartCard({
               label="Net"
               value={masked(totals.net)}
               valueClassName={isVisible && totals.net < 0 ? "text-destructive" : undefined}
+            />
+            <LegendTotal
+              color={chartConfig.revenue.color}
+              dashed
+              label="Avg / day"
+              value={masked(avgDailyRevenue)}
             />
           </dl>
         ) : null}
@@ -170,6 +180,15 @@ export function FinanceTrendChartCard({
                 dot={showDots ? { ...LINE_DOT, fill: "var(--color-expenses)" } : false}
                 activeDot={LINE_ACTIVE_DOT}
               />
+              {avgDailyRevenue > 0 ? (
+                <ReferenceLine
+                  y={avgDailyRevenue}
+                  stroke="var(--color-revenue)"
+                  strokeDasharray="4 4"
+                  strokeOpacity={0.7}
+                  ifOverflow="extendDomain"
+                />
+              ) : null}
             </AreaChart>
           </ChartContainer>
         )}
@@ -180,11 +199,14 @@ export function FinanceTrendChartCard({
 
 function LegendTotal({
   color,
+  dashed = false,
   label,
   value,
   valueClassName,
 }: {
   color?: string
+  /** Draw the swatch as a short dashed line (for reference lines) instead of a dot. */
+  dashed?: boolean
   label: string
   value: ReactNode
   valueClassName?: string
@@ -192,7 +214,13 @@ function LegendTotal({
   return (
     <div className="flex items-baseline gap-2">
       <dt className="flex items-center gap-2 text-muted-foreground">
-        {color ? (
+        {color && dashed ? (
+          <span
+            aria-hidden
+            className="w-3 shrink-0 translate-y-px border-t-2 border-dashed"
+            style={{ borderColor: color }}
+          />
+        ) : color ? (
           <span aria-hidden className="size-2 shrink-0 translate-y-px rounded-full" style={{ backgroundColor: color }} />
         ) : null}
         {label}
