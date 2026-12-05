@@ -96,7 +96,7 @@ domain types/constants to the slice, re-exporting them from the facade rather th
   publishes a new template, replace the file in `public/spx/` and re-run the build script.
 - **SPX tracking**: SPX finds a parcel by its Customer Reference No. = our order number, so arranged orders have SPX tracking links to
   `spx.ph/track?DGP-…` (older orders: `ORD-…`) (`spxTrackingUrl`; the orders-list truck chip copies it, `spx-track-link.tsx` on the order page opens or copies it).
-  SPX's own tracking number isn't stored. **Import SPX bookings** (Orders page, admin/superadmin only —
+  SPX's own tracking number isn't stored. **Import SPX report** (Orders page, admin/superadmin only —
   server enforces it too) reads SPX's order report (`src/lib/spx-tracking-import.ts`, columns found by header)
   and marks the orders in its Customer Reference No. arranged; parcels booked directly in SPX have "-" there and
   are skipped. Dry run first, then marks the picked rows. The same upload also offers to log the report's shipping fees as
