@@ -1,9 +1,10 @@
 import { format, parseISO } from "date-fns"
 
+import type { ExpenseInput } from "@/lib/expenses-slice"
 import { findHeaderRow, readXlsxRows } from "@/lib/xlsx-read"
 
-// Reads an SPX order report (.xlsx exported from the SPX portal) for "Import SPX fees" on the Expenses page:
-// adds up the "Actual Shipping Fee" column and finds the date range from "Create Time". Pure — no
+// Reads the shipping fees from SPX's order report for "Import SPX bookings" (Orders page), which logs them as
+// one expense: adds up the "Actual Shipping Fee" column and finds the date range from "Create Time". Pure — no
 // network — so it can be checked in Node.
 
 export type SpxFeesSummary = {
@@ -96,11 +97,36 @@ export function parseSpxFees(bytes: Uint8Array): SpxFeesSummary {
   return { from, to, total: centavos / 100, parcels, skipped }
 }
 
-/** "SPX Fees (Nov 1 – Nov 30, 2026)"; the year is repeated only when the range crosses one. */
-export function spxFeesNote({ from, to }: Pick<SpxFeesSummary, "from" | "to">): string {
+/** "Nov 1 – Nov 30, 2026"; the year is repeated only when the range crosses one. */
+export function spxFeesRange({ from, to }: Pick<SpxFeesSummary, "from" | "to">): string {
   const start = parseISO(from)
   const end = parseISO(to)
-  if (from === to) return `SPX Fees (${format(end, "MMM d, yyyy")})`
+  if (from === to) return format(end, "MMM d, yyyy")
   const sameYear = start.getFullYear() === end.getFullYear()
-  return `SPX Fees (${format(start, sameYear ? "MMM d" : "MMM d, yyyy")} – ${format(end, "MMM d, yyyy")})`
+  return `${format(start, sameYear ? "MMM d" : "MMM d, yyyy")} – ${format(end, "MMM d, yyyy")}`
+}
+
+/** "SPX Fees (Nov 1 – Nov 30, 2026)" — also how a re-import spots an expense that was already added. */
+export function spxFeesNote(summary: Pick<SpxFeesSummary, "from" | "to">): string {
+  return `SPX Fees (${spxFeesRange(summary)})`
+}
+
+export const SPX_FEES_CATEGORY = "Professional Services"
+export const SPX_FEES_PAYMENT_METHOD = "GCash"
+
+/** The expense to log for the report: dated its latest Create Time. Null when GCash isn't an enabled
+ * payment method (matched case-insensitively against `enabledMethods`, using its configured spelling). */
+export function spxFeesExpense(
+  summary: SpxFeesSummary,
+  enabledMethods: string[]
+): ExpenseInput | null {
+  const method = enabledMethods.find((name) => name.toLowerCase() === SPX_FEES_PAYMENT_METHOD.toLowerCase())
+  if (!method) return null
+  return {
+    date: summary.to,
+    amount: summary.total,
+    category: SPX_FEES_CATEGORY,
+    paymentMethod: method,
+    notes: spxFeesNote(summary),
+  }
 }

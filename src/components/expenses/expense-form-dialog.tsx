@@ -1,5 +1,5 @@
 import { CalendarIcon, LockIcon, ReceiptTextIcon } from "lucide-react"
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useState } from "react"
 import { format, parseISO, subDays } from "date-fns"
 import { toast } from "sonner"
 
@@ -60,17 +60,11 @@ export function ExpenseFormDialog({
   open,
   onOpenChange,
   expense,
-  initial,
-  notice,
   onSaved,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   expense: Expense | null
-  /** Prefill for a new expense (e.g. from Import SPX fees); ignored when editing. */
-  initial?: ExpenseInput | null
-  /** Shown above the fields — e.g. what an import found. */
-  notice?: ReactNode
   onSaved?: () => void
 }) {
   const { addExpense, updateExpense } = useExpenseActions()
@@ -89,15 +83,15 @@ export function ExpenseFormDialog({
 
   useEffect(() => {
     if (!open) return
-    const next = expense ? draftFromExpense(expense) : (initial ?? emptyDraft())
+    const next = expense ? draftFromExpense(expense) : emptyDraft()
     setDraft(next)
-    setAmountInput(expense || initial ? String(next.amount) : "")
+    setAmountInput(expense ? String(expense.amount) : "")
     setDateError(null)
     setAmountError(null)
     setCategoryError(null)
     setPaymentMethodError(null)
     setNotesError(null)
-  }, [open, expense, initial])
+  }, [open, expense])
 
   // Quick dates: most expenses are logged the day they happen, or the day after.
   const today = format(new Date(), ISO)
@@ -179,7 +173,6 @@ export function ExpenseFormDialog({
 
         <DialogBody>
           <form id="expense-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {notice}
             {autoSource && (
               <div className="flex gap-2 rounded-lg border bg-muted/40 px-4 py-2 text-sm">
                 <LockIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -197,7 +190,7 @@ export function ExpenseFormDialog({
                 value={amountInput}
                 error={amountError}
                 disabled={isLocked}
-                autoFocus={!expense && !initial}
+                autoFocus={!expense}
                 onChange={(value) => {
                   setAmountInput(value)
                   setAmountError(null)
