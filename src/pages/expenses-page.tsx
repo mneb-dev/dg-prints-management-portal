@@ -8,6 +8,7 @@ import { DeleteExpenseDialog } from "@/components/expenses/delete-expense-dialog
 import { ExpenseFormDialog } from "@/components/expenses/expense-form-dialog"
 import { ExpenseTable } from "@/components/expenses/expense-table"
 import { RunPayrollDialog } from "@/components/expenses/run-payroll-dialog"
+import { SpxFeesImportButton, type SpxFeesPrefill } from "@/components/expenses/spx-fees-import-button"
 import { ActiveFilterChips, FilterSearchInput, FilterToolbar, type ActiveFilter } from "@/components/filter-toolbar"
 import { ResponsiveFilters } from "@/components/responsive-filters"
 import { PageHeader } from "@/components/page-header"
@@ -58,6 +59,7 @@ export function ExpensesPage() {
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
+  const [prefill, setPrefill] = useState<SpxFeesPrefill | null>(null)
   const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [runPayrollOpen, setRunPayrollOpen] = useState(false)
@@ -135,11 +137,19 @@ export function ExpensesPage() {
 
   function handleAdd() {
     setEditingExpense(null)
+    setPrefill(null)
     setFormOpen(true)
   }
 
   function handleEdit(expense: Expense) {
     setEditingExpense(expense)
+    setPrefill(null)
+    setFormOpen(true)
+  }
+
+  function handleSpxFees(next: SpxFeesPrefill) {
+    setEditingExpense(null)
+    setPrefill(next)
     setFormOpen(true)
   }
 
@@ -184,6 +194,7 @@ export function ExpensesPage() {
                 <span className="hidden sm:inline">Run payroll</span>
               </Button>
             )}
+            {canManage && <SpxFeesImportButton onParsed={handleSpxFees} />}
             <Button onClick={handleAdd}>
               <PlusIcon data-icon="inline-start" />
               Add expense
@@ -322,6 +333,8 @@ export function ExpensesPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         expense={editingExpense}
+        initial={prefill?.input}
+        notice={prefill?.notice}
         onSaved={refetch}
       />
 
