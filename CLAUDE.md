@@ -96,11 +96,12 @@ domain types/constants to the slice, re-exporting them from the facade rather th
   publishes a new template, replace the file in `public/spx/` and re-run the build script.
 - **SPX tracking**: SPX finds a parcel by its Customer Reference No. = our order number, so arranged orders have SPX tracking links to
   `spx.ph/track?DGP-…` (older orders: `ORD-…`) (`spxTrackingUrl`; the orders-list truck chip copies it, `spx-track-link.tsx` on the order page opens or copies it).
-  SPX's own tracking number isn't stored. **Import SPX report** (Orders page, admin/superadmin only —
+  SPX's own tracking number isn't stored. **Import SPX bookings** (Orders page, admin/superadmin only —
   server enforces it too) reads SPX's order report (`src/lib/spx-tracking-import.ts`, columns found by header)
   and marks the orders in its Customer Reference No. arranged; parcels booked directly in SPX have "-" there and
-  are skipped. Dry run first, then marks the picked rows. The same upload also offers to log the report's shipping fees as
-  one expense (users with `manage_expenses`; `src/lib/spx-fees-import.ts`, both parsers share `src/lib/xlsx-read.ts`):
+  are skipped. Dry run first, then marks the picked rows. The same report's shipping fees are logged from the Expenses page instead:
+- **Import SPX fees** (Expenses page, `manage_expenses`; `src/components/expenses/spx-fees-import-button.tsx`, parser
+  `src/lib/spx-fees-import.ts`, both parsers share `src/lib/xlsx-read.ts`) opens the normal expense form prefilled:
   sum of "Actual Shipping Fee" (non-numbers such as "Confirm later" are skipped and counted), dated the latest "Create Time"
   (SPX writes it day-first, `30-11-2026 18:21`), Professional Services, GCash, notes `SPX Fees (Nov 1 – Nov 30, 2026)`.
-  Ticked by default; unticked with a warning when an expense with that note exists. A fees problem never blocks marking orders.
+  Warns when an expense with that note already exists. Staff check it and save.

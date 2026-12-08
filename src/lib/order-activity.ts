@@ -89,7 +89,7 @@ const ACTION_TITLES: Record<string, string> = {
   arranged: "Marked shipment arranged",
   unarranged: "Unmarked shipment arranged",
   or_request: "OR request updated",
-  spx_import: "Marked arranged (SPX report import)",
+  spx_import: "Marked arranged (SPX bookings import)",
   commission_released: "Commission released",
   commission_unreleased: "Commission release undone",
   status_renamed: "Status renamed",
