@@ -8,8 +8,14 @@ export type { FinanceSeriesPoint, FinanceSummary } from "@/lib/finance-slice"
 /** Finance report summary (revenue/expenses/profit + breakdowns) for an explicit
  * [dateFrom, dateTo] window (both inclusive, "yyyy-MM-dd"). Refetches whenever the range
  * changes. Pass "" for both to skip fetching (e.g. an incomplete custom range). `soldBy` = optional
- * "Sold by" user ids (empty = everyone); only order-based figures follow it. */
-export function useFinanceSummary(dateFrom: string, dateTo: string, soldBy: string[] = []) {
+ * "Sold by" user ids (empty = everyone); only order-based figures follow it. `excludeSundays` leaves
+ * Sunday data out (and Sundays out of the series). */
+export function useFinanceSummary(
+  dateFrom: string,
+  dateTo: string,
+  soldBy: string[] = [],
+  excludeSundays = false
+) {
   const summary = useAppSelector((state) => state.finance.summary)
   const status = useAppSelector((state) => state.finance.status)
   const error = useAppSelector((state) => state.finance.error)
@@ -20,8 +26,15 @@ export function useFinanceSummary(dateFrom: string, dateTo: string, soldBy: stri
 
   useEffect(() => {
     if (!dateFrom || !dateTo) return
-    dispatch(fetchFinanceSummaryThunk({ dateFrom, dateTo, soldBy: soldByKey ? soldByKey.split(",") : [] }))
-  }, [dispatch, dateFrom, dateTo, soldByKey])
+    dispatch(
+      fetchFinanceSummaryThunk({
+        dateFrom,
+        dateTo,
+        soldBy: soldByKey ? soldByKey.split(",") : [],
+        excludeSundays,
+      })
+    )
+  }, [dispatch, dateFrom, dateTo, soldByKey, excludeSundays])
 
   return {
     summary,
