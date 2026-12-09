@@ -1,9 +1,8 @@
 import { format, parseISO } from "date-fns"
 
-import type { ExpenseInput } from "@/lib/expenses-slice"
 import { findHeaderRow, readXlsxRows } from "@/lib/xlsx-read"
 
-// Reads the shipping fees from SPX's order report for "Import SPX report" (Orders page), which logs them as
+// Reads the shipping fees from SPX's order report for "Import SPX fees" (Expenses page), which prefills
 // one expense: adds up the "Actual Shipping Fee" column and finds the date range from "Create Time". Pure — no
 // network — so it can be checked in Node.
 
@@ -113,20 +112,3 @@ export function spxFeesNote(summary: Pick<SpxFeesSummary, "from" | "to">): strin
 
 export const SPX_FEES_CATEGORY = "Professional Services"
 export const SPX_FEES_PAYMENT_METHOD = "GCash"
-
-/** The expense to log for the report: dated its latest Create Time. Null when GCash isn't an enabled
- * payment method (matched case-insensitively against `enabledMethods`, using its configured spelling). */
-export function spxFeesExpense(
-  summary: SpxFeesSummary,
-  enabledMethods: string[]
-): ExpenseInput | null {
-  const method = enabledMethods.find((name) => name.toLowerCase() === SPX_FEES_PAYMENT_METHOD.toLowerCase())
-  if (!method) return null
-  return {
-    date: summary.to,
-    amount: summary.total,
-    category: SPX_FEES_CATEGORY,
-    paymentMethod: method,
-    notes: spxFeesNote(summary),
-  }
-}
