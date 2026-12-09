@@ -21,6 +21,7 @@ import { SoldByFilter } from "@/components/finance/sold-by-filter"
 import { PageHeader } from "@/components/page-header"
 import { PeriodTrack } from "@/components/period-track"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Switch } from "@/components/ui/switch"
 import { EXPENSE_CATEGORIES } from "@/lib/expenses"
 import { computePeriodRange, PERIOD_PRESETS, type PeriodPreset, type PeriodRange } from "@/lib/finance-period"
 import { useFinanceSummary } from "@/lib/finance"
@@ -51,6 +52,13 @@ export function FinancePage() {
   const { users: sellerOptions, isLoading: isLoadingSellers } = useUserOptions(true, true)
   // Expenses aren't tied to a seller, so everything built on them is hidden while filtering.
   const isSellerFiltered = soldBy.length > 0
+  // Only offered while "Sold by" is set (off by default); picking "All" turns it back off.
+  const [excludeSundays, setExcludeSundays] = useState(false)
+  const isExcludingSundays = isSellerFiltered && excludeSundays
+  function handleSoldByChange(ids: string[]) {
+    setSoldBy(ids)
+    if (ids.length === 0) setExcludeSundays(false)
+  }
 
   const range = useMemo(
     () => computePeriodRange(preset, customFrom, customTo, new Date()),
@@ -59,7 +67,7 @@ export function FinancePage() {
   const dateFrom = range ? format(range.start, "yyyy-MM-dd") : ""
   const dateTo = range ? format(range.end, "yyyy-MM-dd") : ""
 
-  const { summary, isLoading, isError } = useFinanceSummary(dateFrom, dateTo, soldBy)
+  const { summary, isLoading, isError } = useFinanceSummary(dateFrom, dateTo, soldBy, isExcludingSundays)
   const { isVisible } = useSalesVisibility()
 
   // Once a summary has loaded, keep it visible while a range change refetches in the background
@@ -107,7 +115,11 @@ export function FinancePage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Finance"
-        description={isSellerFiltered ? `${rangeLabel} · Sold by ${soldByLabel}` : rangeLabel}
+        description={
+          isSellerFiltered
+            ? `${rangeLabel} · Sold by ${soldByLabel}${isExcludingSundays ? " · Sundays excluded" : ""}`
+            : rangeLabel
+        }
         actions={
           isRefreshing ? (
             <span className="flex items-center gap-2 rounded-full bg-background px-2 py-1 text-xs text-muted-foreground ring-1 ring-border">
@@ -126,8 +138,18 @@ export function FinancePage() {
             users={sellerOptions}
             isLoading={isLoadingSellers}
             value={soldBy}
-            onChange={setSoldBy}
+            onChange={handleSoldByChange}
           />
+          {isSellerFiltered ? (
+            <label className="flex items-center gap-2 text-sm">
+              <Switch
+                size="sm"
+                checked={excludeSundays}
+                onCheckedChange={(checked) => setExcludeSundays(!!checked)}
+              />
+              Exclude Sundays
+            </label>
+          ) : null}
           {isSellerFiltered ? (
             <p className="text-xs text-muted-foreground">
               Expenses aren't split by seller, so they're hidden while filtering.
@@ -203,7 +225,10 @@ export function FinancePage() {
               icon={CalendarDaysIcon}
               label="Avg / day"
               value={money(avgDailyRevenue)}
-              description={`Revenue over ${dayCount.toLocaleString()} ${dayCount === 1 ? "day" : "days"}, incl. days with no sales`}
+              description={
+                `Revenue over ${dayCount.toLocaleString()} ${dayCount === 1 ? "day" : "days"}` +
+                (isExcludingSundays ? ", Sundays excluded" : ", incl. days with no sales")
+              }
             />
           </>
         )}
