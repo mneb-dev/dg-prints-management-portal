@@ -24,12 +24,13 @@ export type FinanceSummary = {
 
 export const fetchFinanceSummaryThunk = createAsyncThunk<
   FinanceSummary,
-  { dateFrom: string; dateTo: string },
+  { dateFrom: string; dateTo: string; soldBy?: string[] },
   { rejectValue: string; state: RootState }
->("finance/fetchSummary", async ({ dateFrom, dateTo }, { rejectWithValue }) => {
+>("finance/fetchSummary", async ({ dateFrom, dateTo, soldBy = [] }, { rejectWithValue }) => {
   try {
     const { data } = await apiClient.get<FinanceSummary>("/finance/summary", {
-      params: { dateFrom, dateTo },
+      // "Sold by" filter: comma-separated user ids, sent only when someone is picked.
+      params: { dateFrom, dateTo, soldBy: soldBy.length > 0 ? soldBy.join(",") : undefined },
     })
     return data
   } catch (err) {

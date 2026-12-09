@@ -17,6 +17,7 @@ import { DateRangeFilter } from "@/components/date-range-filter"
 import { StatCard } from "@/components/dashboard/stat-card"
 import { BreakdownCard } from "@/components/finance/breakdown-card"
 import { FinanceTrendChartCard } from "@/components/finance/finance-trend-chart-card"
+import { SoldByFilter } from "@/components/finance/sold-by-filter"
 import { PageHeader } from "@/components/page-header"
 import { PeriodTrack } from "@/components/period-track"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -24,6 +25,7 @@ import { EXPENSE_CATEGORIES } from "@/lib/expenses"
 import { computePeriodRange, PERIOD_PRESETS, type PeriodPreset, type PeriodRange } from "@/lib/finance-period"
 import { useFinanceSummary } from "@/lib/finance"
 import { useSalesVisibility } from "@/lib/sales-visibility"
+import { useUserOptions } from "@/lib/users"
 import { formatCurrency } from "@/lib/utils"
 
 // Share-of-revenue percentages for the KPI cards, computed from the already-fetched summary
@@ -43,6 +45,12 @@ export function FinancePage() {
   const [preset, setPreset] = useState<PeriodPreset>("this_month")
   const [customFrom, setCustomFrom] = useState("")
   const [customTo, setCustomTo] = useState("")
+  // "Sold by" filter (orders.created_by); empty = everyone. Inactive users are included so a former
+  // staff member's past sales can still be checked.
+  const [soldBy, setSoldBy] = useState<string[]>([])
+  const { users: sellerOptions, isLoading: isLoadingSellers } = useUserOptions(true, true)
+  // Expenses aren't tied to a seller, so everything built on them is hidden while filtering.
+  const isSellerFiltered = soldBy.length > 0
 
   const range = useMemo(
     () => computePeriodRange(preset, customFrom, customTo, new Date()),
@@ -51,7 +59,7 @@ export function FinancePage() {
   const dateFrom = range ? format(range.start, "yyyy-MM-dd") : ""
   const dateTo = range ? format(range.end, "yyyy-MM-dd") : ""
 
-  const { summary, isLoading, isError } = useFinanceSummary(dateFrom, dateTo)
+  const { summary, isLoading, isError } = useFinanceSummary(dateFrom, dateTo, soldBy)
   const { isVisible } = useSalesVisibility()
 
   // Once a summary has loaded, keep it visible while a range change refetches in the background
@@ -81,11 +89,25 @@ export function FinancePage() {
   )
   const money = (amount: number) => <Money amount={amount} hidden={!isVisible} />
 
+  // "Jane Cruz, Mark Reyes" for up to two people, "4 people" beyond that.
+  const soldByLabel =
+    soldBy.length === 0
+      ? ""
+      : soldBy.length <= 2
+        ? soldBy
+            .map((id) => {
+              const user = sellerOptions.find((candidate) => candidate.id === id)
+              return user ? `${user.firstName} ${user.lastName}` : "Unknown"
+            })
+            .join(", ")
+        : `${soldBy.length} people`
+  const rangeLabel = range ? formatRange(range) : "Pick a start and end date"
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Finance"
-        description={range ? formatRange(range) : "Pick a start and end date"}
+        description={isSellerFiltered ? `${rangeLabel} · Sold by ${soldByLabel}` : rangeLabel}
         actions={
           isRefreshing ? (
             <span className="flex items-center gap-2 rounded-full bg-background px-2 py-1 text-xs text-muted-foreground ring-1 ring-border">
@@ -99,6 +121,19 @@ export function FinancePage() {
       {/* One period control for the whole page: KPIs, chart and breakdowns all follow it. */}
       <div className="-mt-2 flex flex-col gap-4">
         <PeriodTrack presets={PERIOD_PRESETS} value={preset} onChange={setPreset} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <SoldByFilter
+            users={sellerOptions}
+            isLoading={isLoadingSellers}
+            value={soldBy}
+            onChange={setSoldBy}
+          />
+          {isSellerFiltered ? (
+            <p className="text-xs text-muted-foreground">
+              Expenses aren't split by seller, so they're hidden while filtering.
+            </p>
+          ) : null}
+        </div>
         {preset === "custom" && (
           <div className="animate-in duration-200 fade-in-0 slide-in-from-top-1 motion-reduce:animate-none">
             <DateRangeFilter
@@ -114,10 +149,17 @@ export function FinancePage() {
         )}
       </div>
 
-      {/* Five KPIs: two across on small screens (the last spans the row), 3 + 2 on lg/xl, all five from 2xl. */}
-      <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 min-[420px]:max-lg:[&>*:last-child]:col-span-2 lg:grid-cols-6 lg:max-2xl:[&>*]:col-span-2 lg:max-2xl:[&>*:nth-last-child(-n+2)]:col-span-3 2xl:grid-cols-5">
+      {/* Five KPIs: two across on small screens (the last spans the row), 3 + 2 on lg/xl, all five from 2xl.
+          Filtered by seller: three (no Expenses / Net profit), two across then all three from lg. */}
+      <div
+        className={
+          isSellerFiltered
+            ? "grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 min-[420px]:max-lg:[&>*:last-child]:col-span-2 lg:grid-cols-3"
+            : "grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 min-[420px]:max-lg:[&>*:last-child]:col-span-2 lg:grid-cols-6 lg:max-2xl:[&>*]:col-span-2 lg:max-2xl:[&>*:nth-last-child(-n+2)]:col-span-3 2xl:grid-cols-5"
+        }
+      >
         {showSkeleton ? (
-          Array.from({ length: 5 }).map((_, index) => (
+          Array.from({ length: isSellerFiltered ? 3 : 5 }).map((_, index) => (
             <Skeleton key={index} className="h-[88px] w-full rounded-xl" />
           ))
         ) : (
@@ -131,22 +173,26 @@ export function FinancePage() {
                 (partialOrderCount > 0 ? ` · ${partialOrderCount.toLocaleString()} partially paid` : "")
               }
             />
-            <StatCard
-              icon={ReceiptTextIcon}
-              label="Expenses"
-              value={formatCurrency(totalExpenses)}
-              description={
-                `${expenseCount.toLocaleString()} logged` +
-                (expensesPct !== null && isVisible ? ` · ${expensesPct}% of revenue` : "")
-              }
-            />
-            <StatCard
-              icon={PiggyBankIcon}
-              label={netProfit < 0 && isVisible ? "Net loss" : "Net profit"}
-              value={money(netProfit)}
-              valueClassName={isVisible && netProfit < 0 ? "text-destructive" : undefined}
-              description={netProfitPct !== null && isVisible ? `${netProfitPct}% margin` : "Revenue minus expenses"}
-            />
+            {isSellerFiltered ? null : (
+              <>
+                <StatCard
+                  icon={ReceiptTextIcon}
+                  label="Expenses"
+                  value={formatCurrency(totalExpenses)}
+                  description={
+                    `${expenseCount.toLocaleString()} logged` +
+                    (expensesPct !== null && isVisible ? ` · ${expensesPct}% of revenue` : "")
+                  }
+                />
+                <StatCard
+                  icon={PiggyBankIcon}
+                  label={netProfit < 0 && isVisible ? "Net loss" : "Net profit"}
+                  value={money(netProfit)}
+                  valueClassName={isVisible && netProfit < 0 ? "text-destructive" : undefined}
+                  description={netProfitPct !== null && isVisible ? `${netProfitPct}% margin` : "Revenue minus expenses"}
+                />
+              </>
+            )}
             <StatCard
               icon={WalletIcon}
               label="Outstanding"
@@ -169,22 +215,32 @@ export function FinancePage() {
         totals={{ revenue: totalRevenue, expenses: totalExpenses, net: netProfit }}
         isLoading={showSkeleton}
         isError={isError}
+        hideExpenses={isSellerFiltered}
       />
 
-      {/* Two across on tablets (the third spans the row), three from xl. */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 md:max-xl:[&>*:last-child]:col-span-2">
-        <BreakdownCard
-          icon={ReceiptTextIcon}
-          title="Expenses by category"
-          description="Where the money went"
-          data={summary?.expensesByCategory ?? {}}
-          order={EXPENSE_CATEGORIES}
-          isLoading={showSkeleton}
-          isError={isError}
-          emptyIcon={PieChartIcon}
-          emptyTitle="No expenses in this period"
-          emptyDescription="The category breakdown appears once expenses are logged."
-        />
+      {/* Two across on tablets (the third spans the row), three from xl. Filtered by seller: the
+          expenses breakdown is hidden, so the remaining two sit side by side from md. */}
+      <div
+        className={
+          isSellerFiltered
+            ? "grid grid-cols-1 gap-4 md:grid-cols-2"
+            : "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 md:max-xl:[&>*:last-child]:col-span-2"
+        }
+      >
+        {isSellerFiltered ? null : (
+          <BreakdownCard
+            icon={ReceiptTextIcon}
+            title="Expenses by category"
+            description="Where the money went"
+            data={summary?.expensesByCategory ?? {}}
+            order={EXPENSE_CATEGORIES}
+            isLoading={showSkeleton}
+            isError={isError}
+            emptyIcon={PieChartIcon}
+            emptyTitle="No expenses in this period"
+            emptyDescription="The category breakdown appears once expenses are logged."
+          />
+        )}
         <BreakdownCard
           icon={Share2Icon}
           title="Revenue by channel"

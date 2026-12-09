@@ -33,6 +33,7 @@ export function FinanceTrendChartCard({
   totals,
   isLoading,
   isError,
+  hideExpenses = false,
 }: {
   range: PeriodRange | null
   series: FinanceSeriesPoint[]
@@ -40,6 +41,8 @@ export function FinanceTrendChartCard({
   totals: { revenue: number; expenses: number; net: number }
   isLoading: boolean
   isError: boolean
+  /** "Sold by" filter on: expenses aren't split by seller, so the chart shows revenue only. */
+  hideExpenses?: boolean
 }) {
   const { isVisible } = useSalesVisibility()
   const masked = (amount: number) => <Money amount={amount} hidden={!isVisible} />
@@ -64,7 +67,7 @@ export function FinanceTrendChartCard({
         <div className="flex min-w-0 items-center gap-2">
           <IconBadge icon={LineChartIcon} size="sm" />
           <div className="min-w-0">
-            <CardTitle>Revenue vs. expenses</CardTitle>
+            <CardTitle>{hideExpenses ? "Revenue" : "Revenue vs. expenses"}</CardTitle>
             <CardDescription className="truncate">Daily totals and average sales per day</CardDescription>
           </div>
         </div>
@@ -75,16 +78,20 @@ export function FinanceTrendChartCard({
           // page's KPI cards (Revenue, Expenses, Net, Avg / day).
           <dl className="mb-4 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm">
             <LegendTotal color={chartConfig.revenue.color} label="Revenue" value={masked(totals.revenue)} />
-            <LegendTotal
-              color={chartConfig.expenses.color}
-              label="Expenses"
-              value={<Money amount={totals.expenses} hidden={false} />}
-            />
-            <LegendTotal
-              label="Net"
-              value={masked(totals.net)}
-              valueClassName={isVisible && totals.net < 0 ? "text-destructive" : undefined}
-            />
+            {hideExpenses ? null : (
+              <>
+                <LegendTotal
+                  color={chartConfig.expenses.color}
+                  label="Expenses"
+                  value={<Money amount={totals.expenses} hidden={false} />}
+                />
+                <LegendTotal
+                  label="Net"
+                  value={masked(totals.net)}
+                  valueClassName={isVisible && totals.net < 0 ? "text-destructive" : undefined}
+                />
+              </>
+            )}
             <LegendTotal
               color={chartConfig.revenue.color}
               dashed
@@ -112,13 +119,17 @@ export function FinanceTrendChartCard({
             <EmptyTitle>Couldn't load finance data</EmptyTitle>
             <EmptyDescription>Try refreshing the page.</EmptyDescription>
           </Empty>
-        ) : chartData.every((point) => point.revenue === 0 && point.expenses === 0) ? (
+        ) : chartData.every((point) => point.revenue === 0 && (hideExpenses || point.expenses === 0)) ? (
           <Empty className="border">
             <EmptyMedia variant="icon">
               <LineChartIcon />
             </EmptyMedia>
             <EmptyTitle>No activity in this period</EmptyTitle>
-            <EmptyDescription>Revenue and expenses will appear here once recorded.</EmptyDescription>
+            <EmptyDescription>
+              {hideExpenses
+                ? "No collected sales from the selected people in this period."
+                : "Revenue and expenses will appear here once recorded."}
+            </EmptyDescription>
           </Empty>
         ) : (
           <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full">
@@ -171,15 +182,17 @@ export function FinanceTrendChartCard({
                 dot={showDots ? { ...LINE_DOT, fill: "var(--color-revenue)" } : false}
                 activeDot={LINE_ACTIVE_DOT}
               />
-              <Area
-                type="linear"
-                dataKey="expenses"
-                stroke="var(--color-expenses)"
-                strokeWidth={2}
-                fill="url(#financeExpensesFill)"
-                dot={showDots ? { ...LINE_DOT, fill: "var(--color-expenses)" } : false}
-                activeDot={LINE_ACTIVE_DOT}
-              />
+              {hideExpenses ? null : (
+                <Area
+                  type="linear"
+                  dataKey="expenses"
+                  stroke="var(--color-expenses)"
+                  strokeWidth={2}
+                  fill="url(#financeExpensesFill)"
+                  dot={showDots ? { ...LINE_DOT, fill: "var(--color-expenses)" } : false}
+                  activeDot={LINE_ACTIVE_DOT}
+                />
+              )}
               {avgDailyRevenue > 0 ? (
                 <ReferenceLine
                   y={avgDailyRevenue}
