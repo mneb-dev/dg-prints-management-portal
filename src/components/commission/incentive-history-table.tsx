@@ -86,7 +86,7 @@ export function IncentiveHistoryTable({ source = MONTHLY_INCENTIVE_HISTORY }: { 
       const dateTo = format(endOfMonth(monthStart), "yyyy-MM-dd")
       if (confirmTarget.action === "release") {
         await release(dateFrom, dateTo)
-        toast.success(source.releasedToast)
+        toast.success(source.release?.toast)
       } else {
         await unrelease(dateFrom, dateTo)
         toast.success(source.undoneToast)
@@ -225,15 +225,21 @@ export function IncentiveHistoryTable({ source = MONTHLY_INCENTIVE_HISTORY }: { 
                           <DotBadge dotClassName="bg-order-status-violet">In progress</DotBadge>
                         ) : row.releasedAt ? (
                           <DotBadge dotClassName="bg-order-status-teal">Released</DotBadge>
-                        ) : row.pool > 0 && row.owed === 0 ? (
+                        ) : source.release ? (
+                          <DotBadge dotClassName="bg-order-status-gold">Not released</DotBadge>
+                        ) : row.pool <= 0 ? (
+                          <span className="text-muted-foreground">No bonus</span>
+                        ) : row.owed === 0 ? (
                           <DotBadge dotClassName="bg-order-status-teal">Paid in payroll</DotBadge>
                         ) : (
-                          <DotBadge dotClassName="bg-order-status-gold">Not released</DotBadge>
+                          <DotBadge dotClassName="bg-order-status-gold">
+                            {formatCurrency(row.owed ?? row.pool)} not paid yet
+                          </DotBadge>
                         )}
                       </TableCell>
                       <TableCell className="px-4">
                         <div className="flex justify-end">
-                          {row.isCurrentMonth ? (
+                          {row.isCurrentMonth && source.release ? (
                             <span className="text-xs whitespace-nowrap text-muted-foreground">After month ends</span>
                           ) : row.releasedAt ? (
                             <DropdownMenu>
@@ -260,16 +266,14 @@ export function IncentiveHistoryTable({ source = MONTHLY_INCENTIVE_HISTORY }: { 
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
-                          ) : row.pool <= 0 || row.owed === 0 ? (
+                          ) : !source.release ? null : row.pool <= 0 ? (
                             <Tooltip>
                               <TooltipTrigger render={<span tabIndex={0} />}>
                                 <Button type="button" variant="outline" size="sm" disabled>
                                   Release
                                 </Button>
                               </TooltipTrigger>
-                              <TooltipContent>
-                                {row.pool > 0 ? "Payroll already paid this month's bonus." : source.noPoolTooltip}
-                              </TooltipContent>
+                              <TooltipContent>{source.release.noPoolTooltip}</TooltipContent>
                             </Tooltip>
                           ) : (
                             <Button
@@ -312,12 +316,12 @@ export function IncentiveHistoryTable({ source = MONTHLY_INCENTIVE_HISTORY }: { 
         icon={HandCoinsIcon}
         title={
           confirmTarget?.action === "release"
-            ? `Release ${confirmTarget ? format(parseISO(confirmTarget.periodMonth), "MMMM yyyy") : ""}'s ${source.releaseNoun}?`
+            ? `Release ${confirmTarget ? format(parseISO(confirmTarget.periodMonth), "MMMM yyyy") : ""}'s ${source.release?.noun}?`
             : "Undo this release?"
         }
         description={
           confirmTarget?.action === "release"
-            ? "Creates one payroll expense per staff member for the amounts below."
+            ? "Creates one payroll expense per staff member."
             : "Deletes the payroll expenses this release created, so it's computed live again."
         }
         confirmLabel={confirmTarget?.action === "release" ? "Release" : "Undo"}
@@ -326,7 +330,7 @@ export function IncentiveHistoryTable({ source = MONTHLY_INCENTIVE_HISTORY }: { 
         isPending={isMutating}
         onConfirm={handleConfirm}
       >
-        {confirmTarget?.action === "release" ? <MonthSplitDonut periodMonth={confirmTarget.periodMonth} useMonthSplit={source.useMonthSplit} owedOnly /> : null}
+        {confirmTarget?.action === "release" ? <MonthSplitDonut periodMonth={confirmTarget.periodMonth} useMonthSplit={source.useMonthSplit} /> : null}
       </ConfirmDialog>
     </Card>
   )
@@ -365,31 +369,18 @@ function toSlices(rows: MonthlyIncentiveStaffShare[]): Slice[] {
   return slices
 }
 
-/** Same rows with the amounts a release would pay now, and shares recomputed from them. The monthly
- * Sales-target bonus has no `owed` (payroll never pays it), so its rows are unchanged. */
-function toOwedRows(rows: MonthlyIncentiveStaffShare[]): MonthlyIncentiveStaffShare[] {
-  const owed = rows.map((row) => ({ ...row, commissionShare: row.owed ?? row.commissionShare }))
-  const total = owed.reduce((sum, row) => sum + row.commissionShare, 0)
-  return owed
-    .filter((row) => row.commissionShare > 0)
-    .map((row) => ({ ...row, percentageShare: (row.commissionShare / total) * 100 }))
-}
-
 /** One month's per-staff split as a small donut + legend, fetched on demand. */
 function MonthSplitDonut({
   periodMonth,
   useMonthSplit,
-  owedOnly = false,
   className,
 }: {
   periodMonth: string
   useMonthSplit: IncentiveHistorySource["useMonthSplit"]
-  /** Release preview: only what would be paid now, leaving out what payroll already paid. */
-  owedOnly?: boolean
   className?: string
 }) {
   const { rows, isLoading, isError, refetch } = useMonthSplit(periodMonth)
-  const slices = useMemo(() => toSlices(owedOnly ? toOwedRows(rows) : rows), [rows, owedOnly])
+  const slices = useMemo(() => toSlices(rows), [rows])
   const chartConfig = useMemo(
     () => Object.fromEntries(slices.map((slice) => [slice.key, { label: slice.name, color: slice.fill }])) satisfies ChartConfig,
     [slices]

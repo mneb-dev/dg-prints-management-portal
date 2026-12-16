@@ -51,8 +51,6 @@ export type MonthlyIncentiveStaffShare = {
   ownSales: number
   percentageShare: number
   commissionShare: number
-  /** Daily bonus only: what releasing the month would still pay (payroll may have paid part of it). */
-  owed?: number
 }
 
 export type MonthlyIncentiveOwnShare = {
@@ -83,7 +81,7 @@ export type MonthlyIncentiveHistoryEntry = {
   releasedByName: string | null
   /** The one month release_monthly_incentive always refuses -- its sales total isn't final yet. */
   isCurrentMonth: boolean
-  /** Daily bonus only: what releasing the month would still pay. 0 = payroll paid it all. */
+  /** Daily bonus only: what payroll hasn't paid yet. 0 = all paid (or the month was released). */
   owed?: number
 }
 

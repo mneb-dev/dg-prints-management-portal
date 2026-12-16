@@ -19,11 +19,15 @@ export type IncentiveHistorySource = {
   useMonthSplit: typeof useIncentiveMonthSplit
   title: string
   description: string
-  releasedToast: string
   undoneToast: string
-  noPoolTooltip: string
-  /** "Release March 2027's <noun>?" */
-  releaseNoun: string
+  /** Wording for the Release button. Left out when months aren't released from this table: the daily
+   * bonus is paid through payroll, so its rows show what payroll hasn't paid yet instead. */
+  release?: {
+    toast: string
+    noPoolTooltip: string
+    /** "Release March 2027's <noun>?" */
+    noun: string
+  }
   /** Earliest/latest year the picker offers (the program's own lifetime). */
   firstYear?: number
   lastYear?: number
@@ -37,10 +41,12 @@ export const MONTHLY_INCENTIVE_HISTORY: IncentiveHistorySource = {
   useMonthSplit: useIncentiveMonthSplit,
   title: "Incentive releases",
   description: "Release each past month's pool to staff",
-  releasedToast: "Monthly incentive released.",
   undoneToast: "Monthly incentive release undone.",
-  noPoolTooltip: "No incentive to release — no tier was reached.",
-  releaseNoun: "incentive",
+  release: {
+    toast: "Monthly incentive released.",
+    noPoolTooltip: "No incentive to release — no tier was reached.",
+    noun: "incentive",
+  },
   lastYear: MONTHLY_INCENTIVE_END_YEAR - 1,
 }
 
@@ -48,10 +54,7 @@ export const DAILY_BONUS_HISTORY: IncentiveHistorySource = {
   useHistory: useDailyBonusHistory,
   useReleaseActions: useDailyBonusReleaseActions,
   useMonthSplit: useDailyBonusMonthSplit,
-  title: "Daily bonus releases",
-  description: "Release each past month's daily bonuses to staff",
-  releasedToast: "Daily sales bonus released.",
+  title: "Daily bonus by month",
+  description: "Paid through payroll",
   undoneToast: "Daily sales bonus release undone.",
-  noPoolTooltip: "No bonus to release — no day reached a tier.",
-  releaseNoun: "daily bonus",
 }

@@ -273,15 +273,17 @@ export function IncentivesPage() {
                 </div>
               ) : null}
 
-              <DailyBonusDaysTable
-                periodLabel={monthlyIncentivePeriodLabel}
-                days={dailyBonus?.days ?? []}
-                todayDate={dailyBonus?.today.date ?? ""}
-                totalStaffSales={dailyBonus?.totalStaffSales ?? 0}
-                pool={dailyBonus?.pool ?? 0}
-                isLoading={isDailyBonusLoading && !dailyBonus}
-                isError={isDailyBonusError}
-              />
+              {!isStaffView ? (
+                <DailyBonusDaysTable
+                  periodLabel={monthlyIncentivePeriodLabel}
+                  days={dailyBonus?.days ?? []}
+                  todayDate={dailyBonus?.today.date ?? ""}
+                  totalStaffSales={dailyBonus?.totalStaffSales ?? 0}
+                  pool={dailyBonus?.pool ?? 0}
+                  isLoading={isDailyBonusLoading && !dailyBonus}
+                  isError={isDailyBonusError}
+                />
+              ) : null}
 
               {!isStaffView ? (
                 <IncentiveStaffShareTable

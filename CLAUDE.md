@@ -82,8 +82,8 @@ domain types/constants to the slice, re-exporting them from the facade rather th
 - Absent days earn no daily bonus (half days do). The run form applies this itself from `usePayrollEarnings`' per-day `bonusItems`;
   keep it in step with the server's `payroll_bonus_owed`.
 - `payroll-slice.ts` resets itself on `loggedOut`, so pay never stays in memory for the next person on a shared computer.
-- Payroll pays layout commissions and daily bonuses, so the Incentives page shows those as "Paid in payroll" and its daily bonus
-  release previews only what's still `owed`.
+- Payroll pays layout commissions and daily bonuses, so the Incentives page shows those as "Paid in payroll". The daily bonus has no
+  Release button (payroll only, user decision 2026-12-17): its month table shows what's still `owed`, and Undo for months released before.
 
 ### Delivery address (SPX-style)
 
