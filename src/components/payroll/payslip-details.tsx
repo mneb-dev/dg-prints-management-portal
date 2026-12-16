@@ -71,6 +71,8 @@ export function PayslipDetails({ payslip }: { payslip: Payslip }) {
   const datesWith = (status: "half" | "absent") =>
     formatDays(payslip.days.filter((day) => day.status === status).map((day) => day.date))
 
+  const bonusDays = payslip.bonusDays - payslip.lateBonusDays.length
+
   return (
     <div className="flex flex-col gap-4 text-sm">
       <div className="flex flex-col gap-2">
@@ -112,16 +114,23 @@ export function PayslipDetails({ payslip }: { payslip: Payslip }) {
         <Line
           label="Total daily bonus"
           hint={
-            payslip.bonusDays > 0
-              ? `${countLabel(payslip.bonusDays, "day")}${payslip.absentDays > 0 ? " · absent days earn no bonus" : ""}`
+            bonusDays > 0
+              ? `${countLabel(bonusDays, "day")}${payslip.absentDays > 0 ? " · absent days earn no bonus" : ""}`
               : payslip.includeBonus
                 ? payslip.absentDays > 0
                   ? "Absent days earn no bonus"
                   : null
                 : "Not included in this payroll"
           }
-          amount={formatCurrency(payslip.bonus)}
+          amount={formatCurrency(payslip.bonus - payslip.lateBonus)}
         />
+        {payslip.lateBonus > 0 ? (
+          <Line
+            label={`Late bonus: ${formatDays(payslip.lateBonusDays)}`}
+            hint="Customer finished paying after that payroll was approved"
+            amount={formatCurrency(payslip.lateBonus)}
+          />
+        ) : null}
         {payslip.adjustments.map((adjustment, index) => (
           <Line key={index} label={adjustment.remarks} hint="Adjustment" amount={formatCurrency(adjustment.amount)} />
         ))}

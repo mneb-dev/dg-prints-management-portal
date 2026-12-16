@@ -15,6 +15,7 @@ import { toast } from "sonner"
 import { IconBadge } from "@/components/icon-badge"
 import { PageHeader } from "@/components/page-header"
 import { CatalogList } from "@/components/settings/catalog-list"
+import { DailyBonusPaymentLimitCard } from "@/components/settings/daily-bonus-payment-limit-card"
 import { ConvenienceFeeCard } from "@/components/settings/convenience-fee-card"
 import { ShopPaymentMethodsCard } from "@/components/settings/shop-payment-methods-card"
 import { MessengerLinkCard } from "@/components/settings/messenger-link-card"
@@ -92,16 +93,19 @@ function DailyBonusSection() {
       title="Daily sales bonus"
       description="Daily team sales thresholds and the bonus each one unlocks. Every staff member who sold that day earns the full amount, unless payroll marks them absent. Changes apply to every day not yet paid in payroll."
     >
-      <IncentiveTierList
-        tiers={dailyTiers}
-        isLoading={dailyTiersLoading}
-        onAdd={addDailyBonusTier}
-        onUpdate={updateDailyBonusTier}
-        onDelete={deleteDailyBonusTier}
-        thresholdLabel="When the day's team sales reach"
-        amountLabel="Each seller earns"
-        deleteTitle="Delete this daily bonus tier?"
-      />
+      <div className="flex flex-col gap-4">
+        <IncentiveTierList
+          tiers={dailyTiers}
+          isLoading={dailyTiersLoading}
+          onAdd={addDailyBonusTier}
+          onUpdate={updateDailyBonusTier}
+          onDelete={deleteDailyBonusTier}
+          thresholdLabel="When the day's team sales reach"
+          amountLabel="Each seller earns"
+          deleteTitle="Delete this daily bonus tier?"
+        />
+        <DailyBonusPaymentLimitCard />
+      </div>
     </SettingsSection>
   )
 }

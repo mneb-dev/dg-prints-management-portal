@@ -26,6 +26,7 @@ import { ToggleGroup } from "@/components/ui/toggle-group"
 import {
   countLabel,
   defaultWorkingDays,
+  formatDays,
   formatPeriod,
   roundMoney,
   usePayrollActions,
@@ -287,10 +288,10 @@ function RunPayrollForm({
       const basic = roundMoney(person.dailyRate * days)
       const commission = entry.includeCommission ? (owed?.commission ?? 0) : 0
       // Same rule as the server: no daily bonus on an absent day. A day outside this payroll's working
-      // days follows what another payroll marked.
+      // days follows what another payroll marked. Late bonuses (before this period) are always paid.
       const bonusItems = owed?.bonusItems ?? []
       const bonusItemsOwed = bonusItems.filter((item) =>
-        workingDays.includes(item.date) ? entry.marks[item.date] !== "absent" : !item.absentElsewhere
+        !item.late && workingDays.includes(item.date) ? entry.marks[item.date] !== "absent" : !item.absentElsewhere
       )
       const bonusOwed = roundMoney(bonusItemsOwed.reduce((total, item) => total + item.amount, 0))
       const bonus = entry.includeBonus ? bonusOwed : 0
@@ -315,7 +316,8 @@ function RunPayrollForm({
         entry,
         owed,
         bonusOwed,
-        bonusDays: bonusItemsOwed.length,
+        bonusDays: bonusItemsOwed.filter((item) => !item.late).length,
+        lateBonusDays: bonusItemsOwed.filter((item) => item.late).map((item) => item.date),
         bonusDaysLost: bonusItems.length - bonusItemsOwed.length,
         days,
         halfCount,
@@ -618,7 +620,7 @@ function RunPayrollForm({
                                         label="Daily bonus"
                                         detail={`${countLabel(line.bonusDays, "day")} in this period${
                                           line.bonusDaysLost > 0 ? `, ${countLabel(line.bonusDaysLost, "absent day")} not paid` : ""
-                                        }`}
+                                        }${line.lateBonusDays.length > 0 ? `, plus late bonus for ${formatDays(line.lateBonusDays)}` : ""}`}
                                         amount={line.bonusOwed}
                                         checked={entry.includeBonus}
                                         onCheckedChange={(checked) =>

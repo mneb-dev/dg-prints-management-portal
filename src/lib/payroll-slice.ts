@@ -32,6 +32,10 @@ export type Payslip = {
   commissionOrders: number
   bonus: number
   bonusDays: number
+  /** Part of `bonus` from before the period: orders fully paid after that day's payroll was approved. */
+  lateBonus: number
+  /** "yyyy-MM-dd", already counted in bonusDays. */
+  lateBonusDays: string[]
   adjustmentTotal: number
   /** basicPay + commission + bonus + adjustmentTotal */
   gross: number
@@ -71,7 +75,7 @@ export type PayrollEarnings = {
   commissionOrders: number
   /** Unpaid bonus days, before this payroll's attendance is applied. `absentElsewhere` = another
    * payroll marks them absent that day. */
-  bonusItems: { date: string; amount: number; absentElsewhere: boolean }[]
+  bonusItems: { date: string; amount: number; absentElsewhere: boolean; late: boolean }[]
 }
 
 export type PayslipInput = {

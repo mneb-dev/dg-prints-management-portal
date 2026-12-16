@@ -80,7 +80,7 @@ domain types/constants to the slice, re-exporting them from the facade rather th
   `PayItemsCell`.
 - `PayslipDetails` (both views) expands days worked; commissions and bonus show only a total and count, to keep payslips small.
 - Absent days earn no daily bonus (half days do). The run form applies this itself from `usePayrollEarnings`' per-day `bonusItems`;
-  keep it in step with the server's `payroll_bonus_owed`.
+  keep it in step with the server's `payroll_bonus_owed`. `late` items (before the period, completed by a late payment) always count.
 - `payroll-slice.ts` resets itself on `loggedOut`, so pay never stays in memory for the next person on a shared computer.
 - Payroll pays layout commissions and daily bonuses, so the Incentives page shows those as "Paid in payroll". The daily bonus has no
   Release button (payroll only, user decision 2026-12-17): its month table shows what's still `owed`, and Undo for months released before.

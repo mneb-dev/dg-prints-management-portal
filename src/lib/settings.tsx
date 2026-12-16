@@ -19,6 +19,7 @@ const FALLBACK_SETTINGS: AppSettings = {
   convenienceFeePercent: 0,
   shopPaymentMethods: ["gcash"],
   spxExportDefaults: { weightKg: 0.5, lengthCm: 20, widthCm: 15, heightCm: 5, itemType: "General merchandise" },
+  dailyBonusPaymentDays: 7,
   updatedAt: "",
 }
 
