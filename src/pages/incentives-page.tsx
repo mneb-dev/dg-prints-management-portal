@@ -15,6 +15,7 @@ import { IncentiveStaffShareTable } from "@/components/commission/incentive-staf
 import { IncentiveTierProgress, type TierProgressCopy } from "@/components/commission/incentive-tier-progress"
 import { PageHeader } from "@/components/page-header"
 import { PaginationBar } from "@/components/pagination-bar"
+import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAuth } from "@/lib/auth"
 import {
@@ -24,7 +25,12 @@ import {
   useMonthlyIncentiveSummary,
   usePreviousMonthlyIncentiveSummary,
 } from "@/lib/commission"
-import { MONTHLY_INCENTIVE_END_DATE, useDailyBonusSummary, usePreviousDailyBonusSummary } from "@/lib/daily-bonus"
+import {
+  MONTHLY_INCENTIVE_END_DATE,
+  SHOW_DAILY_BONUS,
+  useDailyBonusSummary,
+  usePreviousDailyBonusSummary,
+} from "@/lib/daily-bonus"
 import { computePeriodRange } from "@/lib/finance-period"
 import { useClampPage } from "@/lib/pagination"
 import { useUserOptions } from "@/lib/users"
@@ -32,7 +38,7 @@ import { useUserOptions } from "@/lib/users"
 type IncentivesTab = "daily" | "incentives" | "layout"
 
 const TAB_DESCRIPTIONS: Record<IncentivesTab, string> = {
-  daily: "Daily team target — everyone who sold that day earns the full bonus",
+  daily: SHOW_DAILY_BONUS ? "Daily team target — everyone who sold that day earns the full bonus" : "Coming soon",
   incentives: "Monthly team bonus, split by each person's share of sales",
   layout: "Per-order commission for layout work",
 }
@@ -64,7 +70,7 @@ export function IncentivesPage() {
   const [isMutating, setIsMutating] = useState(false)
   // Local date is fine here: the shop and its staff are all in the Philippines.
   const monthlyEnded = format(new Date(), "yyyy-MM-dd") >= MONTHLY_INCENTIVE_END_DATE
-  const [tab, setTab] = useState<IncentivesTab>("daily")
+  const [tab, setTab] = useState<IncentivesTab>(SHOW_DAILY_BONUS ? "daily" : "incentives")
 
   // Layout commission has no date filter -- it always covers all time.
   const layoutBy = isStaffView ? undefined : selectedStaffId || undefined
@@ -89,11 +95,15 @@ export function IncentivesPage() {
     monthlyEnded ? "" : monthlyIncentiveDateTo
   )
 
+  // Empty dates skip the request while the daily bonus is hidden.
   const {
     data: dailyBonus,
     isLoading: isDailyBonusLoading,
     isError: isDailyBonusError,
-  } = useDailyBonusSummary(monthlyIncentiveDateFrom, monthlyIncentiveDateTo)
+  } = useDailyBonusSummary(
+    SHOW_DAILY_BONUS ? monthlyIncentiveDateFrom : "",
+    SHOW_DAILY_BONUS ? monthlyIncentiveDateTo : ""
+  )
 
   // Staff-only comparison data: last calendar month is always fully elapsed, so no "clamp to
   // today" logic is needed here the way computePeriodRange's in-progress-period clamp assumes.
@@ -117,8 +127,8 @@ export function IncentivesPage() {
     isLoading: isPreviousDailyBonusLoading,
     isError: isPreviousDailyBonusError,
   } = usePreviousDailyBonusSummary(
-    isStaffView ? previousMonthFrom : "",
-    isStaffView ? previousMonthTo : ""
+    SHOW_DAILY_BONUS && isStaffView ? previousMonthFrom : "",
+    SHOW_DAILY_BONUS && isStaffView ? previousMonthTo : ""
   )
   const dailyComparisonPercent =
     dailyBonus?.ownShare && previousDailyBonus?.ownShare && previousDailyBonus.ownShare.commissionShare > 0
@@ -228,62 +238,74 @@ export function IncentivesPage() {
           value="daily"
           className="flex animate-in flex-col gap-6 duration-200 fade-in-0 motion-reduce:animate-none"
         >
-          <IncentiveTierProgress
-            copy={DAILY_COPY}
-            periodLabel={dailyBonus ? format(parseISO(dailyBonus.today.date), "EEEE, MMMM d") : "Today"}
-            totalStaffSales={dailyBonus?.today.totalStaffSales ?? 0}
-            pool={dailyBonus?.today.pool ?? 0}
-            tiers={dailyBonus?.tiers ?? []}
-            isLoading={isDailyBonusLoading && !dailyBonus}
-            isError={isDailyBonusError}
-            isStaffView={isStaffView}
-          />
+          {SHOW_DAILY_BONUS ? (
+            <>
+              <IncentiveTierProgress
+                copy={DAILY_COPY}
+                periodLabel={dailyBonus ? format(parseISO(dailyBonus.today.date), "EEEE, MMMM d") : "Today"}
+                totalStaffSales={dailyBonus?.today.totalStaffSales ?? 0}
+                pool={dailyBonus?.today.pool ?? 0}
+                tiers={dailyBonus?.tiers ?? []}
+                isLoading={isDailyBonusLoading && !dailyBonus}
+                isError={isDailyBonusError}
+                isStaffView={isStaffView}
+              />
 
-          {isStaffView ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <IncentiveOwnShareChart
-                {...DAILY_SHARE_COPY}
+              {isStaffView ? (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <IncentiveOwnShareChart
+                    {...DAILY_SHARE_COPY}
+                    periodLabel={monthlyIncentivePeriodLabel}
+                    ownShare={dailyBonus?.ownShare ?? null}
+                    pool={dailyBonus?.pool ?? 0}
+                    isLoading={isDailyBonusLoading && !dailyBonus}
+                    isError={isDailyBonusError}
+                    comparisonPercent={dailyComparisonPercent}
+                  />
+                  <IncentiveOwnShareChart
+                    {...DAILY_SHARE_COPY}
+                    periodLabel={previousMonthPeriodLabel}
+                    ownShare={previousDailyBonus?.ownShare ?? null}
+                    pool={previousDailyBonus?.pool ?? 0}
+                    isLoading={isPreviousDailyBonusLoading && !previousDailyBonus}
+                    isError={isPreviousDailyBonusError}
+                  />
+                </div>
+              ) : null}
+
+              <DailyBonusDaysTable
                 periodLabel={monthlyIncentivePeriodLabel}
-                ownShare={dailyBonus?.ownShare ?? null}
+                days={dailyBonus?.days ?? []}
+                todayDate={dailyBonus?.today.date ?? ""}
+                totalStaffSales={dailyBonus?.totalStaffSales ?? 0}
                 pool={dailyBonus?.pool ?? 0}
                 isLoading={isDailyBonusLoading && !dailyBonus}
                 isError={isDailyBonusError}
-                comparisonPercent={dailyComparisonPercent}
               />
-              <IncentiveOwnShareChart
-                {...DAILY_SHARE_COPY}
-                periodLabel={previousMonthPeriodLabel}
-                ownShare={previousDailyBonus?.ownShare ?? null}
-                pool={previousDailyBonus?.pool ?? 0}
-                isLoading={isPreviousDailyBonusLoading && !previousDailyBonus}
-                isError={isPreviousDailyBonusError}
-              />
-            </div>
-          ) : null}
 
-          <DailyBonusDaysTable
-            periodLabel={monthlyIncentivePeriodLabel}
-            days={dailyBonus?.days ?? []}
-            todayDate={dailyBonus?.today.date ?? ""}
-            totalStaffSales={dailyBonus?.totalStaffSales ?? 0}
-            pool={dailyBonus?.pool ?? 0}
-            isLoading={isDailyBonusLoading && !dailyBonus}
-            isError={isDailyBonusError}
-          />
+              {!isStaffView ? (
+                <IncentiveStaffShareTable
+                  rows={dailyBonus?.perStaff ?? []}
+                  isLoading={isDailyBonusLoading && !dailyBonus}
+                  isError={isDailyBonusError}
+                  title="Bonus split"
+                  description="What each person earned from this month's daily bonuses"
+                  amountLabel="Bonus"
+                  showDaysEarned
+                />
+              ) : null}
 
-          {!isStaffView ? (
-            <IncentiveStaffShareTable
-              rows={dailyBonus?.perStaff ?? []}
-              isLoading={isDailyBonusLoading && !dailyBonus}
-              isError={isDailyBonusError}
-              title="Bonus split"
-              description="What each person earned from this month's daily bonuses"
-              amountLabel="Bonus"
-              showDaysEarned
-            />
-          ) : null}
-
-          {!isStaffView ? <IncentiveHistoryTable source={DAILY_BONUS_HISTORY} /> : null}
+              {!isStaffView ? <IncentiveHistoryTable source={DAILY_BONUS_HISTORY} /> : null}
+            </>
+          ) : (
+            <Empty className="border">
+              <EmptyMedia variant="icon">
+                <CalendarCheckIcon />
+              </EmptyMedia>
+              <EmptyTitle>Coming soon</EmptyTitle>
+              <EmptyDescription>The daily sales bonus will be discussed soon.</EmptyDescription>
+            </Empty>
+          )}
         </TabsContent>
 
         <TabsContent
@@ -303,15 +325,18 @@ export function IncentivesPage() {
               . {isStaffView ? "Your last monthly bonus is below." : "Past months can still be released below."}
             </Notice>
           ) : (
-            <IncentiveTierProgress
-              periodLabel={monthlyIncentivePeriodLabel}
-              totalStaffSales={monthlyIncentive?.totalStaffSales ?? 0}
-              pool={monthlyIncentive?.pool ?? 0}
-              tiers={monthlyIncentive?.tiers ?? []}
-              isLoading={isMonthlyIncentiveLoading && !monthlyIncentive}
-              isError={isMonthlyIncentiveError}
-              isStaffView={isStaffView}
-            />
+            <>
+              <Notice>The Sales-target bonus will end on December 31, 2026.</Notice>
+              <IncentiveTierProgress
+                periodLabel={monthlyIncentivePeriodLabel}
+                totalStaffSales={monthlyIncentive?.totalStaffSales ?? 0}
+                pool={monthlyIncentive?.pool ?? 0}
+                tiers={monthlyIncentive?.tiers ?? []}
+                isLoading={isMonthlyIncentiveLoading && !monthlyIncentive}
+                isError={isMonthlyIncentiveError}
+                isStaffView={isStaffView}
+              />
+            </>
           )}
 
           {isStaffView && monthlyEnded ? (

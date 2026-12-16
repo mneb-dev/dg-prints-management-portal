@@ -11,6 +11,10 @@ import {
 } from "@/lib/daily-bonus-slice"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
 
+/** The daily sales bonus is still being discussed: its screens only show on a local dev server
+ * (`npm run dev`). Every deployed build shows "Coming soon" instead. */
+export const SHOW_DAILY_BONUS = import.meta.env.DEV
+
 export { MONTHLY_INCENTIVE_END_DATE } from "@/lib/daily-bonus-slice"
 export type {
   DailyBonusDay,

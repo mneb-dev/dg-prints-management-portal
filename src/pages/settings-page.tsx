@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button"
 import { CurrencyInput } from "@/components/ui/currency-input"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
+import { SHOW_DAILY_BONUS } from "@/lib/daily-bonus"
 import { useDailyBonusTierActions, useDailyBonusTiers } from "@/lib/daily-bonus-tiers"
 import { useIncentiveTierActions, useIncentiveTiers } from "@/lib/incentive-tiers"
 import { useOrderChannelActions, useOrderChannels } from "@/lib/order-channels"
@@ -37,12 +38,12 @@ const SAVED_FLASH_MS = 2000
 const SECTIONS = [
   { id: "payment-methods", label: "Payment methods" },
   { id: "order-channels", label: "Order channels" },
-  { id: "daily-bonus-tiers", label: "Daily bonus" },
+  ...(SHOW_DAILY_BONUS ? [{ id: "daily-bonus-tiers", label: "Daily bonus" }] : []),
   { id: "bonus-tiers", label: "Sales-target bonus" },
   { id: "shipping", label: "Shipping" },
   { id: "online-shop", label: "Online shop" },
   { id: "quick-sizes", label: "Quick sizes" },
-] as const
+]
 
 /** One settings group: heading + description on the left (sticky on wide screens), the controls on
  * the right — the standard two-column settings layout, stacking on mobile. */
@@ -79,6 +80,32 @@ function SettingsSection({
   )
 }
 
+/** Its own component so the tiers are only requested where the daily bonus is shown. */
+function DailyBonusSection() {
+  const { tiers: dailyTiers, isLoading: dailyTiersLoading } = useDailyBonusTiers()
+  const { addDailyBonusTier, updateDailyBonusTier, deleteDailyBonusTier } = useDailyBonusTierActions()
+
+  return (
+    <SettingsSection
+      id="daily-bonus-tiers"
+      icon={CalendarCheckIcon}
+      title="Daily sales bonus"
+      description="Daily team sales thresholds and the bonus each one unlocks. Every staff member who sold that day earns the full amount. Changes apply to this month and any unreleased past months."
+    >
+      <IncentiveTierList
+        tiers={dailyTiers}
+        isLoading={dailyTiersLoading}
+        onAdd={addDailyBonusTier}
+        onUpdate={updateDailyBonusTier}
+        onDelete={deleteDailyBonusTier}
+        thresholdLabel="When the day's team sales reach"
+        amountLabel="Each seller earns"
+        deleteTitle="Delete this daily bonus tier?"
+      />
+    </SettingsSection>
+  )
+}
+
 export function SettingsPage() {
   const { paymentMethods, isLoading: methodsLoading } = usePaymentMethods()
   const {
@@ -100,8 +127,6 @@ export function SettingsPage() {
 
   const { tiers, isLoading: tiersLoading } = useIncentiveTiers()
   const { addIncentiveTier, updateIncentiveTier, deleteIncentiveTier } = useIncentiveTierActions()
-  const { tiers: dailyTiers, isLoading: dailyTiersLoading } = useDailyBonusTiers()
-  const { addDailyBonusTier, updateDailyBonusTier, deleteDailyBonusTier } = useDailyBonusTierActions()
 
   const { settings, isLoading: settingsLoading } = useSettings()
   const { updateSettings } = useSettingsActions()
@@ -192,29 +217,13 @@ export function SettingsPage() {
           />
         </SettingsSection>
 
-        <SettingsSection
-          id="daily-bonus-tiers"
-          icon={CalendarCheckIcon}
-          title="Daily sales bonus"
-          description="Daily team sales thresholds and the bonus each one unlocks. Every staff member who sold that day earns the full amount. Changes apply to this month and any unreleased past months."
-        >
-          <IncentiveTierList
-            tiers={dailyTiers}
-            isLoading={dailyTiersLoading}
-            onAdd={addDailyBonusTier}
-            onUpdate={updateDailyBonusTier}
-            onDelete={deleteDailyBonusTier}
-            thresholdLabel="When the day's team sales reach"
-            amountLabel="Each seller earns"
-            deleteTitle="Delete this daily bonus tier?"
-          />
-        </SettingsSection>
+        {SHOW_DAILY_BONUS ? <DailyBonusSection /> : null}
 
         <SettingsSection
           id="bonus-tiers"
           icon={TrophyIcon}
           title="Sales-target bonus"
-          description="Monthly team sales thresholds and the pool each one unlocks. Replaced by the daily sales bonus; December 2026 is its last month. Changes still apply to unreleased months up to then."
+          description="Monthly team sales thresholds and the pool each one unlocks. December 2026 is its last month. Changes still apply to unreleased months up to then."
         >
           <IncentiveTierList
             tiers={tiers}
