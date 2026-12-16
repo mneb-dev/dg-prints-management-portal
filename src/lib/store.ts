@@ -6,6 +6,8 @@ import commissionReducer from "@/lib/commission-slice"
 import expensesReducer from "@/lib/expenses-slice"
 import financeReducer from "@/lib/finance-slice"
 import incentiveTiersReducer from "@/lib/incentive-tiers-slice"
+import dailyBonusTiersReducer from "@/lib/daily-bonus-tiers-slice"
+import dailyBonusReducer from "@/lib/daily-bonus-slice"
 import orderChannelsReducer from "@/lib/order-channels-slice"
 import orderStatusesReducer from "@/lib/order-statuses-slice"
 import ordersReducer from "@/lib/orders-slice"
@@ -30,6 +32,8 @@ export const store = configureStore({
     commission: commissionReducer,
     settings: settingsReducer,
     incentiveTiers: incentiveTiersReducer,
+    dailyBonusTiers: dailyBonusTiersReducer,
+    dailyBonus: dailyBonusReducer,
     paymentMethods: paymentMethodsReducer,
     orderChannels: orderChannelsReducer,
     orderStatuses: orderStatusesReducer,

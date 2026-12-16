@@ -44,6 +44,7 @@ import { cn, formatCurrency, formatDate } from "@/lib/utils"
 const AUTO_SOURCE_LABELS: Record<ExpenseAutoSource, string> = {
   commission_release: "Created by a commission release",
   monthly_incentive_release: "Created by a monthly incentive release",
+  daily_bonus_release: "Created by a daily sales bonus release",
 }
 
 const AUTO_DELETE_REASON = "Undo the release on the Incentives page to remove it."

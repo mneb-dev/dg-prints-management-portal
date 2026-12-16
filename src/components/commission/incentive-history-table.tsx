@@ -24,11 +24,10 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
-  useIncentiveMonthSplit,
-  useMonthlyIncentiveHistory,
-  useMonthlyIncentiveReleaseActions,
-  type MonthlyIncentiveStaffShare,
-} from "@/lib/commission"
+  MONTHLY_INCENTIVE_HISTORY,
+  type IncentiveHistorySource,
+} from "@/components/commission/incentive-history-sources"
+import type { MonthlyIncentiveStaffShare } from "@/lib/commission"
 import { useSalesVisibility } from "@/lib/sales-visibility"
 import { cn, formatCurrency } from "@/lib/utils"
 
@@ -38,15 +37,17 @@ const YEAR_LOOKBACK = 4
 
 type ConfirmTarget = { periodMonth: string; action: "release" | "unrelease" }
 
-export function IncentiveHistoryTable() {
-  const currentYear = new Date().getFullYear()
+export function IncentiveHistoryTable({ source = MONTHLY_INCENTIVE_HISTORY }: { source?: IncentiveHistorySource }) {
+  const thisYear = new Date().getFullYear()
+  // The newest year the picker offers, kept inside the program's lifetime.
+  const currentYear = Math.min(Math.max(thisYear, source.firstYear ?? thisYear), source.lastYear ?? thisYear)
   const [year, setYear] = useState(currentYear)
   const [monthFilter, setMonthFilter] = useState("all")
   const [isMutating, setIsMutating] = useState(false)
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget | null>(null)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
 
-  const { rows, isLoading, isError, refetch } = useMonthlyIncentiveHistory(year)
+  const { rows, isLoading, isError, refetch } = source.useHistory(year)
 
   function toggleExpanded(periodMonth: string) {
     setExpanded((prev) => {
@@ -57,11 +58,14 @@ export function IncentiveHistoryTable() {
     })
   }
   const { isVisible } = useSalesVisibility()
-  const { release, unrelease } = useMonthlyIncentiveReleaseActions()
+  const { release, unrelease } = source.useReleaseActions()
 
   const yearOptions = useMemo(
-    () => Array.from({ length: YEAR_LOOKBACK + 1 }, (_, i) => currentYear - i),
-    [currentYear]
+    () =>
+      Array.from({ length: YEAR_LOOKBACK + 1 }, (_, i) => currentYear - i).filter(
+        (y) => y >= (source.firstYear ?? -Infinity)
+      ),
+    [currentYear, source.firstYear]
   )
 
   const filteredRows = useMemo(() => {
@@ -82,10 +86,10 @@ export function IncentiveHistoryTable() {
       const dateTo = format(endOfMonth(monthStart), "yyyy-MM-dd")
       if (confirmTarget.action === "release") {
         await release(dateFrom, dateTo)
-        toast.success("Monthly incentive released.")
+        toast.success(source.releasedToast)
       } else {
         await unrelease(dateFrom, dateTo)
-        toast.success("Monthly incentive release undone.")
+        toast.success(source.undoneToast)
       }
       refetch()
     } catch (err) {
@@ -101,8 +105,8 @@ export function IncentiveHistoryTable() {
       <CardHeader className="pb-4">
         <OrderFormSectionHeader
           icon={HistoryIcon}
-          title="Incentive releases"
-          description="Release each past month's pool to staff"
+          title={source.title}
+          description={source.description}
         />
         <CardAction className="flex items-center gap-2">
           <Select
@@ -261,7 +265,7 @@ export function IncentiveHistoryTable() {
                                   Release
                                 </Button>
                               </TooltipTrigger>
-                              <TooltipContent>No incentive to release — no tier was reached.</TooltipContent>
+                              <TooltipContent>{source.noPoolTooltip}</TooltipContent>
                             </Tooltip>
                           ) : (
                             <Button
@@ -281,7 +285,11 @@ export function IncentiveHistoryTable() {
                     {isExpanded ? (
                       <TableRow className="hover:bg-transparent">
                         <TableCell colSpan={5} className="px-4 pt-0 pb-4 whitespace-normal">
-                          <MonthSplitDonut periodMonth={row.periodMonth} className="ml-9 max-w-md" />
+                          <MonthSplitDonut
+                            periodMonth={row.periodMonth}
+                            useMonthSplit={source.useMonthSplit}
+                            className="ml-9 max-w-md"
+                          />
                         </TableCell>
                       </TableRow>
                     ) : null}
@@ -300,13 +308,13 @@ export function IncentiveHistoryTable() {
         icon={HandCoinsIcon}
         title={
           confirmTarget?.action === "release"
-            ? `Release ${confirmTarget ? format(parseISO(confirmTarget.periodMonth), "MMMM yyyy") : ""}'s incentive?`
+            ? `Release ${confirmTarget ? format(parseISO(confirmTarget.periodMonth), "MMMM yyyy") : ""}'s ${source.releaseNoun}?`
             : "Undo this release?"
         }
         description={
           confirmTarget?.action === "release"
             ? "Creates one payroll expense per staff member."
-            : "Deletes the payroll expenses this release created, so the incentive is computed live again."
+            : "Deletes the payroll expenses this release created, so it's computed live again."
         }
         confirmLabel={confirmTarget?.action === "release" ? "Release" : "Undo"}
         pendingLabel={confirmTarget?.action === "release" ? "Releasing…" : "Undoing…"}
@@ -314,7 +322,7 @@ export function IncentiveHistoryTable() {
         isPending={isMutating}
         onConfirm={handleConfirm}
       >
-        {confirmTarget?.action === "release" ? <MonthSplitDonut periodMonth={confirmTarget.periodMonth} /> : null}
+        {confirmTarget?.action === "release" ? <MonthSplitDonut periodMonth={confirmTarget.periodMonth} useMonthSplit={source.useMonthSplit} /> : null}
       </ConfirmDialog>
     </Card>
   )
@@ -354,8 +362,16 @@ function toSlices(rows: MonthlyIncentiveStaffShare[]): Slice[] {
 }
 
 /** One month's per-staff split as a small donut + legend, fetched on demand. */
-function MonthSplitDonut({ periodMonth, className }: { periodMonth: string; className?: string }) {
-  const { rows, isLoading, isError, refetch } = useIncentiveMonthSplit(periodMonth)
+function MonthSplitDonut({
+  periodMonth,
+  useMonthSplit,
+  className,
+}: {
+  periodMonth: string
+  useMonthSplit: IncentiveHistorySource["useMonthSplit"]
+  className?: string
+}) {
+  const { rows, isLoading, isError, refetch } = useMonthSplit(periodMonth)
   const slices = useMemo(() => toSlices(rows), [rows])
   const chartConfig = useMemo(
     () => Object.fromEntries(slices.map((slice) => [slice.key, { label: slice.name, color: slice.fill }])) satisfies ChartConfig,

@@ -21,7 +21,17 @@ export function IncentiveOwnShareChart({
   isLoading,
   isError,
   comparisonPercent,
+  description = "Your share of the team's incentive pool",
+  shareCaption = (percent) => `${percent.toFixed(1)}% of the team's sales this period`,
+  emptyTitle = "No incentive earned",
+  noPoolText = "The team didn't unlock a tier this period.",
+  noShareText = "No eligible sales logged this period.",
 }: {
+  noShareText?: string
+  description?: string
+  shareCaption?: (percentageShare: number) => string
+  emptyTitle?: string
+  noPoolText?: string
   periodLabel: string
   ownShare: MonthlyIncentiveOwnShare | null
   pool: number
@@ -43,7 +53,7 @@ export function IncentiveOwnShareChart({
   return (
     <Card>
       <CardHeader>
-        <OrderFormSectionHeader icon={PieChartIcon} title={periodLabel} description="Your share of the team's incentive pool" />
+        <OrderFormSectionHeader icon={PieChartIcon} title={periodLabel} description={description} />
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -61,9 +71,9 @@ export function IncentiveOwnShareChart({
             <EmptyMedia variant="icon">
               <PieChartIcon />
             </EmptyMedia>
-            <EmptyTitle>No incentive earned</EmptyTitle>
+            <EmptyTitle>{emptyTitle}</EmptyTitle>
             <EmptyDescription>
-              {pool <= 0 ? "The team didn't unlock a tier this period." : "No eligible sales logged this period."}
+              {pool <= 0 ? noPoolText : noShareText}
             </EmptyDescription>
           </Empty>
         ) : (
@@ -106,7 +116,7 @@ export function IncentiveOwnShareChart({
                 ) : null}
               </div>
               <span className="text-xs text-muted-foreground">
-                {ownShare!.percentageShare.toFixed(1)}% of the team's sales this period
+                {shareCaption(ownShare!.percentageShare)}
               </span>
             </div>
 

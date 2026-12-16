@@ -32,6 +32,7 @@ import { maxLengthMessage, parsePositiveAmount, positiveAmountMessage, requiredM
 const AUTO_SOURCE_TITLES: Record<ExpenseAutoSource, string> = {
   commission_release: "Created by a commission release",
   monthly_incentive_release: "Created by a monthly incentive release",
+  daily_bonus_release: "Created by a daily sales bonus release",
 }
 
 const ISO = "yyyy-MM-dd"
