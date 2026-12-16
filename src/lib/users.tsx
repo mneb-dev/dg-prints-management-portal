@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 
-import { apiClient } from "@/lib/api-client"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
 import {
   createUserThunk,
@@ -12,7 +11,7 @@ import {
   updateUserThunk,
   userOptionsRequestKey,
 } from "@/lib/users-slice"
-import type { Role, User, UserInput, UsersListResponse, UsersQueryParams } from "@/lib/users-slice"
+import type { Role, UserInput, UsersQueryParams } from "@/lib/users-slice"
 
 export {
   canManageUser,
@@ -102,41 +101,6 @@ export function useUserOptions(enabled = true, includeInactive = false, role?: R
   }, [dispatch, enabled, includeInactive, role, isCached])
 
   return { users: users ?? [], isLoading: enabled && !isCached }
-}
-
-/**
- * One-off fetch of active staff with a configured daily rate, for the Expenses page's
- * "Run Payroll" staff picker. Kept in local component state (not the shared `state.users.items`)
- * so it doesn't disturb the Users page's own paginated view, same independence reasoning as
- * useUserOptions above. Capped at 50 staff -- fine for a shop this size; revisit if it isn't.
- */
-export function useStaffWithDailyRate(enabled: boolean) {
-  const [staff, setStaff] = useState<User[]>([])
-  const [isLoading, setIsLoading] = useState(enabled)
-
-  useEffect(() => {
-    if (!enabled) return
-    let cancelled = false
-    setIsLoading(true)
-    // Called directly, not through fetchUsersThunk: that thunk's reducer would overwrite the Users
-    // page's cached list (state.users.items/total) with this staff-only result.
-    apiClient
-      .get<UsersListResponse>("/users", {
-        params: { page: 1, pageSize: 50, role: "staff", status: "active", sortBy: "name", sortDir: "asc" },
-      })
-      .then(({ data }) => {
-        if (!cancelled) setStaff(data.items.filter((u) => u.dailyRate != null && u.dailyRate > 0))
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setIsLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [enabled])
-
-  return { staff, isLoading }
 }
 
 /** User create/update/delete only — no list fetch. For dialogs and the Users page's delete action. */

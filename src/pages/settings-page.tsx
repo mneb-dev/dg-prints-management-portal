@@ -90,7 +90,7 @@ function DailyBonusSection() {
       id="daily-bonus-tiers"
       icon={CalendarCheckIcon}
       title="Daily sales bonus"
-      description="Daily team sales thresholds and the bonus each one unlocks. Every staff member who sold that day earns the full amount. Changes apply to this month and any unreleased past months."
+      description="Daily team sales thresholds and the bonus each one unlocks. Every staff member who sold that day earns the full amount, unless payroll marks them absent. Changes apply to this month and any unreleased past months."
     >
       <IncentiveTierList
         tiers={dailyTiers}

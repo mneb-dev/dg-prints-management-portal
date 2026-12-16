@@ -2,6 +2,7 @@ import { useEffect, type ComponentProps, type MouseEvent } from "react"
 import {
   CalculatorIcon,
   ExternalLinkIcon,
+  HandCoinsIcon,
   LayoutDashboardIcon,
   LineChartIcon,
   PackageIcon,
@@ -55,6 +56,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: "Accounting",
     items: [
       { title: "Expenses", url: "/expenses", icon: ReceiptTextIcon },
+      { title: "Payroll", url: "/payroll", icon: HandCoinsIcon },
       { title: "Finance", url: "/finance", icon: LineChartIcon },
       { title: "Incentives", url: "/incentives", icon: TrophyIcon },
     ],

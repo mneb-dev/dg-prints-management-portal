@@ -34,6 +34,8 @@ export type CommissionOrderRow = {
   releasedAt: string | null
   releasedBy: string | null
   releasedByName: string | null
+  /** Paid through an approved payroll: only reopening that payroll undoes it. */
+  paidInPayroll: boolean
 }
 
 export type MonthlyIncentiveTier = {
@@ -49,6 +51,8 @@ export type MonthlyIncentiveStaffShare = {
   ownSales: number
   percentageShare: number
   commissionShare: number
+  /** Daily bonus only: what releasing the month would still pay (payroll may have paid part of it). */
+  owed?: number
 }
 
 export type MonthlyIncentiveOwnShare = {
@@ -79,6 +83,8 @@ export type MonthlyIncentiveHistoryEntry = {
   releasedByName: string | null
   /** The one month release_monthly_incentive always refuses -- its sales total isn't final yet. */
   isCurrentMonth: boolean
+  /** Daily bonus only: what releasing the month would still pay. 0 = payroll paid it all. */
+  owed?: number
 }
 
 // No dates sent: the server treats that as all time.

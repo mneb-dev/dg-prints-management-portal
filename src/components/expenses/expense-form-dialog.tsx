@@ -33,6 +33,7 @@ const AUTO_SOURCE_TITLES: Record<ExpenseAutoSource, string> = {
   commission_release: "Created by a commission release",
   monthly_incentive_release: "Created by a monthly incentive release",
   daily_bonus_release: "Created by a daily sales bonus release",
+  payroll: "Created by an approved payroll",
 }
 
 const ISO = "yyyy-MM-dd"
@@ -187,7 +188,10 @@ export function ExpenseFormDialog({
                 <div className="flex flex-col gap-1">
                   <span className="font-medium">{AUTO_SOURCE_TITLES[autoSource]}</span>
                   <span className="text-muted-foreground">
-                    Amount, category and date are locked. Undo the release on the Incentives page to change them.
+                    Amount, category and date are locked.{" "}
+                    {autoSource === "payroll"
+                      ? "Reopen the payroll on the Payroll page to change them."
+                      : "Undo the release on the Incentives page to change them."}
                   </span>
                 </div>
               </div>

@@ -22,6 +22,7 @@ const FinancePage = lazyPage(() => import("@/pages/finance-page"), "FinancePage"
 const IncentivesPage = lazyPage(() => import("@/pages/incentives-page"), "IncentivesPage")
 const OrderDetailsPage = lazyPage(() => import("@/pages/order-details-page"), "OrderDetailsPage")
 const OrdersPage = lazyPage(() => import("@/pages/orders-page"), "OrdersPage")
+const PayrollPage = lazyPage(() => import("@/pages/payroll-page"), "PayrollPage")
 const ProductsPage = lazyPage(() => import("@/pages/products-page"), "ProductsPage")
 const ProfilePage = lazyPage(() => import("@/pages/profile-page"), "ProfilePage")
 const RecurringExpensesPage = lazyPage(() => import("@/pages/recurring-expenses-page"), "RecurringExpensesPage")
@@ -84,6 +85,8 @@ function App() {
             </ProtectedRoute>
           }
         />
+        {/* Everyone: staff see their own payslips, admin/superadmin run payroll. */}
+        <Route path="/payroll" element={<PayrollPage />} />
         <Route
           path="/finance"
           element={

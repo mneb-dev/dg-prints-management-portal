@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
+import { createAsyncThunk, createSlice, isAnyOf } from "@reduxjs/toolkit"
 
 import { apiClient } from "@/lib/api-client"
 import { getErrorMessage } from "@/lib/api-error"
@@ -9,6 +9,12 @@ import type {
   MonthlyIncentiveStaffShare,
   MonthlyIncentiveTier,
 } from "@/lib/commission-slice"
+import {
+  approvePayrollThunk,
+  deletePayrollThunk,
+  reopenPayrollThunk,
+  savePayrollThunk,
+} from "@/lib/payroll-slice"
 
 /** First month with no monthly Sales-target bonus (the daily bonus replaced it). The server's
  * `monthly_incentive_end_date()` is the source of truth; this copy only decides when the monthly
@@ -21,8 +27,10 @@ export type DailyBonusDay = {
   totalStaffSales: number
   /** The tier amount each seller earns that day (0 = no tier reached). */
   pool: number
-  /** Staff with an eligible sale that day -- each earns the full `pool` (no split). */
+  /** Staff with an eligible sale that day who weren't absent -- each earns the full `pool` (no split). */
   sellers: number
+  /** Staff with a sale but marked absent in payroll: the sale counts, they earn nothing. */
+  absentSellers: number
   /** pool × sellers. */
   payout: number
 }
@@ -261,6 +269,18 @@ const dailyBonusSlice = createSlice({
       .addCase(unreleaseDailyBonusThunk.fulfilled, (state, action) => {
         delete state.splits[monthKey(action.meta.arg.dateFrom)]
       })
+      // Absences marked in payroll, and what payroll paid, change these amounts.
+      .addMatcher(
+        isAnyOf(
+          savePayrollThunk.fulfilled,
+          approvePayrollThunk.fulfilled,
+          reopenPayrollThunk.fulfilled,
+          deletePayrollThunk.fulfilled
+        ),
+        (state) => {
+          state.splits = {}
+        }
+      )
   },
 })
 

@@ -45,9 +45,14 @@ const AUTO_SOURCE_LABELS: Record<ExpenseAutoSource, string> = {
   commission_release: "Created by a commission release",
   monthly_incentive_release: "Created by a monthly incentive release",
   daily_bonus_release: "Created by a daily sales bonus release",
+  payroll: "Created by an approved payroll",
 }
 
-const AUTO_DELETE_REASON = "Undo the release on the Incentives page to remove it."
+function autoDeleteReason(source: ExpenseAutoSource): string {
+  return source === "payroll"
+    ? "Reopen it on the Payroll page to remove this expense."
+    : "Undo the release on the Incentives page to remove it."
+}
 
 function Columns({ canManage }: { canManage?: boolean }) {
   return (
@@ -113,7 +118,7 @@ function RowActions({
           </DropdownMenuItem>
           {autoSource && (
             <p className="px-2 pt-1 pb-2 text-xs text-muted-foreground">
-              {AUTO_SOURCE_LABELS[autoSource]}. {AUTO_DELETE_REASON}
+              {AUTO_SOURCE_LABELS[autoSource]}. {autoDeleteReason(autoSource)}
             </p>
           )}
         </DropdownMenuContent>

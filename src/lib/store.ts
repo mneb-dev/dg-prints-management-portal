@@ -11,6 +11,7 @@ import dailyBonusReducer from "@/lib/daily-bonus-slice"
 import orderChannelsReducer from "@/lib/order-channels-slice"
 import orderStatusesReducer from "@/lib/order-statuses-slice"
 import ordersReducer from "@/lib/orders-slice"
+import payrollReducer from "@/lib/payroll-slice"
 import paymentMethodsReducer from "@/lib/payment-methods-slice"
 import { subscribeToLocalStorage } from "@/lib/persist-subscribe"
 import productsReducer from "@/lib/products-slice"
@@ -34,6 +35,7 @@ export const store = configureStore({
     incentiveTiers: incentiveTiersReducer,
     dailyBonusTiers: dailyBonusTiersReducer,
     dailyBonus: dailyBonusReducer,
+    payroll: payrollReducer,
     paymentMethods: paymentMethodsReducer,
     orderChannels: orderChannelsReducer,
     orderStatuses: orderStatusesReducer,

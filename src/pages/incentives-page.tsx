@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react"
-import { endOfMonth, format, parseISO, startOfMonth, subMonths } from "date-fns"
-import { CalendarCheckIcon, InfoIcon, PenToolIcon, TrophyIcon } from "lucide-react"
+import { differenceInCalendarDays, endOfMonth, format, parseISO, startOfMonth, subMonths } from "date-fns"
+import { CalendarCheckIcon, CalendarClockIcon, InfoIcon, PenToolIcon, TrophyIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { CommissionByStaffTable } from "@/components/commission/commission-by-staff-table"
@@ -38,7 +38,7 @@ import { useUserOptions } from "@/lib/users"
 type IncentivesTab = "daily" | "incentives" | "layout"
 
 const TAB_DESCRIPTIONS: Record<IncentivesTab, string> = {
-  daily: SHOW_DAILY_BONUS ? "Daily team target — everyone who sold that day earns the full bonus" : "Coming soon",
+  daily: SHOW_DAILY_BONUS ? "Daily team target — everyone at work who sold that day earns the full bonus" : "Coming soon",
   incentives: "Monthly team bonus, split by each person's share of sales",
   layout: "Per-order commission for layout work",
 }
@@ -326,7 +326,7 @@ export function IncentivesPage() {
             </Notice>
           ) : (
             <>
-              <Notice>The Sales-target bonus will end on December 31, 2026.</Notice>
+              <MonthlyBonusEndingBanner />
               <IncentiveTierProgress
                 periodLabel={monthlyIncentivePeriodLabel}
                 totalStaffSales={monthlyIncentive?.totalStaffSales ?? 0}
@@ -452,7 +452,32 @@ const DAILY_SHARE_COPY = {
   shareCaption: (percent: number) => `${percent.toFixed(1)}% of everything paid out this month`,
   emptyTitle: "No daily bonus earned",
   noPoolText: "No day reached a tier this month.",
-  noShareText: "You had no sales on a day that reached a tier.",
+  noShareText: "You had no sales on a day that reached a tier, or you were absent.",
+}
+
+/** Staff and admins see this until the monthly bonus ends. Same gold look as the Orders page's
+ * partial payments banner. */
+function MonthlyBonusEndingBanner() {
+  const daysLeft = differenceInCalendarDays(parseISO(LAST_MONTHLY_TO), new Date())
+  return (
+    <section
+      aria-label="Sales-target bonus ending"
+      className="flex flex-wrap items-center gap-4 rounded-xl border border-l-4 border-l-order-status-gold bg-order-status-gold/10 p-4 shadow-[var(--shadow-button)]"
+    >
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-order-status-gold/20 text-order-status-gold">
+        <CalendarClockIcon aria-hidden className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1 basis-48">
+        <p className="text-lg leading-snug font-semibold text-balance">
+          The Sales-target bonus will end on December 31, 2026
+        </p>
+        <p className="text-sm text-muted-foreground">Sales made until then still count toward December's target.</p>
+      </div>
+      <span className="shrink-0 rounded-full bg-order-status-gold/20 px-4 py-1 text-sm font-semibold tabular-nums ring-1 ring-order-status-gold/40">
+        {daysLeft <= 0 ? "Last day" : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`}
+      </span>
+    </section>
+  )
 }
 
 /** One-line info strip, same look as the tier card's "next tier" hint. */

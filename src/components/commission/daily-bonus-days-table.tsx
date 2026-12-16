@@ -48,6 +48,14 @@ export function DailyBonusDaysTable({
   )
   const bonus = (day: DailyBonusDay) =>
     day.pool > 0 ? formatCurrency(day.pool) : <span className="text-muted-foreground">No tier</span>
+  const sellers = (day: DailyBonusDay) => (
+    <>
+      {day.sellers}
+      {day.absentSellers > 0 ? (
+        <span className="block text-xs text-muted-foreground">{day.absentSellers} absent, no bonus</span>
+      ) : null}
+    </>
+  )
   const payout = (day: DailyBonusDay) =>
     day.payout > 0 ? <span className="font-semibold">{formatCurrency(day.payout)}</span> : <span className="text-muted-foreground">—</span>
 
@@ -103,7 +111,7 @@ export function DailyBonusDaysTable({
                     <TableCell className="px-4 font-medium">{dayLabel(day)}</TableCell>
                     <TableCell className="px-4 text-right tabular-nums">{sales(day.totalStaffSales)}</TableCell>
                     <TableCell className="px-4 text-right tabular-nums">{bonus(day)}</TableCell>
-                    <TableCell className="px-4 text-right tabular-nums">{day.sellers}</TableCell>
+                    <TableCell className="px-4 text-right tabular-nums">{sellers(day)}</TableCell>
                     <TableCell className="px-4 text-right tabular-nums">{payout(day)}</TableCell>
                   </TableRow>
                 ))}
@@ -131,7 +139,7 @@ export function DailyBonusDaysTable({
                       {bonus(day)}
                     </DataCardField>
                     <DataCardField label="Sellers" className="tabular-nums">
-                      {day.sellers}
+                      {sellers(day)}
                     </DataCardField>
                     <DataCardField label="Paid out" className="tabular-nums">
                       {payout(day)}
