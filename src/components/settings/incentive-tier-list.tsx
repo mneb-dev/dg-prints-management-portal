@@ -36,14 +36,23 @@ export function IncentiveTierList({
   onAdd,
   onUpdate,
   onDelete,
+  thresholdLabel = "When team sales reach",
+  amountLabel = "Team earns",
+  deleteTitle = "Delete this incentive tier?",
+  deleteDescription = "Months already released don't change — only future and unreleased calculations.",
 }: {
-  tiers: IncentiveTier[]
+  /** Header wording — the Daily sales bonus list reuses this component with its own. */
+  thresholdLabel?: string
+  amountLabel?: string
+  deleteTitle?: string
+  deleteDescription?: string
+  tiers: Pick<IncentiveTier, "id" | "threshold" | "amount">[]
   isLoading?: boolean
   onAdd: (threshold: number, amount: number) => Promise<void>
   onUpdate: (id: string, input: { threshold?: number; amount?: number }) => Promise<void>
   onDelete: (id: string) => Promise<void>
 }) {
-  const [pendingDelete, setPendingDelete] = useState<IncentiveTier | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<Pick<IncentiveTier, "id"> | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const canDelete = tiers.length > 1
 
@@ -65,9 +74,9 @@ export function IncentiveTierList({
       <div className="overflow-hidden rounded-xl border bg-card shadow-[var(--shadow-soft)]">
         <div className={`${ROW_GRID} border-b bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground`}>
           <span className="max-sm:hidden">Tier</span>
-          <span>When team sales reach</span>
+          <span>{thresholdLabel}</span>
           <span />
-          <span>Team earns</span>
+          <span>{amountLabel}</span>
           <span />
         </div>
         {isLoading ? (
@@ -105,8 +114,8 @@ export function IncentiveTierList({
         onOpenChange={(open) => !open && setPendingDelete(null)}
         tone="danger"
         icon={Trash2Icon}
-        title="Delete this incentive tier?"
-        description="Months already released don't change — only future and unreleased calculations."
+        title={deleteTitle}
+        description={deleteDescription}
         confirmLabel="Delete"
         pendingLabel="Deleting…"
         isPending={isDeleting}
@@ -123,7 +132,7 @@ function TierRow({
   onUpdate,
   onDeleteRequest,
 }: {
-  tier: IncentiveTier
+  tier: Pick<IncentiveTier, "threshold" | "amount">
   step: number
   canDelete: boolean
   onUpdate: (input: { threshold?: number; amount?: number }) => Promise<void>

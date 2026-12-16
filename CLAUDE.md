@@ -70,6 +70,21 @@ domain types/constants to the slice, re-exporting them from the facade rather th
   refetched when `updatedAt`/`arrangedAt`/`orRequest.updatedAt` change). `src/lib/order-activity.ts` turns the stored
   dotted field paths into text (`FIELD_LABELS`, money/date/user fields); unknown fields fall back to a humanized name.
 
+### Payroll
+
+- `/payroll` is open to every signed-in user: admin/superadmin get `PayrollAdminView` (list, Run payroll form, side sheet at
+  `?payroll=<id>` with Approve / Edit / Delete / Reopen), staff get `MyPayslipsView` (`GET /payroll/mine`: own, approved only).
+- Saving only makes a draft; approval pays. The run form's totals are a preview (`usePayrollEarnings`) and the server computes the
+  real ones. `GET /payroll/staff` lists who can be paid (not `/users`, which needs `manage_users`). Approving sends the total on screen and is refused if it changed.
+- Adjustments (extra pay) and deductions are the same `PayrollItem` shape, both always positive; the run form edits both with
+  `PayItemsCell`.
+- `PayslipDetails` (both views) expands days worked; commissions and bonus show only a total and count, to keep payslips small.
+- Absent days earn no daily bonus (half days do). The run form applies this itself from `usePayrollEarnings`' per-day `bonusItems`;
+  keep it in step with the server's `payroll_bonus_owed`.
+- `payroll-slice.ts` resets itself on `loggedOut`, so pay never stays in memory for the next person on a shared computer.
+- Payroll pays layout commissions and daily bonuses, so the Incentives page shows those as "Paid in payroll" and its daily bonus
+  release previews only what's still `owed`.
+
 ### Delivery address (SPX-style)
 
 - The order form's delivery section stores `shippingAddress.parts` (`detail`, `barangay`, `city`, `province`,

@@ -15,10 +15,19 @@ export function IncentiveStaffShareTable({
   rows,
   isLoading,
   isError,
+  title = "Incentive split",
+  description = "Each person's share of this month's pool",
+  amountLabel = "Incentive",
+  showDaysEarned = false,
 }: {
-  rows: MonthlyIncentiveStaffShare[]
+  rows: (MonthlyIncentiveStaffShare & { daysEarned?: number })[]
   isLoading: boolean
   isError: boolean
+  title?: string
+  description?: string
+  amountLabel?: string
+  /** Daily sales bonus: how many tier-reaching days each person had sales on. */
+  showDaysEarned?: boolean
 }) {
   const { isVisible } = useSalesVisibility()
   const sales = (amount: number) => <Money amount={amount} hidden={!isVisible} />
@@ -30,8 +39,8 @@ export function IncentiveStaffShareTable({
       <CardHeader className="pb-4">
         <OrderFormSectionHeader
           icon={UsersIcon}
-          title="Incentive split"
-          description="Each person's share of this month's pool"
+          title={title}
+          description={description}
         />
       </CardHeader>
       <CardContent className="px-0">
@@ -45,7 +54,7 @@ export function IncentiveStaffShareTable({
               <EmptyMedia variant="icon">
                 <UsersIcon />
               </EmptyMedia>
-              <EmptyTitle>Couldn't load the incentive split</EmptyTitle>
+              <EmptyTitle>Couldn't load the split</EmptyTitle>
               <EmptyDescription>Try refreshing the page.</EmptyDescription>
             </Empty>
           </div>
@@ -65,8 +74,11 @@ export function IncentiveStaffShareTable({
               <TableRow className="hover:bg-transparent">
                 <TableHead className={TABLE_HEAD_CLASS}>Staff</TableHead>
                 <TableHead className={cn(TABLE_HEAD_CLASS, "text-right")}>Own sales</TableHead>
+                {showDaysEarned ? (
+                  <TableHead className={cn(TABLE_HEAD_CLASS, "text-right")}>Days earned</TableHead>
+                ) : null}
                 <TableHead className={cn(TABLE_HEAD_CLASS, "text-right")}>Share</TableHead>
-                <TableHead className={cn(TABLE_HEAD_CLASS, "text-right")}>Incentive</TableHead>
+                <TableHead className={cn(TABLE_HEAD_CLASS, "text-right")}>{amountLabel}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -74,6 +86,9 @@ export function IncentiveStaffShareTable({
                 <TableRow key={row.userId} className="hover:bg-transparent">
                   <TableCell className="px-4 font-medium">{row.name}</TableCell>
                   <TableCell className="px-4 text-right tabular-nums">{sales(row.ownSales)}</TableCell>
+                  {showDaysEarned ? (
+                    <TableCell className="px-4 text-right tabular-nums">{row.daysEarned ?? 0}</TableCell>
+                  ) : null}
                   <TableCell className="px-4 text-right text-muted-foreground tabular-nums">
                     {row.percentageShare.toFixed(1)}%
                   </TableCell>
@@ -87,6 +102,7 @@ export function IncentiveStaffShareTable({
               <TableRow className="hover:bg-transparent">
                 <TableCell className="px-4 text-muted-foreground">Total</TableCell>
                 <TableCell className="px-4 text-right tabular-nums">{sales(totalSales)}</TableCell>
+                {showDaysEarned ? <TableCell /> : null}
                 <TableCell className="px-4 text-right text-muted-foreground tabular-nums">100%</TableCell>
                 <TableCell className="px-4 text-right font-semibold tabular-nums">
                   {formatCurrency(totalIncentive)}

@@ -25,6 +25,7 @@ const ROUTES: { pattern: RegExp; segments: BreadcrumbSegment[] }[] = [
     pattern: /^\/expenses\/recurring$/,
     segments: [{ label: "Expenses", href: "/expenses" }, { label: "Recurring" }],
   },
+  { pattern: /^\/payroll$/, segments: [{ label: "Payroll" }] },
   { pattern: /^\/finance$/, segments: [{ label: "Finance" }] },
   { pattern: /^\/incentives$/, segments: [{ label: "Incentives" }] },
   { pattern: /^\/settings$/, segments: [{ label: "Settings" }] },

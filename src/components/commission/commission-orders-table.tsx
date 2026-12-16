@@ -182,7 +182,7 @@ export function CommissionOrdersTable({
                 </TableHeader>
                 <TableBody>
                   {rows.map((row) => {
-                    const releaseStatus = getCommissionReleaseStatus(row.paymentStatus, row.releasedAt)
+                    const releaseStatus = getCommissionReleaseStatus(row.paymentStatus, row.releasedAt, row.paidInPayroll)
                     return (
                       <TableRow key={row.id} className="hover:bg-transparent">
                         <TableCell className="px-4">
@@ -214,7 +214,7 @@ export function CommissionOrdersTable({
 
             <DataCardList className="border-t">
               {rows.map((row) => {
-                const releaseStatus = getCommissionReleaseStatus(row.paymentStatus, row.releasedAt)
+                const releaseStatus = getCommissionReleaseStatus(row.paymentStatus, row.releasedAt, row.paidInPayroll)
                 return (
                   <DataCardItem key={row.id}>
                     <div className="flex items-start justify-between gap-4">

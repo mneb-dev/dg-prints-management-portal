@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { CalendarCogIcon, HandCoinsIcon, PlusIcon } from "lucide-react"
+import { CalendarCogIcon, PlusIcon } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
@@ -7,7 +7,6 @@ import { DateRangeFilter } from "@/components/date-range-filter"
 import { DeleteExpenseDialog } from "@/components/expenses/delete-expense-dialog"
 import { ExpenseFormDialog } from "@/components/expenses/expense-form-dialog"
 import { ExpenseTable } from "@/components/expenses/expense-table"
-import { RunPayrollDialog } from "@/components/expenses/run-payroll-dialog"
 import { SpxFeesImportButton, type SpxFeesPrefill } from "@/components/expenses/spx-fees-import-button"
 import { ActiveFilterChips, FilterSearchInput, FilterToolbar, type ActiveFilter } from "@/components/filter-toolbar"
 import { ResponsiveFilters } from "@/components/responsive-filters"
@@ -62,7 +61,6 @@ export function ExpensesPage() {
   const [prefill, setPrefill] = useState<SpxFeesPrefill | null>(null)
   const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
-  const [runPayrollOpen, setRunPayrollOpen] = useState(false)
 
   useEffect(() => {
     if (debouncedSearch !== params.search) {
@@ -173,7 +171,7 @@ export function ExpensesPage() {
         title="Expenses"
         description={
           isLoading || isError
-            ? "Business spending and payroll"
+            ? "Business spending"
             : `${total.toLocaleString()} ${total === 1 ? "expense" : "expenses"}`
         }
         actions={
@@ -186,12 +184,6 @@ export function ExpensesPage() {
               >
                 <CalendarCogIcon data-icon="inline-start" />
                 <span className="hidden sm:inline">Recurring</span>
-              </Button>
-            )}
-            {canManage && (
-              <Button variant="outline" aria-label="Run payroll" onClick={() => setRunPayrollOpen(true)}>
-                <HandCoinsIcon data-icon="inline-start" />
-                <span className="hidden sm:inline">Run payroll</span>
               </Button>
             )}
             {canManage && <SpxFeesImportButton onParsed={handleSpxFees} />}
@@ -344,8 +336,6 @@ export function ExpensesPage() {
         onOpenChange={(open) => !open && setDeletingExpense(null)}
         onConfirm={handleConfirmDelete}
       />
-
-      <RunPayrollDialog open={runPayrollOpen} onOpenChange={setRunPayrollOpen} onCreated={refetch} />
     </div>
   )
 }
