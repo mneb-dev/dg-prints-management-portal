@@ -50,6 +50,7 @@ export type DailyBonusSummary = {
   today: DailyBonusDay
   /** The ladder, with progress against today's team sales. */
   tiers: MonthlyIncentiveTier[]
+  /** Hidden (empty) for staff callers. */
   days: DailyBonusDay[]
   /** Hidden (empty) for staff callers. percentageShare = share of the month's payout. */
   perStaff: DailyBonusStaffShare[]
