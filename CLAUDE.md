@@ -72,7 +72,7 @@ domain types/constants to the slice, re-exporting them from the facade rather th
 
 ### Payroll
 
-- `SHOW_PAYROLL` (`src/lib/payroll.tsx`) and `SHOW_DAILY_BONUS` (`src/lib/daily-bonus.tsx`) are local-only: deployed sites show "Coming soon".
+- `SHOW_PAYROLL` (`src/lib/payroll.tsx`) and `SHOW_DAILY_BONUS` (`src/lib/daily-bonus.tsx`) are on everywhere; set either to `import.meta.env.DEV` to show "Coming soon" on deployed sites.
 - `/payroll` is open to every signed-in user: admin/superadmin get `PayrollAdminView` (list, Run payroll form, side sheet at
   `?payroll=<id>` with Approve / Edit / Delete / Reopen), staff get `MyPayslipsView` (`GET /payroll/mine`: own, approved only).
 - Saving only makes a draft; approval pays. The run form's totals are a preview (`usePayrollEarnings`) and the server computes the
