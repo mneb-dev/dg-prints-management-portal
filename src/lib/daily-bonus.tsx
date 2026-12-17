@@ -11,10 +11,9 @@ import {
 } from "@/lib/daily-bonus-slice"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
 
-/** Shows the daily sales bonus on the Incentives and Settings pages. Local only for now (`npm run dev`):
- * deployed sites (dev and prod) show "Coming soon" on the tab and hide the Settings section. Payroll
- * and payslips still include the bonus. Set to true to show it everywhere. */
-export const SHOW_DAILY_BONUS: boolean = import.meta.env.DEV
+/** Shows the daily sales bonus on the Incentives and Settings pages, everywhere. Set to `import.meta.env.DEV`
+ * to show it only locally (deployed sites then show "Coming soon" and hide the Settings section). */
+export const SHOW_DAILY_BONUS: boolean = true
 
 export { MONTHLY_INCENTIVE_END_DATE } from "@/lib/daily-bonus-slice"
 export type {
