@@ -93,6 +93,8 @@ const ACTION_TITLES: Record<string, string> = {
   commission_released: "Commission released",
   commission_unreleased: "Commission release undone",
   status_renamed: "Status renamed",
+  deleted: "Moved to Trash",
+  restored: "Restored from Trash",
 }
 
 /** "shippingAddress.parts.zip" → "Zip"; "pricing.displaySize.width" → "Display size width". */

@@ -22,6 +22,7 @@ const FinancePage = lazyPage(() => import("@/pages/finance-page"), "FinancePage"
 const IncentivesPage = lazyPage(() => import("@/pages/incentives-page"), "IncentivesPage")
 const OrderDetailsPage = lazyPage(() => import("@/pages/order-details-page"), "OrderDetailsPage")
 const OrdersPage = lazyPage(() => import("@/pages/orders-page"), "OrdersPage")
+const OrderTrashPage = lazyPage(() => import("@/pages/order-trash-page"), "OrderTrashPage")
 const PayrollPage = lazyPage(() => import("@/pages/payroll-page"), "PayrollPage")
 const ProductsPage = lazyPage(() => import("@/pages/products-page"), "ProductsPage")
 const ProfilePage = lazyPage(() => import("@/pages/profile-page"), "ProfilePage")
@@ -56,6 +57,14 @@ function App() {
           element={
             <ProtectedRoute permission="manage_orders">
               <CreateOrderPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders/trash"
+          element={
+            <ProtectedRoute roles={["admin", "superadmin"]}>
+              <OrderTrashPage />
             </ProtectedRoute>
           }
         />

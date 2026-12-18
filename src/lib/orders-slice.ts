@@ -361,6 +361,8 @@ export type OrderActivityAction =
   | "commission_released"
   | "commission_unreleased"
   | "status_renamed"
+  | "deleted"
+  | "restored"
 
 /** One changed value: `field` is a dotted path (`payment.status`), or `item` for a line item
  * (from/to = the line's summary; null side = added/removed; `detail` = what changed on it). */
@@ -685,11 +687,12 @@ export const setOrderArrangedThunk = createAsyncThunk<
   }
 })
 
-export const deleteOrderThunk = createAsyncThunk<string, string, { rejectValue: string }>(
+/** Moves the order to Trash (admins review it there); `reason` is required by the server. */
+export const deleteOrderThunk = createAsyncThunk<string, { id: string; reason: string }, { rejectValue: string }>(
   "orders/delete",
-  async (id, { rejectWithValue }) => {
+  async ({ id, reason }, { rejectWithValue }) => {
     try {
-      await apiClient.delete(`/orders/${id}`)
+      await apiClient.delete(`/orders/${id}`, { data: { reason } })
       return id
     } catch (err) {
       return rejectWithValue(getErrorMessage(err))

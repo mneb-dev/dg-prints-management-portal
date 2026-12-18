@@ -430,8 +430,9 @@ export function useOrderActions() {
     return updateOrder(id, { status })
   }
 
-  async function deleteOrder(id: string): Promise<void> {
-    await dispatch(deleteOrderThunk(id)).unwrap()
+  /** Moves the order to Trash with the reason staff gave; an admin restores or purges it. */
+  async function deleteOrder(id: string, reason: string): Promise<void> {
+    await dispatch(deleteOrderThunk({ id, reason })).unwrap()
     refreshCustomerRankings()
   }
 
