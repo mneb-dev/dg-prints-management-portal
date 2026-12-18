@@ -34,6 +34,7 @@ import type {
   OrRequestInput,
   Payment,
 } from "@/lib/orders-slice"
+import { useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 export {
   DEFAULT_ORDERS_PARAMS,
@@ -148,8 +149,10 @@ export function useOrders() {
     dispatch(fetchOrdersThunk(params))
   }
 
+  const visibleOrders = useWithoutPendingDeletes(orders, "order")
+
   return {
-    orders,
+    orders: visibleOrders,
     total,
     params,
     setParams,

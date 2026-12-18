@@ -268,3 +268,56 @@
     color: transparent;
   }
 }
+/* --- Toasts (sonner) ---------------------------------------------------------------------------
+   Unlayered on purpose, with a [data-sonner-toaster] … [data-styled] prefix so these out-rank the
+   stylesheet sonner injects at runtime. One accent per type drives the left stripe, the icon and
+   the countdown bar. The bar is a background gradient (sonner already uses ::before/::after on
+   toasts) shrinking over --toast-duration, paused while sonner pauses its own timer (the stack is
+   hovered = data-expanded). deleteWithUndo (src/lib/undo-delete.ts) sets a longer --toast-duration.
+   Under prefers-reduced-motion sonner disables toast animations, so the bar stays full. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  --toast-accent: var(--muted-foreground);
+  box-shadow:
+    inset 4px 0 0 var(--toast-accent),
+    0 4px 12px rgb(0 0 0 / 0.1);
+  background-image: linear-gradient(var(--toast-accent), var(--toast-accent));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% 3px;
+  animation: toast-countdown var(--toast-duration, 5000ms) linear forwards;
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="success"] {
+  --toast-accent: var(--status-success);
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="error"] {
+  --toast-accent: var(--destructive);
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="warning"] {
+  --toast-accent: var(--status-warning);
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="info"] {
+  --toast-accent: var(--status-info);
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].toast-undo {
+  --toast-accent: var(--destructive);
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-icon] {
+  color: var(--toast-accent);
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-expanded="true"] {
+  animation-play-state: paused;
+}
+/* No bar on toasts that never close on their own, nor on the ones stacked behind the front one. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-type="loading"],
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"][data-expanded="false"][data-front="false"] {
+  background-image: none;
+}
+
+@keyframes toast-countdown {
+  from {
+    background-size: 100% 3px;
+  }
+  to {
+    background-size: 0% 3px;
+  }
+}

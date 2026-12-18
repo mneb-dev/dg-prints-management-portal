@@ -12,6 +12,7 @@ import {
   userOptionsRequestKey,
 } from "@/lib/users-slice"
 import type { Role, UserInput, UsersQueryParams } from "@/lib/users-slice"
+import { useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 export {
   canManageUser,
@@ -62,8 +63,10 @@ export function useUsers() {
     dispatch(fetchUsersThunk(params))
   }
 
+  const visibleUsers = useWithoutPendingDeletes(users, "user")
+
   return {
-    users,
+    users: visibleUsers,
     total,
     params,
     setParams,

@@ -8,6 +8,7 @@ import {
 import type { ProfileInput } from "@/lib/auth-slice"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
 import type { PermissionKey } from "@/lib/users-slice"
+import { flushPendingDeletes } from "@/lib/undo-delete"
 
 export type { CurrentUser, ProfileInput } from "@/lib/auth-slice"
 
@@ -26,6 +27,8 @@ export function useAuth() {
   }
 
   function logout() {
+    // Send any delete still waiting on its Undo toast while this user's token is still stored.
+    flushPendingDeletes()
     dispatch(loggedOut())
   }
 

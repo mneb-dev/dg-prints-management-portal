@@ -16,6 +16,7 @@ import {
   setPayrollsParams,
 } from "@/lib/payroll-slice"
 import type { PayrollEarnings, PayrollInput, PayrollPageParams, PayrollStaff } from "@/lib/payroll-slice"
+import { useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 export type {
   MyPayslip,
@@ -44,8 +45,10 @@ export function usePayrolls() {
     dispatch(fetchPayrollsThunk({ page: params.page, pageSize: params.pageSize }))
   }, [dispatch, params.page, params.pageSize])
 
+  const visiblePayrolls = useWithoutPendingDeletes(items, "payroll")
+
   return {
-    payrolls: items,
+    payrolls: visiblePayrolls,
     total,
     /** Last day any payroll covers; null before the first one. */
     lastPeriodEnd,

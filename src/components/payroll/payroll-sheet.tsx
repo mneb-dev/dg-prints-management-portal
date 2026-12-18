@@ -21,6 +21,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 import { Skeleton } from "@/components/ui/skeleton"
 import { countLabel, formatPeriod, roundMoney, usePayroll, usePayrollActions, type Payroll } from "@/lib/payroll"
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils"
+import { deleteWithUndo } from "@/lib/undo-delete"
 
 type Action = "approve" | "reopen" | "delete"
 
@@ -117,6 +118,22 @@ function PayrollView({
   const unpayable = payroll.payslips.filter((slip) => slip.netPay <= 0 || !slip.userId).map((slip) => slip.name)
 
   async function run(action: Action) {
+    if (action === "delete") {
+      // Hidden now, deleted when the Undo window ends.
+      const id = payroll.id
+      setConfirming(null)
+      onClose()
+      deleteWithUndo({
+        kind: "payroll",
+        id,
+        message: "Draft deleted.",
+        request: { path: `/payroll/${id}` },
+        commit: () => deletePayroll(id),
+        onCommitted: onChanged,
+        errorMessage: "Something went wrong. Please try again.",
+      })
+      return
+    }
     setIsPending(true)
     try {
       if (action === "approve") {
@@ -125,10 +142,6 @@ function PayrollView({
       } else if (action === "reopen") {
         await reopenPayroll(payroll.id)
         toast.success("Payroll reopened as a draft.")
-      } else {
-        await deletePayroll(payroll.id)
-        toast.success("Draft deleted.")
-        onClose()
       }
       onChanged()
     } catch (err) {

@@ -11,6 +11,7 @@ import { PaginationBar } from "@/components/pagination-bar"
 import { Button } from "@/components/ui/button"
 import { useRecurringExpenseActions, useRecurringExpenses, type RecurringExpense } from "@/lib/expenses"
 import { useClampPage } from "@/lib/pagination"
+import { deleteWithUndo } from "@/lib/undo-delete"
 
 export function RecurringExpensesPage() {
   const navigate = useNavigate()
@@ -22,7 +23,6 @@ export function RecurringExpensesPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [editingRecurring, setEditingRecurring] = useState<RecurringExpense | null>(null)
   const [deletingRecurring, setDeletingRecurring] = useState<RecurringExpense | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
   const [togglingId, setTogglingId] = useState<string | null>(null)
 
   function handleAdd() {
@@ -48,18 +48,17 @@ export function RecurringExpensesPage() {
     }
   }
 
-  async function handleConfirmDelete(recurring: RecurringExpense) {
-    setIsDeleting(true)
-    try {
-      await deleteRecurringExpense(recurring.id)
-      toast.success("Recurring expense deleted.")
-      setDeletingRecurring(null)
-      refetch()
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete recurring expense.")
-    } finally {
-      setIsDeleting(false)
-    }
+  function handleConfirmDelete(recurring: RecurringExpense) {
+    setDeletingRecurring(null)
+    deleteWithUndo({
+      kind: "recurring-expense",
+      id: recurring.id,
+      message: "Recurring expense deleted.",
+      request: { path: `/expenses/recurring/${recurring.id}` },
+      commit: () => deleteRecurringExpense(recurring.id),
+      onCommitted: refetch,
+      errorMessage: "Failed to delete recurring expense.",
+    })
   }
 
   return (
@@ -120,7 +119,6 @@ export function RecurringExpensesPage() {
 
       <DeleteRecurringExpenseDialog
         recurringExpense={deletingRecurring}
-        isDeleting={isDeleting}
         onOpenChange={(open) => !open && setDeletingRecurring(null)}
         onConfirm={handleConfirmDelete}
       />

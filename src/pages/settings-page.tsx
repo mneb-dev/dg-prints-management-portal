@@ -96,6 +96,7 @@ function DailyBonusSection() {
       <div className="flex flex-col gap-4">
         <IncentiveTierList
           tiers={dailyTiers}
+          deleteEndpoint="/daily-bonus-tiers"
           isLoading={dailyTiersLoading}
           onAdd={addDailyBonusTier}
           onUpdate={updateDailyBonusTier}
@@ -191,6 +192,7 @@ export function SettingsPage() {
         >
           <CatalogList
             items={paymentMethods}
+            deleteEndpoint="/payment-methods"
             isLoading={methodsLoading}
             noun="payment methods"
             addPlaceholder="Add a payment method…"
@@ -210,6 +212,7 @@ export function SettingsPage() {
         >
           <CatalogList
             items={orderChannels}
+            deleteEndpoint="/order-channels"
             isLoading={channelsLoading}
             noun="channels"
             addPlaceholder="Add a channel…"
@@ -231,6 +234,7 @@ export function SettingsPage() {
         >
           <IncentiveTierList
             tiers={tiers}
+            deleteEndpoint="/incentive-tiers"
             isLoading={tiersLoading}
             onAdd={addIncentiveTier}
             onUpdate={updateIncentiveTier}

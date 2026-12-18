@@ -19,6 +19,7 @@ import type {
   RecurringExpenseInput,
   RecurringExpensesQueryParams,
 } from "@/lib/expenses-slice"
+import { useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 export {
   EXPENSE_CATEGORIES,
@@ -70,8 +71,10 @@ export function useExpenses() {
     dispatch(fetchExpensesThunk(params))
   }
 
+  const visibleExpenses = useWithoutPendingDeletes(expenses, "expense")
+
   return {
-    expenses,
+    expenses: visibleExpenses,
     total,
     params,
     setParams,
@@ -126,8 +129,10 @@ export function useRecurringExpenses() {
     dispatch(fetchRecurringExpensesThunk(params))
   }
 
+  const visibleRecurring = useWithoutPendingDeletes(recurring, "recurring-expense")
+
   return {
-    recurring,
+    recurring: visibleRecurring,
     total,
     activeCount,
     params,

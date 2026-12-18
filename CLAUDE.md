@@ -70,6 +70,13 @@ domain types/constants to the slice, re-exporting them from the facade rather th
   refetched when `updatedAt`/`arrangedAt`/`orRequest.updatedAt` change). `src/lib/order-activity.ts` turns the stored
   dotted field paths into text (`FIELD_LABELS`, money/date/user fields); unknown fields fall back to a humanized name.
 
+### Toasts and Undo
+
+- Toast look (type colors, 5 s countdown bar) is global — see `docs/design-system.md` → "Toasts".
+- Every delete goes through `deleteWithUndo` (`src/lib/undo-delete.ts`): hidden at once, sent after a 6 s Undo
+  window. A list showing a deletable record must filter it with `useWithoutPendingDeletes(items, kind)`
+  (done in the facade hooks: orders, products, expenses, recurring, users, payrolls; settings lists do it themselves).
+
 ### Order Trash
 
 - Deleting an order moves it to Trash (`DeleteOrderDialog` requires a reason, sent as `DELETE /orders/:id` body `{ reason }`).

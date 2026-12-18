@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { CalendarCogIcon, PlusIcon } from "lucide-react"
 import { useNavigate } from "react-router-dom"
-import { toast } from "sonner"
 
 import { DateRangeFilter } from "@/components/date-range-filter"
 import { DeleteExpenseDialog } from "@/components/expenses/delete-expense-dialog"
@@ -27,6 +26,7 @@ import { useClampPage } from "@/lib/pagination"
 import { usePaymentMethods } from "@/lib/payment-methods"
 import { useUserOptions } from "@/lib/users"
 import { useDebouncedValue } from "@/lib/use-debounced-value"
+import { deleteWithUndo } from "@/lib/undo-delete"
 
 const ANY_CATEGORY = "All categories"
 const ANY_METHOD = "All payment methods"
@@ -60,7 +60,6 @@ export function ExpensesPage() {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null)
   const [prefill, setPrefill] = useState<SpxFeesPrefill | null>(null)
   const [deletingExpense, setDeletingExpense] = useState<Expense | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
     if (debouncedSearch !== params.search) {
@@ -151,18 +150,17 @@ export function ExpensesPage() {
     setFormOpen(true)
   }
 
-  async function handleConfirmDelete(expense: Expense) {
-    setIsDeleting(true)
-    try {
-      await deleteExpense(expense.id)
-      toast.success("Expense deleted.")
-      setDeletingExpense(null)
-      refetch()
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete expense.")
-    } finally {
-      setIsDeleting(false)
-    }
+  function handleConfirmDelete(expense: Expense) {
+    setDeletingExpense(null)
+    deleteWithUndo({
+      kind: "expense",
+      id: expense.id,
+      message: "Expense deleted.",
+      request: { path: `/expenses/${expense.id}` },
+      commit: () => deleteExpense(expense.id),
+      onCommitted: refetch,
+      errorMessage: "Failed to delete expense.",
+    })
   }
 
   return (
@@ -332,7 +330,6 @@ export function ExpensesPage() {
 
       <DeleteExpenseDialog
         expense={deletingExpense}
-        isDeleting={isDeleting}
         onOpenChange={(open) => !open && setDeletingExpense(null)}
         onConfirm={handleConfirmDelete}
       />

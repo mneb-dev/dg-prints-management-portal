@@ -69,6 +69,7 @@ import {
   type Payment,
   type PaymentStatus,
 } from "@/lib/orders"
+import { deleteWithUndo } from "@/lib/undo-delete"
 
 // The SPX bulk tools (and the spreadsheet code they bring) load only when one is opened.
 const SpxExportDialog = lazy(() =>
@@ -223,7 +224,6 @@ export function OrdersPage() {
   const [isCancelling, setIsCancelling] = useState(false)
   const [isRefunding, setIsRefunding] = useState(false)
   const [isReturning, setIsReturning] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
   const [isPaying, setIsPaying] = useState(false)
   const [isSavingOrRequest, setIsSavingOrRequest] = useState(false)
   const [isSavingArranged, setIsSavingArranged] = useState(false)
@@ -319,19 +319,21 @@ export function OrdersPage() {
     }
   }
 
-  async function handleConfirmDelete(order: Order, reason: string) {
-    setIsDeleting(true)
-    try {
-      await deleteOrder(order.id, reason)
-      setTrashVersion((version) => version + 1)
-      toast.success("Order moved to Trash. An admin will review it.")
-      setDeletingOrder(null)
-      refetch()
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete order.")
-    } finally {
-      setIsDeleting(false)
-    }
+  function handleConfirmDelete(order: Order, reason: string) {
+    setDeletingOrder(null)
+    if (viewingOrderId === order.id) closeOrderSheet()
+    deleteWithUndo({
+      kind: "order",
+      id: order.id,
+      message: `Order ${order.orderNumber} moved to Trash. An admin will review it.`,
+      request: { path: `/orders/${order.id}`, body: { reason } },
+      commit: () => deleteOrder(order.id, reason),
+      onCommitted: () => {
+        setTrashVersion((version) => version + 1)
+        refetch()
+      },
+      errorMessage: "Failed to delete order.",
+    })
   }
 
   async function handleConfirmRequestOr(order: Order, input: OrRequestInput) {
@@ -858,7 +860,6 @@ export function OrdersPage() {
 
       <DeleteOrderDialog
         order={deletingOrder}
-        isDeleting={isDeleting}
         onOpenChange={(open) => !open && setDeletingOrder(null)}
         onConfirm={handleConfirmDelete}
       />

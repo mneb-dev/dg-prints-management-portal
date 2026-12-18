@@ -20,6 +20,7 @@ import {
   type TrashedOrderSummary,
 } from "@/lib/order-trash"
 import { cn, formatCurrency, formatDateTime } from "@/lib/utils"
+import { deleteWithUndo, useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 function stopRowClick(event: MouseEvent) {
   event.stopPropagation()
@@ -173,7 +174,8 @@ function TrashedOrderPreview({
 
 export function OrderTrashPage() {
   const navigate = useNavigate()
-  const { rows, isLoading, isFetching, error, refetch, removeRow } = useTrashedOrders()
+  const { rows: allRows, isLoading, isFetching, error, refetch, removeRow } = useTrashedOrders()
+  const rows = useWithoutPendingDeletes(allRows, "trashed-order")
   const { restore, deleteForever } = useOrderTrashActions()
 
   const [previewId, setPreviewId] = useState<string | null>(null)
@@ -198,19 +200,18 @@ export function OrderTrashPage() {
     }
   }
 
-  async function handlePurge(item: TrashedOrderSummary) {
-    setIsPending(true)
-    try {
-      await deleteForever(item.id)
-      removeRow(item.id)
-      setPurging(null)
-      setPreviewId(null)
-      toast.success(`Order ${item.orderNumber} permanently deleted.`)
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete the order.")
-    } finally {
-      setIsPending(false)
-    }
+  function handlePurge(item: TrashedOrderSummary) {
+    setPurging(null)
+    if (previewId === item.id) setPreviewId(null)
+    deleteWithUndo({
+      kind: "trashed-order",
+      id: item.id,
+      message: `Order ${item.orderNumber} permanently deleted.`,
+      request: { path: `/orders/trash/${item.id}` },
+      commit: () => deleteForever(item.id),
+      onCommitted: () => removeRow(item.id),
+      errorMessage: "Failed to delete the order.",
+    })
   }
 
   const actionHandlers = { onRestore: setRestoring, onPurge: setPurging }
@@ -388,11 +389,9 @@ export function OrderTrashPage() {
         tone="danger"
         icon={Trash2Icon}
         title={<>Permanently delete order <Name>{purging?.orderNumber}</Name>?</>}
-        description="The order and its history are erased. This can't be undone."
+        description="The order and its history are erased. After the few seconds to undo, this can't be undone."
         confirmLabel="Delete forever"
-        pendingLabel="Deleting…"
-        isPending={isPending}
-        onConfirm={() => purging && void handlePurge(purging)}
+        onConfirm={() => purging && handlePurge(purging)}
       />
     </div>
   )
