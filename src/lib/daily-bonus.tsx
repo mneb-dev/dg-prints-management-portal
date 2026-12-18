@@ -11,9 +11,10 @@ import {
 } from "@/lib/daily-bonus-slice"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
 
-/** Shows the daily sales bonus on the Incentives and Settings pages, everywhere. Set to `import.meta.env.DEV`
+/** Shows the daily sales bonus on the Incentives and Settings pages. PROD (main) ONLY: hidden on deployed prod
+ * ("Coming soon", Settings section hidden); the dev branch keeps it `true`. Set to `true` to show it, or `import.meta.env.DEV`
  * to show it only locally (deployed sites then show "Coming soon" and hide the Settings section). */
-export const SHOW_DAILY_BONUS: boolean = true
+export const SHOW_DAILY_BONUS: boolean = import.meta.env.DEV
 
 export { MONTHLY_INCENTIVE_END_DATE } from "@/lib/daily-bonus-slice"
 export type {
