@@ -42,6 +42,7 @@ import {
   useProducts,
   type Product,
 } from "@/lib/products"
+import { deleteWithUndo } from "@/lib/undo-delete"
 
 const ANY_CATEGORY = "All Categories"
 const ALL_STATUS = "all"
@@ -75,7 +76,6 @@ export function ProductsPage() {
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null)
   // Staff/viewers get a simple read-only product card instead of the editor.
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
   const [imagesProductId, setImagesProductId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -151,18 +151,17 @@ export function ProductsPage() {
     setFormOpen(true)
   }
 
-  async function handleConfirmDelete(product: Product) {
-    setIsDeleting(true)
-    try {
-      await deleteProduct(product.id)
-      toast.success("Product deleted.")
-      setDeletingProduct(null)
-      refetch()
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete product.")
-    } finally {
-      setIsDeleting(false)
-    }
+  function handleConfirmDelete(product: Product) {
+    setDeletingProduct(null)
+    deleteWithUndo({
+      kind: "product",
+      id: product.id,
+      message: "Product deleted.",
+      request: { path: `/products/${product.id}` },
+      commit: () => deleteProduct(product.id),
+      onCommitted: refetch,
+      errorMessage: "Failed to delete product.",
+    })
   }
 
   async function handleToggleShop(product: Product, showInShop: boolean) {
@@ -400,7 +399,6 @@ export function ProductsPage() {
 
       <DeleteProductDialog
         product={deletingProduct}
-        isDeleting={isDeleting}
         onOpenChange={(open) => !open && setDeletingProduct(null)}
         onConfirm={handleConfirmDelete}
       />

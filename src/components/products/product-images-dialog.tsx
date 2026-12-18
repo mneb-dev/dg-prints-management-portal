@@ -28,9 +28,10 @@ import { Spinner } from "@/components/ui/spinner"
 import { getErrorMessage } from "@/lib/api-error"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
 import { ACCEPTED_IMAGE_TYPES, deleteImage, MAX_PRODUCT_IMAGES, reorderImages } from "@/lib/product-images"
-import { productImagesChanged, type ProductImage } from "@/lib/products-slice"
+import { productImageRemoved, productImagesChanged, type ProductImage } from "@/lib/products-slice"
 import { useImageUploads, type UploadItem } from "@/lib/use-image-uploads"
 import { cn } from "@/lib/utils"
+import { deleteWithUndo, useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 const TILE_CLASS = "relative aspect-square overflow-hidden rounded-xl border bg-muted"
 
@@ -192,6 +193,8 @@ function UploadTile({
 
 /** Upload, order and delete a product's photos. The first image is the main one (shown on shop
  *  cards); the rest appear in the product page's gallery. Every change saves immediately. */
+const NO_IMAGES: ProductImage[] = []
+
 export function ProductImagesDialog({
   productId,
   onOpenChange,
@@ -208,16 +211,15 @@ export function ProductImagesDialog({
         null)
       : null
   )
-  const images = product?.images ?? []
+  const images = useWithoutPendingDeletes(product?.images ?? NO_IMAGES, "product-image")
   const uploads = useImageUploads(productId, images.length)
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [isReordering, setIsReordering] = useState(false)
   const [deleting, setDeleting] = useState<ProductImage | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
 
   const canAdd = uploads.remaining > 0
-  const busy = isReordering || isDeleting
+  const busy = isReordering
 
   function queueFiles(files: FileList | File[] | null) {
     if (!files || files.length === 0) return
@@ -246,24 +248,25 @@ export function ProductImagesDialog({
     }
   }
 
-  async function handleConfirmDelete() {
+  function handleConfirmDelete() {
     if (!product || !deleting) return
-    setIsDeleting(true)
-    try {
-      await deleteImage(product.id, deleting.id)
-      dispatch(
-        productImagesChanged({
-          productId: product.id,
-          images: images.filter((image) => image.id !== deleting.id),
-        })
-      )
-      toast.success("Image deleted.")
-      setDeleting(null)
-    } catch (err) {
-      toast.error(getErrorMessage(err))
-    } finally {
-      setIsDeleting(false)
-    }
+    const productId = product.id
+    const imageId = deleting.id
+    setDeleting(null)
+    deleteWithUndo({
+      kind: "product-image",
+      id: imageId,
+      message: "Image deleted.",
+      request: { path: `/products/${productId}/images/${imageId}` },
+      commit: async () => {
+        try {
+          await deleteImage(productId, imageId)
+        } catch (err) {
+          throw getErrorMessage(err)
+        }
+        dispatch(productImageRemoved({ productId, imageId }))
+      },
+    })
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
@@ -408,9 +411,7 @@ export function ProductImagesDialog({
             : "It will be removed from the product and the online shop. This can't be undone."
         }
         confirmLabel="Delete"
-        pendingLabel="Deleting…"
-        isPending={isDeleting}
-        onConfirm={() => void handleConfirmDelete()}
+        onConfirm={handleConfirmDelete}
       />
     </>
   )

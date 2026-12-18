@@ -70,6 +70,20 @@ domain types/constants to the slice, re-exporting them from the facade rather th
   refetched when `updatedAt`/`arrangedAt`/`orRequest.updatedAt` change). `src/lib/order-activity.ts` turns the stored
   dotted field paths into text (`FIELD_LABELS`, money/date/user fields); unknown fields fall back to a humanized name.
 
+### Toasts and Undo
+
+- Toast look (type colors, 5 s countdown bar) is global — see `docs/design-system.md` → "Toasts".
+- Every delete goes through `deleteWithUndo` (`src/lib/undo-delete.ts`): hidden at once, sent after a 6 s Undo
+  window. A list showing a deletable record must filter it with `useWithoutPendingDeletes(items, kind)`
+  (done in the facade hooks: orders, products, expenses, recurring, users, payrolls; settings lists do it themselves).
+
+### Order Trash
+
+- Deleting an order moves it to Trash (`DeleteOrderDialog` requires a reason, sent as `DELETE /orders/:id` body `{ reason }`).
+  Admin/superadmin review it at `/orders/trash` (`order-trash-page.tsx`, opened from the Orders page's "Trash" button with
+  its count): preview, **Restore** (same order number, everything as it was) or **Delete forever**. Data hooks live in
+  `src/lib/order-trash.ts` (local state, no slice). Trashed orders are out of every list and total until restored.
+
 ### Payroll
 
 - `SHOW_PAYROLL` (`src/lib/payroll.tsx`) and `SHOW_DAILY_BONUS` (`src/lib/daily-bonus.tsx`) are on everywhere; set either to `import.meta.env.DEV` to show "Coming soon" on deployed sites.

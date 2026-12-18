@@ -7,6 +7,7 @@ import {
   ScanBarcodeIcon,
   SearchCheckIcon,
   SlidersHorizontalIcon,
+  Trash2Icon,
   UserXIcon,
 } from "lucide-react"
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom"
@@ -37,6 +38,7 @@ import { PageHeader } from "@/components/page-header"
 import { PaginationBar } from "@/components/pagination-bar"
 import { RefreshButton } from "@/components/refresh-button"
 import { SortControl } from "@/components/sort-control"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -51,6 +53,7 @@ import { useAuth } from "@/lib/auth"
 import { useCategories } from "@/lib/categories"
 import { SPX_ADMIN_CREATE_ORDER_URL } from "@/lib/clipboard"
 import { useOrderChannels } from "@/lib/order-channels"
+import { useTrashedOrdersCount } from "@/lib/order-trash"
 import { useActiveOrderStatuses, useOrderStatusLookup } from "@/lib/order-statuses"
 import { useClampPage } from "@/lib/pagination"
 import { useDebouncedValue } from "@/lib/use-debounced-value"
@@ -66,6 +69,7 @@ import {
   type Payment,
   type PaymentStatus,
 } from "@/lib/orders"
+import { deleteWithUndo } from "@/lib/undo-delete"
 
 // The SPX bulk tools (and the spreadsheet code they bring) load only when one is opened.
 const SpxExportDialog = lazy(() =>
@@ -147,6 +151,10 @@ export function OrdersPage() {
   const canManage = hasPermission("manage_orders")
   // Export to SPX / Import SPX bookings are bulk shipping tools for admins only.
   const canUseSpxBulk = canManage && (role === "admin" || role === "superadmin")
+  const isAdmin = role === "admin" || role === "superadmin"
+  const [trashVersion, setTrashVersion] = useState(0)
+  // Re-read after each delete so the badge counts the order just trashed.
+  const trashCount = useTrashedOrdersCount(isAdmin, trashVersion)
   const { orders, total, params, setParams, refetch, isLoading, isFetching, isError, error } = useOrders()
   useClampPage(params.page, params.pageSize, total, isFetching, (page) => setParams({ page }))
   // The order slide-over lives in the URL (?order=<id>) so browser Back closes it and a reload
@@ -216,7 +224,6 @@ export function OrdersPage() {
   const [isCancelling, setIsCancelling] = useState(false)
   const [isRefunding, setIsRefunding] = useState(false)
   const [isReturning, setIsReturning] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
   const [isPaying, setIsPaying] = useState(false)
   const [isSavingOrRequest, setIsSavingOrRequest] = useState(false)
   const [isSavingArranged, setIsSavingArranged] = useState(false)
@@ -312,18 +319,21 @@ export function OrdersPage() {
     }
   }
 
-  async function handleConfirmDelete(order: Order) {
-    setIsDeleting(true)
-    try {
-      await deleteOrder(order.id)
-      toast.success("Order deleted.")
-      setDeletingOrder(null)
-      refetch()
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete order.")
-    } finally {
-      setIsDeleting(false)
-    }
+  function handleConfirmDelete(order: Order, reason: string) {
+    setDeletingOrder(null)
+    if (viewingOrderId === order.id) closeOrderSheet()
+    deleteWithUndo({
+      kind: "order",
+      id: order.id,
+      message: `Order ${order.orderNumber} moved to Trash. An admin will review it.`,
+      request: { path: `/orders/${order.id}`, body: { reason } },
+      commit: () => deleteOrder(order.id, reason),
+      onCommitted: () => {
+        setTrashVersion((version) => version + 1)
+        refetch()
+      },
+      errorMessage: "Failed to delete order.",
+    })
   }
 
   async function handleConfirmRequestOr(order: Order, input: OrRequestInput) {
@@ -439,6 +449,17 @@ export function OrdersPage() {
               <Button variant="outline" onClick={() => setSpxExportOpen(true)}>
                 <FileSpreadsheetIcon data-icon="inline-start" />
                 Export to SPX
+              </Button>
+            ) : undefined}
+            {isAdmin ? (
+              <Button variant="outline" onClick={() => navigate("/orders/trash")}>
+                <Trash2Icon data-icon="inline-start" />
+                Trash
+                {trashCount > 0 ? (
+                  <Badge variant="secondary" className="tabular-nums">
+                    {trashCount}
+                  </Badge>
+                ) : null}
               </Button>
             ) : undefined}
             {canUseSpxBulk ? (
@@ -839,7 +860,6 @@ export function OrdersPage() {
 
       <DeleteOrderDialog
         order={deletingOrder}
-        isDeleting={isDeleting}
         onOpenChange={(open) => !open && setDeletingOrder(null)}
         onConfirm={handleConfirmDelete}
       />

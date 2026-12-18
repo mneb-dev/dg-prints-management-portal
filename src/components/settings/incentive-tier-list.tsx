@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { IncentiveTier } from "@/lib/incentive-tiers"
 import { formatCurrency } from "@/lib/utils"
+import { deleteWithUndo, useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 // Shared grid so the header, every tier row and the add row line their columns up. Phones drop the
 // tier column and put the tier badge on its own line above the two amounts.
@@ -31,7 +32,8 @@ function formatCompactCurrency(amount: number): string {
  * reward) and no manual reordering (the list is always threshold-sorted). Relies on the Settings
  * page's own route guard for permission gating, same as CatalogList. */
 export function IncentiveTierList({
-  tiers,
+  tiers: allTiers,
+  deleteEndpoint,
   isLoading,
   onAdd,
   onUpdate,
@@ -47,26 +49,29 @@ export function IncentiveTierList({
   deleteTitle?: string
   deleteDescription?: string
   tiers: Pick<IncentiveTier, "id" | "threshold" | "amount">[]
+  /** API collection path, e.g. "/incentive-tiers" — deletes go through deleteWithUndo. */
+  deleteEndpoint: string
   isLoading?: boolean
   onAdd: (threshold: number, amount: number) => Promise<void>
   onUpdate: (id: string, input: { threshold?: number; amount?: number }) => Promise<void>
   onDelete: (id: string) => Promise<void>
 }) {
   const [pendingDelete, setPendingDelete] = useState<Pick<IncentiveTier, "id"> | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
+  const tiers = useWithoutPendingDeletes(allTiers, deleteEndpoint)
   const canDelete = tiers.length > 1
 
-  async function handleConfirmDelete() {
+  function handleConfirmDelete() {
     if (!pendingDelete) return
-    setIsDeleting(true)
-    try {
-      await onDelete(pendingDelete.id)
-      setPendingDelete(null)
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete tier.")
-    } finally {
-      setIsDeleting(false)
-    }
+    const target = pendingDelete
+    setPendingDelete(null)
+    deleteWithUndo({
+      kind: deleteEndpoint,
+      id: target.id,
+      message: "Tier deleted.",
+      request: { path: `${deleteEndpoint}/${target.id}` },
+      commit: () => onDelete(target.id),
+      errorMessage: "Failed to delete tier.",
+    })
   }
 
   return (
@@ -117,8 +122,6 @@ export function IncentiveTierList({
         title={deleteTitle}
         description={deleteDescription}
         confirmLabel="Delete"
-        pendingLabel="Deleting…"
-        isPending={isDeleting}
         onConfirm={handleConfirmDelete}
       />
     </div>

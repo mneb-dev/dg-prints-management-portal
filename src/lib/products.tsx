@@ -11,6 +11,7 @@ import {
   updateProductThunk,
 } from "@/lib/products-slice"
 import type { ProductInput, ProductsQueryParams } from "@/lib/products-slice"
+import { useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 export {
   ALL_VARIANTS,
@@ -68,8 +69,10 @@ export function useProducts() {
     dispatch(fetchProductsThunk(params))
   }
 
+  const visibleProducts = useWithoutPendingDeletes(products, "product")
+
   return {
-    products,
+    products: visibleProducts,
     total,
     params,
     setParams,

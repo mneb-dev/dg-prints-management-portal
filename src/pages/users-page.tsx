@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { PlusIcon } from "lucide-react"
-import { toast } from "sonner"
 
 import { ActiveFilterChips, FilterSearchInput, FilterToolbar, type ActiveFilter } from "@/components/filter-toolbar"
 import { ResponsiveFilters } from "@/components/responsive-filters"
@@ -26,6 +25,7 @@ import { useClampPage } from "@/lib/pagination"
 import { useDebouncedValue } from "@/lib/use-debounced-value"
 import { ROLE_LABELS, ROLES, USER_STATUSES, useUserActions, useUsers, type Role, type User } from "@/lib/users"
 import { cn } from "@/lib/utils"
+import { deleteWithUndo } from "@/lib/undo-delete"
 
 const ANY_ROLE = "All roles"
 const ALL_STATUS = "all"
@@ -53,7 +53,6 @@ export function UsersPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [editingUser, setEditingUser] = useState<User | null>(null)
   const [deletingUser, setDeletingUser] = useState<User | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
     if (debouncedSearch !== params.search) {
@@ -107,18 +106,17 @@ export function UsersPage() {
     setFormOpen(true)
   }
 
-  async function handleConfirmDelete(user: User) {
-    setIsDeleting(true)
-    try {
-      await deleteUser(user.id)
-      toast.success("User deleted.")
-      setDeletingUser(null)
-      refetch()
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete user.")
-    } finally {
-      setIsDeleting(false)
-    }
+  function handleConfirmDelete(user: User) {
+    setDeletingUser(null)
+    deleteWithUndo({
+      kind: "user",
+      id: user.id,
+      message: "User deleted.",
+      request: { path: `/users/${user.id}` },
+      commit: () => deleteUser(user.id),
+      onCommitted: refetch,
+      errorMessage: "Failed to delete user.",
+    })
   }
 
   return (
@@ -250,7 +248,6 @@ export function UsersPage() {
 
       <DeleteUserDialog
         user={deletingUser}
-        isDeleting={isDeleting}
         onOpenChange={(open) => !open && setDeletingUser(null)}
         onConfirm={handleConfirmDelete}
       />

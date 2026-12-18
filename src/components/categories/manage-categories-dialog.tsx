@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { PlusIcon, TagsIcon } from "lucide-react"
-import { toast } from "sonner"
 
 import { CategoryFormDialog } from "@/components/categories/category-form-dialog"
 import { CategoryTable } from "@/components/categories/category-table"
@@ -13,6 +12,7 @@ import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/compo
 import { useAuth } from "@/lib/auth"
 import { useCategories, useCategoryActions, type Category } from "@/lib/categories"
 import { useOrderStatuses, useOrderStatusActions } from "@/lib/order-statuses"
+import { deleteWithUndo, useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 const TAB_CLASS =
   "h-7 gap-2 rounded-md px-2 hover:text-foreground data-[active]:font-semibold data-[active]:text-accent-foreground"
@@ -42,7 +42,6 @@ export function ManageCategoriesDialog({
   const [formOpen, setFormOpen] = useState(false)
   const [editingCategory, setEditingCategory] = useState<Category | null>(null)
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
 
   function handleAdd() {
     setEditingCategory(null)
@@ -54,17 +53,18 @@ export function ManageCategoriesDialog({
     setFormOpen(true)
   }
 
-  async function handleConfirmDelete(category: Category) {
-    setIsDeleting(true)
-    try {
-      await deleteCategory(category.id)
-      toast.success("Category deleted.")
-      setDeletingCategory(null)
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete category.")
-    } finally {
-      setIsDeleting(false)
-    }
+  const visibleCategories = useWithoutPendingDeletes(categories, "category")
+
+  function handleConfirmDelete(category: Category) {
+    setDeletingCategory(null)
+    deleteWithUndo({
+      kind: "category",
+      id: category.id,
+      message: "Category deleted.",
+      request: { path: `/categories/${category.id}` },
+      commit: () => deleteCategory(category.id),
+      errorMessage: "Failed to delete category.",
+    })
   }
 
   return (
@@ -84,7 +84,7 @@ export function ManageCategoriesDialog({
           <TabsList className="w-fit gap-1 rounded-lg border border-input bg-muted/60 p-1">
             <TabsTrigger value="categories" className={TAB_CLASS}>
               Categories
-              <TabCount value={categories.length} />
+              <TabCount value={visibleCategories.length} />
             </TabsTrigger>
             <TabsTrigger value="order-statuses" className={TAB_CLASS}>
               Order statuses
@@ -108,7 +108,7 @@ export function ManageCategoriesDialog({
             </div>
 
             <CategoryTable
-              categories={categories}
+              categories={visibleCategories}
               isLoading={isLoading}
               isError={isError}
               error={error}
@@ -144,7 +144,6 @@ export function ManageCategoriesDialog({
 
       <DeleteCategoryDialog
         category={deletingCategory}
-        isDeleting={isDeleting}
         onOpenChange={(open) => !open && setDeletingCategory(null)}
         onConfirm={handleConfirmDelete}
       />

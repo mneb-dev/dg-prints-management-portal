@@ -194,6 +194,19 @@ concern per step instead of stacking numbered `FormSection`s.
 - Closing a changed form asks first, with a warning `ConfirmDialog`: "Discard changes?" with
   "Discard" / "Keep editing".
 
+## Toasts (`components/ui/sonner.tsx`, styles in `index.css` → "Toasts")
+
+- Keep calling sonner's `toast.success / error / warning / info` — the look is global. Each type has one
+  accent (success green, error red, warning amber, info blue, plain = muted) on a left stripe, the icon and
+  a **countdown bar**. Toasts close after 5 s (`TOAST_DURATION_MS`); hovering the stack pauses the timer
+  and the bar together. Don't pass `richColors` or per-toast colors.
+- **Deletes never call the delete thunk from the confirm dialog.** They go through `deleteWithUndo`
+  (`src/lib/undo-delete.ts`): the dialog closes, the record is hidden, and a 6 s toast offers **Undo**
+  (red stripe, longer bar). The request is only sent when that runs out (or the toast is closed); if the
+  server refuses, the record comes back with the error toast. Every list that shows a deletable record
+  filters it with `useWithoutPendingDeletes(items, kind)` — in the domain facade hook when there is one.
+  Pending deletes are sent with `fetch keepalive` if the page closes, and before sign-out.
+
 ## Dark mode
 
 Light, Dark or System (follows the OS live), picked from the sun/moon/monitor button in the top bar

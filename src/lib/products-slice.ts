@@ -249,6 +249,14 @@ const productsSlice = createSlice({
         if (product) product.images = images
       }
     },
+    /** One image deleted. Removes just that image, so changes made meanwhile (the Undo window) stay. */
+    productImageRemoved(state, action: PayloadAction<{ productId: string; imageId: string }>) {
+      const { productId, imageId } = action.payload
+      for (const list of [state.items, state.catalog]) {
+        const product = list.find((item) => item.id === productId)
+        if (product) product.images = product.images.filter((image) => image.id !== imageId)
+      }
+    },
     /** One upload finished. Appends (rather than replacing the list) so parallel uploads that
      *  finish together can't overwrite each other. */
     productImageAdded(state, action: PayloadAction<{ productId: string; image: ProductImage }>) {
@@ -304,6 +312,7 @@ const productsSlice = createSlice({
   },
 })
 
-export const { productImageAdded, productImagesChanged, setProductsParams } = productsSlice.actions
+export const { productImageAdded, productImageRemoved, productImagesChanged, setProductsParams } =
+  productsSlice.actions
 export default productsSlice.reducer
 export type { ProductsState }

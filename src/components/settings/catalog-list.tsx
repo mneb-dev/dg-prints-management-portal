@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
+import { deleteWithUndo, useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 export type CatalogListItem = {
   id: string
@@ -22,7 +23,8 @@ export type CatalogListItem = {
  * statuses list (categories/order-status-list.tsx): a grip that drags the row (SortableList), a
  * Shown/Hidden switch, and dimmed hidden rows. */
 export function CatalogList({
-  items,
+  items: allItems,
+  deleteEndpoint,
   isLoading,
   noun = "items",
   addPlaceholder = "Add new…",
@@ -33,6 +35,8 @@ export function CatalogList({
   onReorder,
 }: {
   items: CatalogListItem[]
+  /** API collection path, e.g. "/payment-methods" — deletes go through deleteWithUndo. */
+  deleteEndpoint: string
   isLoading?: boolean
   /** Plural noun for copy, e.g. "payment methods". */
   noun?: string
@@ -44,21 +48,21 @@ export function CatalogList({
   onReorder: (order: string[]) => Promise<void>
 }) {
   const [pendingDelete, setPendingDelete] = useState<CatalogListItem | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
+  const items = useWithoutPendingDeletes(allItems, deleteEndpoint)
 
   const shownCount = items.filter((item) => item.enabled).length
 
-  async function handleConfirmDelete() {
+  function handleConfirmDelete() {
     if (!pendingDelete) return
-    setIsDeleting(true)
-    try {
-      await onDelete(pendingDelete.id)
-      setPendingDelete(null)
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete.")
-    } finally {
-      setIsDeleting(false)
-    }
+    const target = pendingDelete
+    setPendingDelete(null)
+    deleteWithUndo({
+      kind: deleteEndpoint,
+      id: target.id,
+      message: `${target.name} deleted.`,
+      request: { path: `${deleteEndpoint}/${target.id}` },
+      commit: () => onDelete(target.id),
+    })
   }
 
   return (
@@ -108,8 +112,6 @@ export function CatalogList({
         title={<>Delete <Name>{pendingDelete?.name}</Name>?</>}
         description="Orders that already used it keep showing it as recorded."
         confirmLabel="Delete"
-        pendingLabel="Deleting…"
-        isPending={isDeleting}
         onConfirm={handleConfirmDelete}
       />
     </div>

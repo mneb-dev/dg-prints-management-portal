@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { OrderStatusItem } from "@/lib/order-statuses"
 import { cn } from "@/lib/utils"
+import { deleteWithUndo, useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 function slugify(label: string): string {
   return label
@@ -52,20 +53,20 @@ export function OrderStatusList({
   onReorder: (order: string[]) => Promise<void>
 }) {
   const [pendingDelete, setPendingDelete] = useState<OrderStatusItem | null>(null)
-  const [isDeleting, setIsDeleting] = useState(false)
+  const visibleStatuses = useWithoutPendingDeletes(statuses, "order-status")
 
-  async function handleConfirmDelete() {
+  function handleConfirmDelete() {
     if (!pendingDelete) return
-    setIsDeleting(true)
-    try {
-      await onDelete(pendingDelete.id)
-      toast.success("Status deleted.")
-      setPendingDelete(null)
-    } catch (err) {
-      toast.error(typeof err === "string" ? err : "Failed to delete status.")
-    } finally {
-      setIsDeleting(false)
-    }
+    const target = pendingDelete
+    setPendingDelete(null)
+    deleteWithUndo({
+      kind: "order-status",
+      id: target.id,
+      message: "Status deleted.",
+      request: { path: `/order-statuses/${target.id}` },
+      commit: () => onDelete(target.id),
+      errorMessage: "Failed to delete status.",
+    })
   }
 
   return (
@@ -83,11 +84,11 @@ export function OrderStatusList({
               </div>
             ))}
           </div>
-        ) : statuses.length === 0 ? (
+        ) : visibleStatuses.length === 0 ? (
           <p className="px-4 py-6 text-center text-sm text-muted-foreground">No statuses yet — add one below.</p>
         ) : (
           <SortableList
-            items={statuses}
+            items={visibleStatuses}
             getLabel={(item) => item.label}
             onReorder={onReorder}
             renderItem={(item, sortable) => (
@@ -111,8 +112,6 @@ export function OrderStatusList({
         title={<>Delete status <Name>{pendingDelete?.label}</Name>?</>}
         description="This can't be undone. If an order is in this status, deleting is blocked — disable it instead."
         confirmLabel="Delete"
-        pendingLabel="Deleting…"
-        isPending={isDeleting}
         onConfirm={handleConfirmDelete}
       />
     </div>

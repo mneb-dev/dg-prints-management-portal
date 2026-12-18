@@ -34,6 +34,7 @@ import type {
   OrRequestInput,
   Payment,
 } from "@/lib/orders-slice"
+import { useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 export {
   DEFAULT_ORDERS_PARAMS,
@@ -148,8 +149,10 @@ export function useOrders() {
     dispatch(fetchOrdersThunk(params))
   }
 
+  const visibleOrders = useWithoutPendingDeletes(orders, "order")
+
   return {
-    orders,
+    orders: visibleOrders,
     total,
     params,
     setParams,
@@ -430,8 +433,9 @@ export function useOrderActions() {
     return updateOrder(id, { status })
   }
 
-  async function deleteOrder(id: string): Promise<void> {
-    await dispatch(deleteOrderThunk(id)).unwrap()
+  /** Moves the order to Trash with the reason staff gave; an admin restores or purges it. */
+  async function deleteOrder(id: string, reason: string): Promise<void> {
+    await dispatch(deleteOrderThunk({ id, reason })).unwrap()
     refreshCustomerRankings()
   }
 
