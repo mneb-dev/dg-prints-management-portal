@@ -32,10 +32,10 @@ export type {
   Payslip,
 } from "@/lib/payroll-slice"
 
-/** Shows the Payroll page. PROD (main) ONLY: prod shows "Coming soon"; the dev branch keeps it `true`.
+/** Shows the Payroll page.
  * Set to `true` to show it, or `import.meta.env.DEV` to show it only locally (deployed sites
  * then show "Coming soon" to everyone, admins included). */
-export const SHOW_PAYROLL: boolean = import.meta.env.DEV
+export const SHOW_PAYROLL: boolean = true
 
 /** Admin/superadmin: the paginated payroll list. */
 export function usePayrolls() {
