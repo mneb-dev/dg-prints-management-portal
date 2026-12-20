@@ -65,6 +65,13 @@ export type PayrollListItem = PayrollPeriod & {
 /** The signed-in staff member's own approved payslip. */
 export type MyPayslip = Payslip & PayrollPeriod & { approvedAt: string }
 
+/** A row of the staff member's own list: dates and attendance only. The server sends the amounts
+ * (`MyPayslip`) only after they re-enter their password, and those never go into the store. */
+export type MyPayslipSummary = Pick<
+  MyPayslip,
+  "id" | "periodStart" | "periodEnd" | "releaseDate" | "approvedAt" | "daysWorked" | "halfDays" | "absentDays"
+>
+
 /** Someone who can be put on a payroll: active staff with a daily rate. */
 export type PayrollStaff = { id: string; firstName: string; lastName: string; dailyRate: number }
 
@@ -108,7 +115,7 @@ export const fetchPayrollsThunk = createAsyncThunk<
 })
 
 export const fetchMyPayslipsThunk = createAsyncThunk<
-  { items: MyPayslip[]; total: number },
+  { items: MyPayslipSummary[]; total: number },
   PayrollPageParams,
   Reject
 >("payroll/fetchMine", async (params, { rejectWithValue }) => {
@@ -195,7 +202,7 @@ type PagedState<T> = {
 
 type PayrollState = {
   list: PagedState<PayrollListItem> & { lastPeriodEnd: string | null }
-  mine: PagedState<MyPayslip>
+  mine: PagedState<MyPayslipSummary>
   detail: { id: string | null; data: Payroll | null; error: string | null }
 }
 
@@ -206,7 +213,7 @@ function emptyPage<T>(): PagedState<T> {
 function emptyState(): PayrollState {
   return {
     list: { ...emptyPage<PayrollListItem>(), lastPeriodEnd: null },
-    mine: emptyPage<MyPayslip>(),
+    mine: emptyPage<MyPayslipSummary>(),
     detail: { id: null, data: null, error: null },
   }
 }

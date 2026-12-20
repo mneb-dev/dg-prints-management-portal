@@ -88,7 +88,9 @@ domain types/constants to the slice, re-exporting them from the facade rather th
 
 - `SHOW_PAYROLL` (`src/lib/payroll.tsx`) and `SHOW_DAILY_BONUS` (`src/lib/daily-bonus.tsx`) are on everywhere; set either to `import.meta.env.DEV` to show "Coming soon" on deployed sites.
 - `/payroll` is open to every signed-in user: admin/superadmin get `PayrollAdminView` (list, Run payroll form, side sheet at
-  `?payroll=<id>` with Approve / Edit / Delete / Reopen), staff get `MyPayslipsView` (`GET /payroll/mine`: own, approved only).
+  `?payroll=<id>` with Approve / Edit / Delete / Reopen), staff get `MyPayslipsView` (`GET /payroll/mine`: own, approved only, **no amounts**). Opening a payslip asks for the
+  password every time (`openMyPayslip` → `POST /payroll/mine/:id/open`; wrong = 403, so the 401 sign-out interceptor isn't hit);
+  the opened payslip lives only in the view's local state, never in the store, and is dropped when the sheet closes.
 - Saving only makes a draft; approval pays. The run form's totals are a preview (`usePayrollEarnings`) and the server computes the
   real ones. `GET /payroll/staff` lists who can be paid (not `/users`, which needs `manage_users`). Approving sends the total on screen and is refused if it changed.
 - Adjustments (extra pay) and deductions are the same `PayrollItem` shape, both always positive; the run form edits both with
