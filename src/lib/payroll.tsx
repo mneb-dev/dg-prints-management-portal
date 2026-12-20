@@ -15,11 +15,18 @@ import {
   setMyPayslipsParams,
   setPayrollsParams,
 } from "@/lib/payroll-slice"
-import type { PayrollEarnings, PayrollInput, PayrollPageParams, PayrollStaff } from "@/lib/payroll-slice"
+import type {
+  MyPayslip,
+  PayrollEarnings,
+  PayrollInput,
+  PayrollPageParams,
+  PayrollStaff,
+} from "@/lib/payroll-slice"
 import { useWithoutPendingDeletes } from "@/lib/undo-delete"
 
 export type {
   MyPayslip,
+  MyPayslipSummary,
   Payroll,
   PayrollDay,
   PayrollDayStatus,
@@ -81,6 +88,18 @@ export function useMyPayslips() {
     isFetching: status === "loading" && items.length > 0,
     isError: status === "failed",
     error,
+  }
+}
+
+/** Staff: one of their own payslips with its amounts, after checking their password. Kept out of the
+ * store on purpose: the caller holds it only while the payslip is open. A wrong password is a 403
+ * (not 401, which would sign them out). */
+export async function openMyPayslip(id: string, password: string): Promise<MyPayslip> {
+  try {
+    const { data } = await apiClient.post<MyPayslip>(`/payroll/mine/${id}/open`, { password })
+    return data
+  } catch (err) {
+    throw new Error(getErrorMessage(err))
   }
 }
 
