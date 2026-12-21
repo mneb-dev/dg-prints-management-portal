@@ -8,11 +8,12 @@ import { CommissionFilterBar, type CommissionReleaseFilter } from "@/components/
 import { CommissionOrdersTable } from "@/components/commission/commission-orders-table"
 import { CommissionSummaryCards } from "@/components/commission/commission-summary-cards"
 import { DailyBonusCalendar } from "@/components/commission/daily-bonus-calendar"
+import { DailyBonusProgress } from "@/components/commission/daily-bonus-progress"
 import { DAILY_BONUS_HISTORY } from "@/components/commission/incentive-history-sources"
 import { IncentiveHistoryTable } from "@/components/commission/incentive-history-table"
 import { IncentiveOwnShareChart } from "@/components/commission/incentive-own-share-chart"
 import { IncentiveStaffShareTable } from "@/components/commission/incentive-staff-share-table"
-import { IncentiveTierProgress, type TierProgressCopy } from "@/components/commission/incentive-tier-progress"
+import { IncentiveTierProgress } from "@/components/commission/incentive-tier-progress"
 import { PageHeader } from "@/components/page-header"
 import { PaginationBar } from "@/components/pagination-bar"
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
@@ -28,6 +29,7 @@ import {
 import {
   MONTHLY_INCENTIVE_END_DATE,
   useDailyBonusSummary,
+  useLiveNow,
   usePreviousDailyBonusSummary,
   useShowDailyBonus,
 } from "@/lib/daily-bonus"
@@ -41,16 +43,6 @@ const TAB_DESCRIPTIONS: Record<IncentivesTab, string> = {
   daily: "Daily team target — everyone at work who sold that day earns the full bonus",
   incentives: "Monthly team bonus, split by each person's share of sales",
   layout: "Per-order commission for layout work",
-}
-
-const DAILY_COPY: TierProgressCopy = {
-  title: "Today's bonus",
-  description: (periodLabel) => `${periodLabel} · resets at midnight`,
-  poolLabel: "Each seller earns today",
-  salesLabel: "Team sales today",
-  errorTitle: "Couldn't load the daily sales bonus",
-  topTierText: "Top daily tier reached today.",
-  rewardNoun: "bonus each today",
 }
 
 // The monthly Sales-target bonus's last month; from MONTHLY_INCENTIVE_END_DATE it earns nothing.
@@ -80,9 +72,13 @@ export function IncentivesPage() {
   // "staff" since that's who commission is meaningfully tracked for.
   const { users: staffOptions } = useUserOptions(!isStaffView, true, "staff")
 
+  // The daily tab reloads every minute, so an unlocked tier shows up without a page refresh.
+  const now = useLiveNow(showDailyBonus && tab === "daily")
+  const today = format(now, "yyyy-MM-dd")
+
   // Fixed to "this calendar month" -- the incentive tab has no date filter of its own, since the
   // monthly incentive pool is an inherently monthly concept, not a lookback window to widen.
-  const monthlyIncentiveRange = useMemo(() => computePeriodRange("this_month", "", "", new Date()), [])
+  const monthlyIncentiveRange = useMemo(() => computePeriodRange("this_month", "", "", parseISO(today)), [today])
   const monthlyIncentiveDateFrom = monthlyIncentiveRange ? format(monthlyIncentiveRange.start, "yyyy-MM-dd") : ""
   const monthlyIncentiveDateTo = monthlyIncentiveRange ? format(monthlyIncentiveRange.end, "yyyy-MM-dd") : ""
   const monthlyIncentivePeriodLabel = monthlyIncentiveRange ? format(monthlyIncentiveRange.start, "MMMM yyyy") : ""
@@ -100,11 +96,14 @@ export function IncentivesPage() {
   const {
     data: dailyBonus,
     isLoading: isDailyBonusLoading,
-    isError: isDailyBonusError,
+    isError: isDailyBonusLoadError,
   } = useDailyBonusSummary(
     showDailyBonus ? monthlyIncentiveDateFrom : "",
-    showDailyBonus ? monthlyIncentiveDateTo : ""
+    showDailyBonus ? monthlyIncentiveDateTo : "",
+    now.getTime()
   )
+  // A failed reload keeps the last figures on screen.
+  const isDailyBonusError = isDailyBonusLoadError && !dailyBonus
 
   // Staff-only comparison data: last calendar month is always fully elapsed, so no "clamp to
   // today" logic is needed here the way computePeriodRange's in-progress-period clamp assumes.
@@ -241,8 +240,8 @@ export function IncentivesPage() {
         >
           {showDailyBonus ? (
             <>
-              <IncentiveTierProgress
-                copy={DAILY_COPY}
+              <DailyBonusProgress
+                date={dailyBonus?.today.date ?? ""}
                 periodLabel={dailyBonus ? format(parseISO(dailyBonus.today.date), "EEEE, MMMM d") : "Today"}
                 totalStaffSales={dailyBonus?.today.totalStaffSales ?? 0}
                 pool={dailyBonus?.today.pool ?? 0}

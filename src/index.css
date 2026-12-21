@@ -321,3 +321,49 @@
     background-size: 0% 3px;
   }
 }
+
+/* Today's bonus card (daily-bonus-progress.tsx). */
+@keyframes bonus-fill {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes bonus-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes bonus-pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes bonus-pop {
+  from {
+    transform: scale(0.5);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes bonus-confetti {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(var(--confetti-x), var(--confetti-y)) rotate(var(--confetti-turn));
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--confetti-x), calc(var(--confetti-y) + 90px)) rotate(calc(var(--confetti-turn) * 1.5));
+  }
+}
