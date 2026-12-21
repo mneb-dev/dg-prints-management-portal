@@ -3,6 +3,7 @@ import { endOfMonth, format, parseISO } from "date-fns"
 
 import { useAuth } from "@/lib/auth"
 import {
+  fetchDailyBonusCalendarThunk,
   fetchDailyBonusHistoryThunk,
   fetchDailyBonusMonthSplitThunk,
   fetchDailyBonusSummaryThunk,
@@ -68,6 +69,30 @@ export function usePreviousDailyBonusSummary(dateFrom: string, dateTo: string) {
     isLoading: status === "idle" || status === "loading",
     isError: status === "failed",
     error,
+  }
+}
+
+/** Admin/superadmin-only: any one month, for the calendar's month filter. `month` is its first day
+ * ("yyyy-MM-dd"); null skips the request. */
+export function useDailyBonusCalendarMonth(month: string | null) {
+  const data = useAppSelector((state) => state.dailyBonus.calendar)
+  const loadedMonth = useAppSelector((state) => state.dailyBonus.calendarMonth)
+  const status = useAppSelector((state) => state.dailyBonus.calendarStatus)
+  const dispatch = useAppDispatch()
+
+  useEffect(() => {
+    if (!month) return
+    dispatch(
+      fetchDailyBonusCalendarThunk({ dateFrom: month, dateTo: format(endOfMonth(parseISO(month)), "yyyy-MM-dd") })
+    )
+  }, [dispatch, month])
+
+  // Until the effect above runs, the slot still holds the month picked before.
+  const isCurrent = loadedMonth === month
+  return {
+    data: isCurrent ? data : null,
+    isLoading: !isCurrent || status === "idle" || status === "loading",
+    isError: isCurrent && status === "failed",
   }
 }
 

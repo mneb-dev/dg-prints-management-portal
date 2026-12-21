@@ -7,7 +7,7 @@ import { CommissionByStaffTable } from "@/components/commission/commission-by-st
 import { CommissionFilterBar, type CommissionReleaseFilter } from "@/components/commission/commission-filter-bar"
 import { CommissionOrdersTable } from "@/components/commission/commission-orders-table"
 import { CommissionSummaryCards } from "@/components/commission/commission-summary-cards"
-import { DailyBonusDaysTable } from "@/components/commission/daily-bonus-days-table"
+import { DailyBonusCalendar } from "@/components/commission/daily-bonus-calendar"
 import { DAILY_BONUS_HISTORY } from "@/components/commission/incentive-history-sources"
 import { IncentiveHistoryTable } from "@/components/commission/incentive-history-table"
 import { IncentiveOwnShareChart } from "@/components/commission/incentive-own-share-chart"
@@ -275,14 +275,11 @@ export function IncentivesPage() {
               ) : null}
 
               {!isStaffView ? (
-                <DailyBonusDaysTable
-                  periodLabel={monthlyIncentivePeriodLabel}
-                  days={dailyBonus?.days ?? []}
-                  todayDate={dailyBonus?.today.date ?? ""}
-                  totalStaffSales={dailyBonus?.totalStaffSales ?? 0}
-                  pool={dailyBonus?.pool ?? 0}
-                  isLoading={isDailyBonusLoading && !dailyBonus}
-                  isError={isDailyBonusError}
+                <DailyBonusCalendar
+                  currentMonth={monthlyIncentiveDateFrom}
+                  current={dailyBonus}
+                  isCurrentLoading={isDailyBonusLoading && !dailyBonus}
+                  isCurrentError={isDailyBonusError}
                 />
               ) : null}
 
