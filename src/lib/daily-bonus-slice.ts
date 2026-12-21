@@ -92,6 +92,18 @@ export const fetchPreviousDailyBonusSummaryThunk = createAsyncThunk<DailyBonusSu
   }
 )
 
+// The calendar's picked month, when it isn't the current one.
+export const fetchDailyBonusCalendarThunk = createAsyncThunk<DailyBonusSummary, Range, { rejectValue: string }>(
+  "dailyBonus/fetchCalendar",
+  async (range, { rejectWithValue }) => {
+    try {
+      return await getSummary(range)
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err))
+    }
+  }
+)
+
 export const fetchDailyBonusMonthSplitThunk = createAsyncThunk<
   { periodMonth: string; perStaff: MonthlyIncentiveStaffShare[] },
   Range & { periodMonth: string },
@@ -164,6 +176,11 @@ type DailyBonusState = {
   previousStatus: Status
   previousError: string | null
   previousRequestId: string | null
+  calendar: DailyBonusSummary | null
+  /** First day of the month `calendar` is for, or is loading. */
+  calendarMonth: string | null
+  calendarStatus: Status
+  calendarRequestId: string | null
   history: MonthlyIncentiveHistoryEntry[]
   historyStatus: Status
   historyError: string | null
@@ -181,6 +198,10 @@ const initialState: DailyBonusState = {
   previousStatus: "idle",
   previousError: null,
   previousRequestId: null,
+  calendar: null,
+  calendarMonth: null,
+  calendarStatus: "idle",
+  calendarRequestId: null,
   history: [],
   historyStatus: "idle",
   historyError: null,
@@ -226,6 +247,21 @@ const dailyBonusSlice = createSlice({
         if (action.meta.requestId !== state.previousRequestId) return
         state.previousStatus = "failed"
         state.previousError = action.payload ?? "Failed to load last month's daily sales bonus."
+      })
+      .addCase(fetchDailyBonusCalendarThunk.pending, (state, action) => {
+        state.calendar = null
+        state.calendarMonth = action.meta.arg.dateFrom
+        state.calendarStatus = "loading"
+        state.calendarRequestId = action.meta.requestId
+      })
+      .addCase(fetchDailyBonusCalendarThunk.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.calendarRequestId) return
+        state.calendarStatus = "succeeded"
+        state.calendar = action.payload
+      })
+      .addCase(fetchDailyBonusCalendarThunk.rejected, (state, action) => {
+        if (action.meta.requestId !== state.calendarRequestId) return
+        state.calendarStatus = "failed"
       })
       .addCase(fetchDailyBonusHistoryThunk.pending, (state, action) => {
         state.historyStatus = "loading"
