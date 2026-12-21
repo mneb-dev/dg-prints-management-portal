@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { endOfMonth, format, parseISO } from "date-fns"
 
+import { useAuth } from "@/lib/auth"
 import {
   fetchDailyBonusHistoryThunk,
   fetchDailyBonusMonthSplitThunk,
@@ -11,9 +12,15 @@ import {
 } from "@/lib/daily-bonus-slice"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
 
-/** Shows the daily sales bonus on the Incentives and Settings pages, everywhere. Set to `import.meta.env.DEV`
- * to show it only locally (deployed sites then show "Coming soon" and hide the Settings section). */
-export const SHOW_DAILY_BONUS: boolean = true
+/** Whether staff see the daily sales bonus. While `false` they get "Coming soon" on the Incentives page and no
+ * Settings section. Payslips are not affected. */
+const SHOW_DAILY_BONUS_TO_STAFF: boolean = false
+
+/** Whether the signed-in user sees the daily sales bonus on the Incentives and Settings pages. Admins always do. */
+export function useShowDailyBonus(): boolean {
+  const { role } = useAuth()
+  return role === "admin" || role === "superadmin" || (role === "staff" && SHOW_DAILY_BONUS_TO_STAFF)
+}
 
 export { MONTHLY_INCENTIVE_END_DATE } from "@/lib/daily-bonus-slice"
 export type {

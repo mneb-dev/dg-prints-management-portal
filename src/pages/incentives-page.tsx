@@ -27,9 +27,9 @@ import {
 } from "@/lib/commission"
 import {
   MONTHLY_INCENTIVE_END_DATE,
-  SHOW_DAILY_BONUS,
   useDailyBonusSummary,
   usePreviousDailyBonusSummary,
+  useShowDailyBonus,
 } from "@/lib/daily-bonus"
 import { computePeriodRange } from "@/lib/finance-period"
 import { useClampPage } from "@/lib/pagination"
@@ -38,7 +38,7 @@ import { useUserOptions } from "@/lib/users"
 type IncentivesTab = "daily" | "incentives" | "layout"
 
 const TAB_DESCRIPTIONS: Record<IncentivesTab, string> = {
-  daily: SHOW_DAILY_BONUS ? "Daily team target — everyone at work who sold that day earns the full bonus" : "Coming soon",
+  daily: "Daily team target — everyone at work who sold that day earns the full bonus",
   incentives: "Monthly team bonus, split by each person's share of sales",
   layout: "Per-order commission for layout work",
 }
@@ -64,13 +64,14 @@ const TAB_CLASS =
 export function IncentivesPage() {
   const { role } = useAuth()
   const isStaffView = role === "staff"
+  const showDailyBonus = useShowDailyBonus()
 
   const [selectedStaffId, setSelectedStaffId] = useState("")
   const [releaseFilter, setReleaseFilter] = useState<CommissionReleaseFilter>("all")
   const [isMutating, setIsMutating] = useState(false)
   // Local date is fine here: the shop and its staff are all in the Philippines.
   const monthlyEnded = format(new Date(), "yyyy-MM-dd") >= MONTHLY_INCENTIVE_END_DATE
-  const [tab, setTab] = useState<IncentivesTab>(SHOW_DAILY_BONUS ? "daily" : "incentives")
+  const [tab, setTab] = useState<IncentivesTab>(showDailyBonus ? "daily" : "incentives")
 
   // Layout commission has no date filter -- it always covers all time.
   const layoutBy = isStaffView ? undefined : selectedStaffId || undefined
@@ -101,8 +102,8 @@ export function IncentivesPage() {
     isLoading: isDailyBonusLoading,
     isError: isDailyBonusError,
   } = useDailyBonusSummary(
-    SHOW_DAILY_BONUS ? monthlyIncentiveDateFrom : "",
-    SHOW_DAILY_BONUS ? monthlyIncentiveDateTo : ""
+    showDailyBonus ? monthlyIncentiveDateFrom : "",
+    showDailyBonus ? monthlyIncentiveDateTo : ""
   )
 
   // Staff-only comparison data: last calendar month is always fully elapsed, so no "clamp to
@@ -127,8 +128,8 @@ export function IncentivesPage() {
     isLoading: isPreviousDailyBonusLoading,
     isError: isPreviousDailyBonusError,
   } = usePreviousDailyBonusSummary(
-    SHOW_DAILY_BONUS && isStaffView ? previousMonthFrom : "",
-    SHOW_DAILY_BONUS && isStaffView ? previousMonthTo : ""
+    showDailyBonus && isStaffView ? previousMonthFrom : "",
+    showDailyBonus && isStaffView ? previousMonthTo : ""
   )
   const dailyComparisonPercent =
     dailyBonus?.ownShare && previousDailyBonus?.ownShare && previousDailyBonus.ownShare.commissionShare > 0
@@ -215,7 +216,7 @@ export function IncentivesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Incentives" description={TAB_DESCRIPTIONS[tab]} />
+      <PageHeader title="Incentives" description={tab === "daily" && !showDailyBonus ? "Coming soon" : TAB_DESCRIPTIONS[tab]} />
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as IncentivesTab)}>
         <TabsList className="w-fit gap-1 rounded-lg border border-input bg-muted/60 p-1">
@@ -238,7 +239,7 @@ export function IncentivesPage() {
           value="daily"
           className="flex animate-in flex-col gap-6 duration-200 fade-in-0 motion-reduce:animate-none"
         >
-          {SHOW_DAILY_BONUS ? (
+          {showDailyBonus ? (
             <>
               <IncentiveTierProgress
                 copy={DAILY_COPY}
