@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/button"
 import { CurrencyInput } from "@/components/ui/currency-input"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
-import { SHOW_DAILY_BONUS } from "@/lib/daily-bonus"
+import { useShowDailyBonus } from "@/lib/daily-bonus"
 import { useDailyBonusTierActions, useDailyBonusTiers } from "@/lib/daily-bonus-tiers"
 import { useIncentiveTierActions, useIncentiveTiers } from "@/lib/incentive-tiers"
 import { useOrderChannelActions, useOrderChannels } from "@/lib/order-channels"
@@ -36,10 +36,12 @@ import { useSettings, useSettingsActions } from "@/lib/settings"
 
 const SAVED_FLASH_MS = 2000
 
+const DAILY_BONUS_SECTION_ID = "daily-bonus-tiers"
+
 const SECTIONS = [
   { id: "payment-methods", label: "Payment methods" },
   { id: "order-channels", label: "Order channels" },
-  ...(SHOW_DAILY_BONUS ? [{ id: "daily-bonus-tiers", label: "Daily bonus" }] : []),
+  { id: DAILY_BONUS_SECTION_ID, label: "Daily bonus" },
   { id: "bonus-tiers", label: "Sales-target bonus" },
   { id: "shipping", label: "Shipping" },
   { id: "online-shop", label: "Online shop" },
@@ -88,7 +90,7 @@ function DailyBonusSection() {
 
   return (
     <SettingsSection
-      id="daily-bonus-tiers"
+      id={DAILY_BONUS_SECTION_ID}
       icon={CalendarCheckIcon}
       title="Daily sales bonus"
       description="Daily team sales thresholds and the bonus each one unlocks. Every staff member who sold that day earns the full amount, unless payroll marks them absent. Changes apply to every day not yet paid in payroll."
@@ -133,6 +135,9 @@ export function SettingsPage() {
   const { tiers, isLoading: tiersLoading } = useIncentiveTiers()
   const { addIncentiveTier, updateIncentiveTier, deleteIncentiveTier } = useIncentiveTierActions()
 
+  const showDailyBonus = useShowDailyBonus()
+  const sections = showDailyBonus ? SECTIONS : SECTIONS.filter((section) => section.id !== DAILY_BONUS_SECTION_ID)
+
   const { settings, isLoading: settingsLoading } = useSettings()
   const { updateSettings } = useSettingsActions()
   const [shippingFeeDraft, setShippingFeeDraft] = useState(() => String(settings.shippingFee))
@@ -172,7 +177,7 @@ export function SettingsPage() {
       <PageHeader title="App settings" description="What staff can pick when creating and managing orders." />
 
       <nav aria-label="Settings sections" className="-mt-2 hidden flex-wrap gap-1 lg:flex">
-        {SECTIONS.map((section) => (
+        {sections.map((section) => (
           <a
             key={section.id}
             href={`#${section.id}`}
@@ -224,7 +229,7 @@ export function SettingsPage() {
           />
         </SettingsSection>
 
-        {SHOW_DAILY_BONUS ? <DailyBonusSection /> : null}
+        {showDailyBonus ? <DailyBonusSection /> : null}
 
         <SettingsSection
           id="bonus-tiers"
