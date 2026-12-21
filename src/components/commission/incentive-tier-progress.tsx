@@ -18,30 +18,7 @@ function formatCompactCurrency(amount: number): string {
   }).format(amount)
 }
 
-/** Wording that differs between the monthly Sales-target bonus and the Daily sales bonus. */
-export type TierProgressCopy = {
-  title: string
-  description: (periodLabel: string) => string
-  poolLabel: string
-  salesLabel: string
-  errorTitle: string
-  topTierText: string
-  /** "… more in team sales unlocks a ₱500 <rewardNoun>." */
-  rewardNoun: string
-}
-
-const MONTHLY_COPY: TierProgressCopy = {
-  title: "Incentive tiers",
-  description: (periodLabel) => `${periodLabel} · in progress, releasable after the month ends`,
-  poolLabel: "Current incentive",
-  salesLabel: "Team sales this month",
-  errorTitle: "Couldn't load monthly incentives",
-  topTierText: "Top incentive tier reached this month.",
-  rewardNoun: "incentive",
-}
-
 export function IncentiveTierProgress({
-  copy = MONTHLY_COPY,
   periodLabel,
   totalStaffSales,
   pool,
@@ -50,7 +27,6 @@ export function IncentiveTierProgress({
   isError,
   isStaffView,
 }: {
-  copy?: TierProgressCopy
   periodLabel: string
   totalStaffSales: number
   pool: number
@@ -77,8 +53,8 @@ export function IncentiveTierProgress({
       <CardHeader>
         <OrderFormSectionHeader
           icon={TrophyIcon}
-          title={copy.title}
-          description={copy.description(periodLabel)}
+          title="Incentive tiers"
+          description={`${periodLabel} · in progress, releasable after the month ends`}
         />
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -92,19 +68,19 @@ export function IncentiveTierProgress({
             <EmptyMedia variant="icon">
               <TrophyIcon />
             </EmptyMedia>
-            <EmptyTitle>{copy.errorTitle}</EmptyTitle>
+            <EmptyTitle>Couldn't load monthly incentives</EmptyTitle>
             <EmptyDescription>Try refreshing the page.</EmptyDescription>
           </Empty>
         ) : (
           <>
             <dl className="flex flex-wrap items-stretch gap-x-8 gap-y-4">
               <div className="flex flex-col gap-1">
-                <dt className="text-xs text-muted-foreground">{copy.poolLabel}</dt>
+                <dt className="text-xs text-muted-foreground">Current incentive</dt>
                 <dd className="text-2xl leading-tight font-semibold tabular-nums sm:text-3xl">{formatCurrency(pool)}</dd>
               </div>
               {!isStaffView ? (
                 <div className="flex flex-col gap-1 sm:border-l sm:pl-8">
-                  <dt className="text-xs text-muted-foreground">{copy.salesLabel}</dt>
+                  <dt className="text-xs text-muted-foreground">Team sales this month</dt>
                   <dd className="text-2xl leading-tight font-semibold tabular-nums sm:text-3xl">{sales(totalStaffSales)}</dd>
                 </div>
               ) : null}
@@ -160,7 +136,7 @@ export function IncentiveTierProgress({
               activeTier.isMet ? (
                 <p className="flex items-center gap-2 rounded-lg bg-order-status-teal/10 px-4 py-2 text-sm font-medium">
                   <PartyPopperIcon aria-hidden className="size-4 shrink-0 text-order-status-teal" />
-                  {copy.topTierText}
+                  Top incentive tier reached this month.
                 </p>
               ) : (
                 <p className="flex items-center gap-2 rounded-lg bg-accent/50 px-4 py-2 text-sm text-muted-foreground">
@@ -173,7 +149,7 @@ export function IncentiveTierProgress({
                     <span className="font-semibold text-foreground tabular-nums">
                       {formatCurrency(activeTier.amount)}
                     </span>{" "}
-                    {copy.rewardNoun}.
+                    incentive.
                   </span>
                 </p>
               )

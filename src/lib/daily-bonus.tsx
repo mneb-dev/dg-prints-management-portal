@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
 import { endOfMonth, format, parseISO } from "date-fns"
 
 import { useAuth } from "@/lib/auth"
@@ -31,9 +31,40 @@ export type {
   DailyBonusSummary,
 } from "@/lib/daily-bonus-slice"
 
+const REFRESH_MS = 60_000
+
+/** The current time, moved forward every minute while `enabled` and the browser tab is visible, and
+ * at once when either comes back after a minute or more. Drives the live daily bonus. */
+export function useLiveNow(enabled: boolean): Date {
+  const [now, setNow] = useState(() => new Date())
+  const lastTick = useRef(now.getTime())
+
+  useEffect(() => {
+    if (!enabled) return
+    const tick = () => {
+      if (document.visibilityState !== "visible") return
+      lastTick.current = Date.now()
+      setNow(new Date())
+    }
+    const tickIfDue = () => {
+      if (Date.now() - lastTick.current >= REFRESH_MS) tick()
+    }
+    tickIfDue()
+    const timer = window.setInterval(tick, REFRESH_MS)
+    document.addEventListener("visibilitychange", tickIfDue)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener("visibilitychange", tickIfDue)
+    }
+  }, [enabled])
+
+  return now
+}
+
 /** The month's daily sales bonus (days, today's tier progress, per-staff split) for an explicit
- * calendar-month window. The server hides `perStaff` for staff-role callers. */
-export function useDailyBonusSummary(dateFrom: string, dateTo: string) {
+ * calendar-month window. The server hides `perStaff` for staff-role callers. A new `refreshKey`
+ * loads it again; the last figures stay in `data` meanwhile, and if that load fails. */
+export function useDailyBonusSummary(dateFrom: string, dateTo: string, refreshKey = 0) {
   const data = useAppSelector((state) => state.dailyBonus.summary)
   const status = useAppSelector((state) => state.dailyBonus.summaryStatus)
   const error = useAppSelector((state) => state.dailyBonus.summaryError)
@@ -42,7 +73,7 @@ export function useDailyBonusSummary(dateFrom: string, dateTo: string) {
   useEffect(() => {
     if (!dateFrom || !dateTo) return
     dispatch(fetchDailyBonusSummaryThunk({ dateFrom, dateTo }))
-  }, [dispatch, dateFrom, dateTo])
+  }, [dispatch, dateFrom, dateTo, refreshKey])
 
   return {
     data,
