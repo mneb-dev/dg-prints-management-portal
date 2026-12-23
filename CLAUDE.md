@@ -93,6 +93,8 @@ domain types/constants to the slice, re-exporting them from the facade rather th
   the opened payslip lives only in the view's local state, never in the store, and is dropped when the sheet closes.
 - Saving only makes a draft; approval pays. The run form's totals are a preview (`usePayrollEarnings`) and the server computes the
   real ones. `GET /payroll/staff` lists who can be paid (not `/users`, which needs `manage_users`). Approving sends the total on screen and is refused if it changed.
+- Each payroll expense's note holds the full pay breakdown, written by the server on approval; its notes field allows 5,000 characters
+  (`PAYROLL_EXPENSE_NOTES_MAX_LENGTH`), other expenses 300.
 - Adjustments (extra pay) and deductions are the same `PayrollItem` shape, both always positive; the run form edits both with
   `PayItemsCell`.
 - `PayslipDetails` (both views) expands days worked; commissions and bonus show only a total and count, to keep payslips small.
