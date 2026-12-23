@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils"
  * a large amount, a category dropdown, one-click payment tiles, and notes with a live count. */
 
 export const EXPENSE_NOTES_MAX_LENGTH = 300
+/** Payroll expenses hold the whole pay breakdown, written by the server. */
+export const PAYROLL_EXPENSE_NOTES_MAX_LENGTH = 5000
 
 const ERROR_RING = "rounded-lg ring-1 ring-destructive ring-offset-2 ring-offset-background"
 
@@ -126,11 +128,13 @@ export function ExpenseNotesField({
   id,
   value,
   error,
+  maxLength = EXPENSE_NOTES_MAX_LENGTH,
   onChange,
 }: {
   id: string
   value: string
   error: string | null
+  maxLength?: number
   onChange: (value: string) => void
 }) {
   return (
@@ -139,14 +143,14 @@ export function ExpenseNotesField({
         <FieldLabel htmlFor={id}>
           Notes <span className="font-normal text-muted-foreground">(optional)</span>
         </FieldLabel>
-        <CharCount value={value} max={EXPENSE_NOTES_MAX_LENGTH} />
+        <CharCount value={value} max={maxLength} />
       </div>
       <Textarea
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Vendor, reason, or other context"
-        maxLength={EXPENSE_NOTES_MAX_LENGTH}
+        maxLength={maxLength}
         aria-invalid={!!error}
       />
       <FieldError>{error ?? undefined}</FieldError>
