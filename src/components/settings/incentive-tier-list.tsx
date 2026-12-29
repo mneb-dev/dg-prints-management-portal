@@ -43,7 +43,7 @@ export function IncentiveTierList({
   deleteTitle = "Delete this incentive tier?",
   deleteDescription = "Months already released don't change — only future and unreleased calculations.",
 }: {
-  /** Header wording — the Daily sales bonus list reuses this component with its own. */
+  /** Header wording — the Daily Team Bonus list reuses this component with its own. */
   thresholdLabel?: string
   amountLabel?: string
   deleteTitle?: string

@@ -11,7 +11,7 @@ import {
 } from "@/lib/daily-bonus"
 
 /** What a release history table reads and says -- the monthly Sales-target bonus and the Daily
- * sales bonus share the same table. Hooks are module-level constants, so each table always calls
+ * Team Bonus share the same table. Hooks are module-level constants, so each table always calls
  * the same ones. */
 export type IncentiveHistorySource = {
   useHistory: typeof useMonthlyIncentiveHistory
@@ -54,7 +54,7 @@ export const DAILY_BONUS_HISTORY: IncentiveHistorySource = {
   useHistory: useDailyBonusHistory,
   useReleaseActions: useDailyBonusReleaseActions,
   useMonthSplit: useDailyBonusMonthSplit,
-  title: "Daily bonus by month",
+  title: "Daily Team Bonus by month",
   description: "Paid through payroll",
-  undoneToast: "Daily sales bonus release undone.",
+  undoneToast: "Daily Team Bonus release undone.",
 }

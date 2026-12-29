@@ -26,7 +26,7 @@ export function IncentiveStaffShareTable({
   title?: string
   description?: string
   amountLabel?: string
-  /** Daily sales bonus: how many tier-reaching days each person had sales on. */
+  /** Daily Team Bonus: how many tier-reaching days each person had sales on. */
   showDaysEarned?: boolean
 }) {
   const { isVisible } = useSalesVisibility()

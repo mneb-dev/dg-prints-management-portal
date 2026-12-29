@@ -33,7 +33,7 @@ export type AppSettings = {
    *  Separate from the payment methods staff pick on orders. */
   shopPaymentMethods: string[]
   spxExportDefaults: SpxExportDefaults
-  /** An order counts toward the daily sales bonus only if it's fully paid within this many days of
+  /** An order counts toward the Daily Team Bonus only if it's fully paid within this many days of
    * being created (0 = the same day). */
   dailyBonusPaymentDays: number
   updatedAt: string

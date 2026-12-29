@@ -112,7 +112,7 @@ export function PayslipDetails({ payslip }: { payslip: Payslip }) {
           amount={formatCurrency(payslip.commission)}
         />
         <Line
-          label="Total daily bonus"
+          label="Daily Team Bonus"
           hint={
             bonusDays > 0
               ? `${countLabel(bonusDays, "day")}${payslip.absentDays > 0 ? " · absent days earn no bonus" : ""}`

@@ -48,7 +48,7 @@ export type Expense = {
   // expense's amount came from. Null on every other expense. Locked the same way as
   // commissionOrderIds; only Release/Undo Release on the Sales-target Bonus tab changes them.
   monthlyIncentiveReleaseId: string | null
-  // Same, for expenses created by a daily sales bonus release.
+  // Same, for expenses created by a Daily Team Bonus release.
   dailyBonusReleaseId: string | null
   // Same, for expenses created by approving a payroll; only reopening it on the Payroll page removes them.
   payrollId: string | null

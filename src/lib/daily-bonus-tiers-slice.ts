@@ -99,7 +99,7 @@ const dailyBonusTiersSlice = createSlice({
       })
       .addCase(fetchDailyBonusTiersThunk.rejected, (state, action) => {
         state.status = "failed"
-        state.error = action.payload ?? "Failed to load daily bonus tiers."
+        state.error = action.payload ?? "Failed to load Daily Team Bonus tiers."
       })
       .addCase(createDailyBonusTierThunk.fulfilled, (state, action: PayloadAction<DailyBonusTier>) => {
         state.items.push(action.payload)

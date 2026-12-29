@@ -27,7 +27,6 @@ import { Button } from "@/components/ui/button"
 import { CurrencyInput } from "@/components/ui/currency-input"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Spinner } from "@/components/ui/spinner"
-import { useShowDailyBonus } from "@/lib/daily-bonus"
 import { useDailyBonusTierActions, useDailyBonusTiers } from "@/lib/daily-bonus-tiers"
 import { useIncentiveTierActions, useIncentiveTiers } from "@/lib/incentive-tiers"
 import { useOrderChannelActions, useOrderChannels } from "@/lib/order-channels"
@@ -41,7 +40,7 @@ const DAILY_BONUS_SECTION_ID = "daily-bonus-tiers"
 const SECTIONS = [
   { id: "payment-methods", label: "Payment methods" },
   { id: "order-channels", label: "Order channels" },
-  { id: DAILY_BONUS_SECTION_ID, label: "Daily bonus" },
+  { id: DAILY_BONUS_SECTION_ID, label: "Daily Team Bonus" },
   { id: "bonus-tiers", label: "Sales-target bonus" },
   { id: "shipping", label: "Shipping" },
   { id: "online-shop", label: "Online shop" },
@@ -83,7 +82,6 @@ function SettingsSection({
   )
 }
 
-/** Its own component so the tiers are only requested where the daily bonus is shown. */
 function DailyBonusSection() {
   const { tiers: dailyTiers, isLoading: dailyTiersLoading } = useDailyBonusTiers()
   const { addDailyBonusTier, updateDailyBonusTier, deleteDailyBonusTier } = useDailyBonusTierActions()
@@ -92,8 +90,8 @@ function DailyBonusSection() {
     <SettingsSection
       id={DAILY_BONUS_SECTION_ID}
       icon={CalendarCheckIcon}
-      title="Daily sales bonus"
-      description="Daily team sales thresholds and the bonus each one unlocks. Every staff member who sold that day earns the full amount, unless payroll marks them absent. Changes apply to every day not yet paid in payroll."
+      title="Daily Team Bonus"
+      description="Daily team sales thresholds and the bonus each one unlocks. Every staff member who sold that day earns the full amount, unless payroll marks them absent. Days count from January 1, 2027. Changes apply to every day not yet paid in payroll."
     >
       <div className="flex flex-col gap-4">
         <IncentiveTierList
@@ -105,7 +103,7 @@ function DailyBonusSection() {
           onDelete={deleteDailyBonusTier}
           thresholdLabel="When the day's team sales reach"
           amountLabel="Each seller earns"
-          deleteTitle="Delete this daily bonus tier?"
+          deleteTitle="Delete this Daily Team Bonus tier?"
         />
         <DailyBonusPaymentLimitCard />
       </div>
@@ -135,8 +133,6 @@ export function SettingsPage() {
   const { tiers, isLoading: tiersLoading } = useIncentiveTiers()
   const { addIncentiveTier, updateIncentiveTier, deleteIncentiveTier } = useIncentiveTierActions()
 
-  const showDailyBonus = useShowDailyBonus()
-  const sections = showDailyBonus ? SECTIONS : SECTIONS.filter((section) => section.id !== DAILY_BONUS_SECTION_ID)
 
   const { settings, isLoading: settingsLoading } = useSettings()
   const { updateSettings } = useSettingsActions()
@@ -177,7 +173,7 @@ export function SettingsPage() {
       <PageHeader title="App settings" description="What staff can pick when creating and managing orders." />
 
       <nav aria-label="Settings sections" className="-mt-2 hidden flex-wrap gap-1 lg:flex">
-        {sections.map((section) => (
+        {SECTIONS.map((section) => (
           <a
             key={section.id}
             href={`#${section.id}`}
@@ -229,7 +225,7 @@ export function SettingsPage() {
           />
         </SettingsSection>
 
-        {showDailyBonus ? <DailyBonusSection /> : null}
+        <DailyBonusSection />
 
         <SettingsSection
           id="bonus-tiers"

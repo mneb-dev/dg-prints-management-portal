@@ -10,16 +10,23 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useDailyBonusCalendarMonth, type DailyBonusDay, type DailyBonusSummary } from "@/lib/daily-bonus"
+import {
+  DAILY_BONUS_START_DATE,
+  useDailyBonusCalendarMonth,
+  type DailyBonusDay,
+  type DailyBonusSummary,
+} from "@/lib/daily-bonus"
 import { useSalesVisibility } from "@/lib/sales-visibility"
 import { cn, formatCurrency } from "@/lib/utils"
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 const WEEK_OPTIONS = { weekStartsOn: 1 } as const
 const MONTH_NAMES = Array.from({ length: 12 }, (_, index) => format(new Date(2000, index, 1), "MMMM"))
-// Same range as the "Daily bonus by month" year filter.
+// Same range as the "Daily Team Bonus by month" year filter.
 const YEAR_LOOKBACK = 4
 const NO_DAYS: DailyBonusDay[] = []
+/** Why a day with sales has no bonus: days before the start earn nothing, whatever they reached. */
+const noBonusLabel = (date: string) => (date < DAILY_BONUS_START_DATE ? "Not started" : "No tier")
 
 /** The month as a calendar: which days reached a daily tier, which had sales but no tier, and which
  * had no staff sales. With enough width each day holds its own figures. Narrow (phones) a day is
@@ -139,7 +146,7 @@ export function DailyBonusCalendar({
               </div>
               <div className="flex flex-wrap gap-2">
                 <DotBadge dotClassName="bg-order-status-teal">Tier reached</DotBadge>
-                <DotBadge dotClassName="bg-muted-foreground">Sales, no tier</DotBadge>
+                <DotBadge dotClassName="bg-muted-foreground">Sales, no bonus</DotBadge>
               </div>
               {shownDate ? <DayDetails date={shownDate} day={dayByDate.get(shownDate)} showSales={isVisible} /> : null}
             </div>
@@ -255,7 +262,7 @@ function DayFigures({ showSales, ...props }: DayProps & { showSales: boolean }) 
         <div className="flex min-w-0 flex-col tabular-nums">
           <Money amount={day.totalStaffSales} hidden={!showSales} className="text-sm font-semibold" />
           <span className={cn(day.pool === 0 && "text-muted-foreground")}>
-            {day.pool > 0 ? `${formatCurrency(day.pool)} each` : "No tier"}
+            {day.pool > 0 ? `${formatCurrency(day.pool)} each` : noBonusLabel(date)}
           </span>
           <span className="text-muted-foreground">
             {day.sellers} {day.sellers === 1 ? "seller" : "sellers"}
@@ -271,7 +278,7 @@ function DayFigures({ showSales, ...props }: DayProps & { showSales: boolean }) 
 function DayDot({ isSelected, onSelect, ...props }: DayProps & { isSelected: boolean; onSelect: () => void }) {
   const { date, day, isToday, isFuture } = props
   const reachedTier = day !== undefined && day.pool > 0
-  const status = day ? (reachedTier ? ", tier reached" : ", no tier reached") : isFuture ? "" : ", no staff sales"
+  const status = day ? (reachedTier ? ", tier reached" : `, ${noBonusLabel(date).toLowerCase()}`) : isFuture ? "" : ", no staff sales"
   return (
     <button
       type="button"
@@ -315,7 +322,7 @@ function DayDetails({
             <Money amount={day.totalStaffSales} hidden={!showSales} />
           </DataCardField>
           <DataCardField label="Bonus each" className="tabular-nums">
-            {day.pool > 0 ? formatCurrency(day.pool) : <span className="text-muted-foreground">No tier</span>}
+            {day.pool > 0 ? formatCurrency(day.pool) : <span className="text-muted-foreground">{noBonusLabel(date)}</span>}
           </DataCardField>
           <DataCardField label="Sellers" className="tabular-nums">
             {day.sellers}

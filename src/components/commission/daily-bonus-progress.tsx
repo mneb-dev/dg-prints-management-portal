@@ -4,6 +4,7 @@ import { CheckIcon, GiftIcon, LockIcon, TrophyIcon } from "lucide-react"
 import { Money } from "@/components/money"
 import { OrderFormSectionHeader } from "@/components/orders/order-form-section-header"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/lib/auth"
@@ -23,7 +24,7 @@ function encouragement(sales: number, percent: number): string {
   return "Good start"
 }
 
-/** Today's daily bonus as a goal to unlock: what's earned so far, the one next tier, and the later
+/** Today's Daily Team Bonus as a goal to unlock: what's earned so far, the one next tier, and the later
  * tiers as padlocks with no amounts. Celebrates each unlock once per person per day. */
 export function DailyBonusProgress({
   date,
@@ -34,6 +35,7 @@ export function DailyBonusProgress({
   isLoading,
   isError,
   isStaffView,
+  isPreview,
 }: {
   /** The Manila day shown ("yyyy-MM-dd"); empty until loaded. */
   date: string
@@ -46,19 +48,26 @@ export function DailyBonusProgress({
   isError: boolean
   /** Staff see how much is left, but not the team's total. */
   isStaffView: boolean
+  /** Before the bonus officially starts: shows what today would have unlocked, though it earns nothing. */
+  isPreview: boolean
 }) {
   const { isVisible } = useSalesVisibility()
   const { unlockedCount, unlockedTier, nextTier, amountLeft, percent } = getDailyBonusProgress(totalStaffSales, tiers)
-  const celebrating = useUnlockCelebration(date, unlockedTier)
+  // An empty date never celebrates.
+  const celebrating = useUnlockCelebration(isPreview ? "" : date, unlockedTier)
+  const amountEach = isPreview ? (unlockedTier?.amount ?? 0) : pool
 
   return (
     <Card className="relative overflow-hidden">
       <CardHeader>
-        <OrderFormSectionHeader
-          icon={TrophyIcon}
-          title="Today's bonus"
-          description={`${periodLabel} · resets at midnight`}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <OrderFormSectionHeader
+            icon={TrophyIcon}
+            title="Today's bonus"
+            description={`${periodLabel} · resets at midnight`}
+          />
+          {isPreview ? <Badge variant="secondary">Preview</Badge> : null}
+        </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         {isLoading ? (
@@ -71,7 +80,7 @@ export function DailyBonusProgress({
             <EmptyMedia variant="icon">
               <TrophyIcon />
             </EmptyMedia>
-            <EmptyTitle>Couldn't load the daily sales bonus</EmptyTitle>
+            <EmptyTitle>Couldn't load the Daily Team Bonus</EmptyTitle>
             <EmptyDescription>Try refreshing the page.</EmptyDescription>
           </Empty>
         ) : tiers.length === 0 ? (
@@ -79,28 +88,32 @@ export function DailyBonusProgress({
             <EmptyMedia variant="icon">
               <GiftIcon />
             </EmptyMedia>
-            <EmptyTitle>No daily bonus tiers yet</EmptyTitle>
+            <EmptyTitle>No Daily Team Bonus tiers yet</EmptyTitle>
             <EmptyDescription>Tiers are added in App settings.</EmptyDescription>
           </Empty>
         ) : (
           <>
             <dl className="flex flex-wrap items-start gap-x-8 gap-y-4">
               <div className="flex flex-col gap-1">
-                <dt className="text-xs text-muted-foreground">Each seller earns today</dt>
-                {pool > 0 ? (
+                <dt className="text-xs text-muted-foreground">
+                  {isPreview ? "Each seller would earn today" : "Each seller earns today"}
+                </dt>
+                {amountEach > 0 ? (
                   <>
                     <dd
                       // Remounts on a new amount so the pop plays again.
-                      key={pool}
+                      key={amountEach}
                       className={cn(
                         "origin-left text-4xl leading-tight font-bold text-order-status-teal tabular-nums sm:text-5xl",
                         celebrating && "animate-[bonus-pop_600ms_ease-out] motion-reduce:animate-none"
                       )}
                     >
-                      {formatCurrency(pool)}
+                      {formatCurrency(amountEach)}
                     </dd>
                     <dd className="text-sm text-muted-foreground">
-                      {celebrating ? (
+                      {isPreview ? (
+                        "Counts from January 1"
+                      ) : celebrating ? (
                         <span className="font-semibold text-order-status-teal">Bonus unlocked!</span>
                       ) : (
                         "Make a sale today to earn it"
