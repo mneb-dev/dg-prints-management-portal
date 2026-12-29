@@ -16,7 +16,6 @@ import { IncentiveStaffShareTable } from "@/components/commission/incentive-staf
 import { IncentiveTierProgress } from "@/components/commission/incentive-tier-progress"
 import { PageHeader } from "@/components/page-header"
 import { PaginationBar } from "@/components/pagination-bar"
-import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useAuth } from "@/lib/auth"
 import {
@@ -27,11 +26,11 @@ import {
   usePreviousMonthlyIncentiveSummary,
 } from "@/lib/commission"
 import {
+  DAILY_BONUS_START_DATE,
   MONTHLY_INCENTIVE_END_DATE,
   useDailyBonusSummary,
   useLiveNow,
   usePreviousDailyBonusSummary,
-  useShowDailyBonus,
 } from "@/lib/daily-bonus"
 import { computePeriodRange } from "@/lib/finance-period"
 import { useClampPage } from "@/lib/pagination"
@@ -56,14 +55,13 @@ const TAB_CLASS =
 export function IncentivesPage() {
   const { role } = useAuth()
   const isStaffView = role === "staff"
-  const showDailyBonus = useShowDailyBonus()
 
   const [selectedStaffId, setSelectedStaffId] = useState("")
   const [releaseFilter, setReleaseFilter] = useState<CommissionReleaseFilter>("all")
   const [isMutating, setIsMutating] = useState(false)
   // Local date is fine here: the shop and its staff are all in the Philippines.
   const monthlyEnded = format(new Date(), "yyyy-MM-dd") >= MONTHLY_INCENTIVE_END_DATE
-  const [tab, setTab] = useState<IncentivesTab>(showDailyBonus ? "daily" : "incentives")
+  const [tab, setTab] = useState<IncentivesTab>("daily")
 
   // Layout commission has no date filter -- it always covers all time.
   const layoutBy = isStaffView ? undefined : selectedStaffId || undefined
@@ -73,8 +71,10 @@ export function IncentivesPage() {
   const { users: staffOptions } = useUserOptions(!isStaffView, true, "staff")
 
   // The daily tab reloads every minute, so an unlocked tier shows up without a page refresh.
-  const now = useLiveNow(showDailyBonus && tab === "daily")
+  const now = useLiveNow(tab === "daily")
   const today = format(now, "yyyy-MM-dd")
+
+  const daysToStart = differenceInCalendarDays(parseISO(DAILY_BONUS_START_DATE), now)
 
   // Fixed to "this calendar month" -- the incentive tab has no date filter of its own, since the
   // monthly incentive pool is an inherently monthly concept, not a lookback window to widen.
@@ -92,18 +92,15 @@ export function IncentivesPage() {
     monthlyEnded ? "" : monthlyIncentiveDateTo
   )
 
-  // Empty dates skip the request while the daily bonus is hidden.
   const {
     data: dailyBonus,
     isLoading: isDailyBonusLoading,
     isError: isDailyBonusLoadError,
-  } = useDailyBonusSummary(
-    showDailyBonus ? monthlyIncentiveDateFrom : "",
-    showDailyBonus ? monthlyIncentiveDateTo : "",
-    now.getTime()
-  )
+  } = useDailyBonusSummary(monthlyIncentiveDateFrom, monthlyIncentiveDateTo, now.getTime())
   // A failed reload keeps the last figures on screen.
   const isDailyBonusError = isDailyBonusLoadError && !dailyBonus
+  // Until the bonus officially starts, the daily tab is a preview: nothing is earned yet.
+  const isDailyPreview = (dailyBonus?.today.date ?? today) < DAILY_BONUS_START_DATE
 
   // Staff-only comparison data: last calendar month is always fully elapsed, so no "clamp to
   // today" logic is needed here the way computePeriodRange's in-progress-period clamp assumes.
@@ -121,15 +118,13 @@ export function IncentivesPage() {
     isError: isPreviousMonthlyIncentiveError,
   } = usePreviousMonthlyIncentiveSummary(isStaffView ? monthlyPreviousFrom : "", isStaffView ? monthlyPreviousTo : "")
 
-  // Daily tab, staff: last month's daily bonuses.
+  // Daily tab, staff: last month's daily bonuses, once there is a month to look back on.
+  const showPreviousDaily = isStaffView && previousMonthTo >= DAILY_BONUS_START_DATE
   const {
     data: previousDailyBonus,
     isLoading: isPreviousDailyBonusLoading,
     isError: isPreviousDailyBonusError,
-  } = usePreviousDailyBonusSummary(
-    showDailyBonus && isStaffView ? previousMonthFrom : "",
-    showDailyBonus && isStaffView ? previousMonthTo : ""
-  )
+  } = usePreviousDailyBonusSummary(showPreviousDaily ? previousMonthFrom : "", showPreviousDaily ? previousMonthTo : "")
   const dailyComparisonPercent =
     dailyBonus?.ownShare && previousDailyBonus?.ownShare && previousDailyBonus.ownShare.commissionShare > 0
       ? ((dailyBonus.ownShare.commissionShare - previousDailyBonus.ownShare.commissionShare) /
@@ -215,13 +210,13 @@ export function IncentivesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Incentives" description={tab === "daily" && !showDailyBonus ? "Coming soon" : TAB_DESCRIPTIONS[tab]} />
+      <PageHeader title="Incentives" description={TAB_DESCRIPTIONS[tab]} />
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as IncentivesTab)}>
         <TabsList className="w-fit gap-1 rounded-lg border border-input bg-muted/60 p-1">
           <TabsTrigger value="daily" className={TAB_CLASS}>
             <CalendarCheckIcon aria-hidden />
-            Daily sales bonus
+            Daily Team Bonus
           </TabsTrigger>
           <TabsTrigger value="incentives" className={TAB_CLASS}>
             <TrophyIcon aria-hidden />
@@ -238,73 +233,73 @@ export function IncentivesPage() {
           value="daily"
           className="flex animate-in flex-col gap-6 duration-200 fade-in-0 motion-reduce:animate-none"
         >
-          {showDailyBonus ? (
-            <>
-              <DailyBonusProgress
-                date={dailyBonus?.today.date ?? ""}
-                periodLabel={dailyBonus ? format(parseISO(dailyBonus.today.date), "EEEE, MMMM d") : "Today"}
-                totalStaffSales={dailyBonus?.today.totalStaffSales ?? 0}
-                pool={dailyBonus?.today.pool ?? 0}
-                tiers={dailyBonus?.tiers ?? []}
+          {isDailyPreview ? (
+            <BonusChangeBanner
+              title="The Daily Team Bonus officially starts on January 1, 2027"
+              description="It replaces the Sales-target bonus. Until then this page is a preview, and no daily bonus is earned."
+              countdown={daysToStart <= 1 ? "Starts tomorrow" : `Starts in ${daysToStart} days`}
+            />
+          ) : null}
+
+          <DailyBonusProgress
+            date={dailyBonus?.today.date ?? ""}
+            periodLabel={dailyBonus ? format(parseISO(dailyBonus.today.date), "EEEE, MMMM d") : "Today"}
+            totalStaffSales={dailyBonus?.today.totalStaffSales ?? 0}
+            pool={dailyBonus?.today.pool ?? 0}
+            tiers={dailyBonus?.tiers ?? []}
+            isLoading={isDailyBonusLoading && !dailyBonus}
+            isError={isDailyBonusError}
+            isStaffView={isStaffView}
+            isPreview={isDailyPreview}
+          />
+
+          {isStaffView ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <IncentiveOwnShareChart
+                {...DAILY_SHARE_COPY}
+                {...(isDailyPreview ? DAILY_PREVIEW_SHARE_COPY : null)}
+                periodLabel={monthlyIncentivePeriodLabel}
+                ownShare={dailyBonus?.ownShare ?? null}
+                pool={dailyBonus?.pool ?? 0}
                 isLoading={isDailyBonusLoading && !dailyBonus}
                 isError={isDailyBonusError}
-                isStaffView={isStaffView}
+                comparisonPercent={dailyComparisonPercent}
               />
-
-              {isStaffView ? (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <IncentiveOwnShareChart
-                    {...DAILY_SHARE_COPY}
-                    periodLabel={monthlyIncentivePeriodLabel}
-                    ownShare={dailyBonus?.ownShare ?? null}
-                    pool={dailyBonus?.pool ?? 0}
-                    isLoading={isDailyBonusLoading && !dailyBonus}
-                    isError={isDailyBonusError}
-                    comparisonPercent={dailyComparisonPercent}
-                  />
-                  <IncentiveOwnShareChart
-                    {...DAILY_SHARE_COPY}
-                    periodLabel={previousMonthPeriodLabel}
-                    ownShare={previousDailyBonus?.ownShare ?? null}
-                    pool={previousDailyBonus?.pool ?? 0}
-                    isLoading={isPreviousDailyBonusLoading && !previousDailyBonus}
-                    isError={isPreviousDailyBonusError}
-                  />
-                </div>
-              ) : null}
-
-              {!isStaffView ? (
-                <DailyBonusCalendar
-                  currentMonth={monthlyIncentiveDateFrom}
-                  current={dailyBonus}
-                  isCurrentLoading={isDailyBonusLoading && !dailyBonus}
-                  isCurrentError={isDailyBonusError}
+              {showPreviousDaily ? (
+                <IncentiveOwnShareChart
+                  {...DAILY_SHARE_COPY}
+                  periodLabel={previousMonthPeriodLabel}
+                  ownShare={previousDailyBonus?.ownShare ?? null}
+                  pool={previousDailyBonus?.pool ?? 0}
+                  isLoading={isPreviousDailyBonusLoading && !previousDailyBonus}
+                  isError={isPreviousDailyBonusError}
                 />
               ) : null}
+            </div>
+          ) : null}
 
-              {!isStaffView ? (
-                <IncentiveStaffShareTable
-                  rows={dailyBonus?.perStaff ?? []}
-                  isLoading={isDailyBonusLoading && !dailyBonus}
-                  isError={isDailyBonusError}
-                  title="Bonus split"
-                  description="What each person earned from this month's daily bonuses"
-                  amountLabel="Bonus"
-                  showDaysEarned
-                />
-              ) : null}
+          {!isStaffView ? (
+            <DailyBonusCalendar
+              currentMonth={monthlyIncentiveDateFrom}
+              current={dailyBonus}
+              isCurrentLoading={isDailyBonusLoading && !dailyBonus}
+              isCurrentError={isDailyBonusError}
+            />
+          ) : null}
 
-              {!isStaffView ? <IncentiveHistoryTable source={DAILY_BONUS_HISTORY} /> : null}
-            </>
-          ) : (
-            <Empty className="border">
-              <EmptyMedia variant="icon">
-                <CalendarCheckIcon />
-              </EmptyMedia>
-              <EmptyTitle>Coming soon</EmptyTitle>
-              <EmptyDescription>The daily sales bonus will be discussed soon.</EmptyDescription>
-            </Empty>
-          )}
+          {!isStaffView ? (
+            <IncentiveStaffShareTable
+              rows={dailyBonus?.perStaff ?? []}
+              isLoading={isDailyBonusLoading && !dailyBonus}
+              isError={isDailyBonusError}
+              title="Bonus split"
+              description="What each person earned from this month's daily bonuses"
+              amountLabel="Bonus"
+              showDaysEarned
+            />
+          ) : null}
+
+          {!isStaffView ? <IncentiveHistoryTable source={DAILY_BONUS_HISTORY} /> : null}
         </TabsContent>
 
         <TabsContent
@@ -319,13 +314,19 @@ export function IncentivesPage() {
                 onClick={() => setTab("daily")}
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
-                daily sales bonus
+                Daily Team Bonus
               </button>
               . {isStaffView ? "Your last monthly bonus is below." : "Past months can still be released below."}
             </Notice>
           ) : (
             <>
-              <MonthlyBonusEndingBanner />
+              <BonusChangeBanner
+                title="The Sales-target bonus will end on December 31, 2026"
+                description="Sales made until then still count toward December's target. The Daily Team Bonus replaces it on January 1."
+                countdown={
+                  daysToStart <= 1 ? "Last day" : `${daysToStart - 1} ${daysToStart === 2 ? "day" : "days"} left`
+                }
+              />
               <IncentiveTierProgress
                 periodLabel={monthlyIncentivePeriodLabel}
                 totalStaffSales={monthlyIncentive?.totalStaffSales ?? 0}
@@ -454,26 +455,38 @@ const DAILY_SHARE_COPY = {
   noShareText: "You had no sales on a day that reached a tier, or you were absent.",
 }
 
-/** Staff and admins see this until the monthly bonus ends. Same gold look as the Orders page's
+// This month's card while nothing is earned yet.
+const DAILY_PREVIEW_SHARE_COPY = {
+  emptyTitle: "Not started yet",
+  noPoolText: "Daily bonuses start on January 1, 2027.",
+}
+
+/** Staff and admins see this on both bonus tabs until the Daily Team Bonus replaces the
+ * Sales-target bonus. Same gold look as the Orders page's
  * partial payments banner. */
-function MonthlyBonusEndingBanner() {
-  const daysLeft = differenceInCalendarDays(parseISO(LAST_MONTHLY_TO), new Date())
+function BonusChangeBanner({
+  title,
+  description,
+  countdown,
+}: {
+  title: string
+  description: string
+  countdown: string
+}) {
   return (
     <section
-      aria-label="Sales-target bonus ending"
+      aria-label={title}
       className="flex flex-wrap items-center gap-4 rounded-xl border border-l-4 border-l-order-status-gold bg-order-status-gold/10 p-4 shadow-[var(--shadow-button)]"
     >
       <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-order-status-gold/20 text-order-status-gold">
         <CalendarClockIcon aria-hidden className="size-6" />
       </span>
       <div className="min-w-0 flex-1 basis-48">
-        <p className="text-lg leading-snug font-semibold text-balance">
-          The Sales-target bonus will end on December 31, 2026
-        </p>
-        <p className="text-sm text-muted-foreground">Sales made until then still count toward December's target.</p>
+        <p className="text-lg leading-snug font-semibold text-balance">{title}</p>
+        <p className="text-sm text-muted-foreground">{description}</p>
       </div>
       <span className="shrink-0 rounded-full bg-order-status-gold/20 px-4 py-1 text-sm font-semibold tabular-nums ring-1 ring-order-status-gold/40">
-        {daysLeft <= 0 ? "Last day" : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`}
+        {countdown}
       </span>
     </section>
   )

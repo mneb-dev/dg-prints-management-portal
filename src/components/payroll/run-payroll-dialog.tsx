@@ -564,7 +564,7 @@ function RunPayrollForm({
                                   <p className="mb-2 text-xs font-medium text-muted-foreground">
                                     {person.firstName}'s attendance
                                   </p>
-                                  <p className="mb-2 text-xs text-muted-foreground">Absent days earn no daily bonus.</p>
+                                  <p className="mb-2 text-xs text-muted-foreground">Absent days earn no Daily Team Bonus.</p>
                                   <div className="flex flex-col gap-2">
                                     {workingDays.map((iso) => (
                                       <div key={iso} className="flex items-center justify-between gap-4 text-sm">
@@ -617,7 +617,7 @@ function RunPayrollForm({
                                         }
                                       />
                                       <ExtraRow
-                                        label="Daily bonus"
+                                        label="Daily Team Bonus"
                                         detail={`${countLabel(line.bonusDays, "day")} in this period${
                                           line.bonusDaysLost > 0 ? `, ${countLabel(line.bonusDaysLost, "absent day")} not paid` : ""
                                         }${line.lateBonusDays.length > 0 ? `, plus late bonus for ${formatDays(line.lateBonusDays)}` : ""}`}

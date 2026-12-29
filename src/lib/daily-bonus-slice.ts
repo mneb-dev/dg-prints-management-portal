@@ -21,6 +21,10 @@ import {
  * tab switches to history only. */
 export const MONTHLY_INCENTIVE_END_DATE = "2027-01-01"
 
+/** First day the Daily Team Bonus counts; earlier days earn nothing. The server's
+ * `daily_bonus_start_date()` is the source of truth; this copy only drives the banner and preview. */
+export const DAILY_BONUS_START_DATE = "2027-01-01"
+
 export type DailyBonusDay = {
   /** "yyyy-MM-dd", a Manila calendar day. */
   date: string
@@ -231,7 +235,7 @@ const dailyBonusSlice = createSlice({
       .addCase(fetchDailyBonusSummaryThunk.rejected, (state, action) => {
         if (action.meta.requestId !== state.summaryRequestId) return
         state.summaryStatus = "failed"
-        state.summaryError = action.payload ?? "Failed to load the daily sales bonus."
+        state.summaryError = action.payload ?? "Failed to load the Daily Team Bonus."
       })
       .addCase(fetchPreviousDailyBonusSummaryThunk.pending, (state, action) => {
         state.previousStatus = "loading"
@@ -246,7 +250,7 @@ const dailyBonusSlice = createSlice({
       .addCase(fetchPreviousDailyBonusSummaryThunk.rejected, (state, action) => {
         if (action.meta.requestId !== state.previousRequestId) return
         state.previousStatus = "failed"
-        state.previousError = action.payload ?? "Failed to load last month's daily sales bonus."
+        state.previousError = action.payload ?? "Failed to load last month's Daily Team Bonus."
       })
       .addCase(fetchDailyBonusCalendarThunk.pending, (state, action) => {
         state.calendar = null
@@ -276,7 +280,7 @@ const dailyBonusSlice = createSlice({
       .addCase(fetchDailyBonusHistoryThunk.rejected, (state, action) => {
         if (action.meta.requestId !== state.historyRequestId) return
         state.historyStatus = "failed"
-        state.historyError = action.payload ?? "Failed to load the daily bonus release history."
+        state.historyError = action.payload ?? "Failed to load the Daily Team Bonus history."
       })
       .addCase(fetchDailyBonusMonthSplitThunk.pending, (state, action) => {
         const { periodMonth } = action.meta.arg

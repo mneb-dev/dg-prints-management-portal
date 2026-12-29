@@ -21,7 +21,7 @@ function validate(value: string): string | null {
   return null
 }
 
-/** How long a customer has to finish paying for an order to count toward the daily sales bonus. */
+/** How long a customer has to finish paying for an order to count toward the Daily Team Bonus. */
 export function DailyBonusPaymentLimitCard() {
   const { settings, isLoading } = useSettings()
   const { updateSettings } = useSettingsActions()
@@ -107,7 +107,7 @@ export function DailyBonusPaymentLimitCard() {
           ) : null}
         </div>
         <FieldDescription>
-          An order counts toward the daily bonus only if it's fully paid within this many days of being created. 0 means
+          An order counts toward the Daily Team Bonus only if it's fully paid within this many days of being created. 0 means
           the same day. Changing it affects every day not yet paid in payroll.
         </FieldDescription>
       </Field>

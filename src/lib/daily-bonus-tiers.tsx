@@ -10,7 +10,7 @@ import {
 
 export type { DailyBonusTier } from "@/lib/daily-bonus-tiers-slice"
 
-/** Daily sales bonus tier list, threshold-ascending, fetched once per session — for App Settings
+/** Daily Team Bonus tier list, threshold-ascending, fetched once per session — for App Settings
  * (the Incentives page gets its tiers, with today's progress, from useDailyBonusSummary). */
 export function useDailyBonusTiers() {
   const items = useAppSelector((state) => state.dailyBonusTiers.items)

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { endOfMonth, format, parseISO } from "date-fns"
 
-import { useAuth } from "@/lib/auth"
 import {
   fetchDailyBonusCalendarThunk,
   fetchDailyBonusHistoryThunk,
@@ -13,17 +12,7 @@ import {
 } from "@/lib/daily-bonus-slice"
 import { useAppDispatch, useAppSelector } from "@/lib/hooks"
 
-/** Whether staff see the daily sales bonus. While `false` they get "Coming soon" on the Incentives page and no
- * Settings section. Payslips are not affected. */
-const SHOW_DAILY_BONUS_TO_STAFF: boolean = false
-
-/** Whether the signed-in user sees the daily sales bonus on the Incentives and Settings pages. Admins always do. */
-export function useShowDailyBonus(): boolean {
-  const { role } = useAuth()
-  return role === "admin" || role === "superadmin" || (role === "staff" && SHOW_DAILY_BONUS_TO_STAFF)
-}
-
-export { MONTHLY_INCENTIVE_END_DATE } from "@/lib/daily-bonus-slice"
+export { DAILY_BONUS_START_DATE, MONTHLY_INCENTIVE_END_DATE } from "@/lib/daily-bonus-slice"
 export type {
   DailyBonusDay,
   DailyBonusOwnShare,
@@ -61,7 +50,7 @@ export function useLiveNow(enabled: boolean): Date {
   return now
 }
 
-/** The month's daily sales bonus (days, today's tier progress, per-staff split) for an explicit
+/** The month's Daily Team Bonus (days, today's tier progress, per-staff split) for an explicit
  * calendar-month window. The server hides `perStaff` for staff-role callers. A new `refreshKey`
  * loads it again; the last figures stay in `data` meanwhile, and if that load fails. */
 export function useDailyBonusSummary(dateFrom: string, dateTo: string, refreshKey = 0) {

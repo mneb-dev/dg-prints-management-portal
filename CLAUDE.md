@@ -86,7 +86,9 @@ domain types/constants to the slice, re-exporting them from the facade rather th
 
 ### Payroll
 
-- `SHOW_PAYROLL` (`src/lib/payroll.tsx`) and `SHOW_DAILY_BONUS` (`src/lib/daily-bonus.tsx`) are on everywhere; set either to `import.meta.env.DEV` to show "Coming soon" on deployed sites.
+- `SHOW_PAYROLL` (`src/lib/payroll.tsx`) is on everywhere; set it to `import.meta.env.DEV` to show "Coming soon" on deployed sites.
+- The daily bonus is called **Daily Team Bonus** on screen (code names stay `dailyBonus`) and everyone sees it. It earns from `DAILY_BONUS_START_DATE`
+  (2027-01-01, mirrors the server's `daily_bonus_start_date()`); before that the Incentives page shows a start banner and a preview.
 - `/payroll` is open to every signed-in user: admin/superadmin get `PayrollAdminView` (list, Run payroll form, side sheet at
   `?payroll=<id>` with Approve / Edit / Delete / Reopen), staff get `MyPayslipsView` (`GET /payroll/mine`: own, approved only, **no amounts**). Opening a payslip asks for the
   password every time (`openMyPayslip` → `POST /payroll/mine/:id/open`; wrong = 403, so the 401 sign-out interceptor isn't hit);
@@ -98,7 +100,7 @@ domain types/constants to the slice, re-exporting them from the facade rather th
 - Adjustments (extra pay) and deductions are the same `PayrollItem` shape, both always positive; the run form edits both with
   `PayItemsCell`.
 - `PayslipDetails` (both views) expands days worked; commissions and bonus show only a total and count, to keep payslips small.
-- Absent days earn no daily bonus (half days do). The run form applies this itself from `usePayrollEarnings`' per-day `bonusItems`;
+- Absent days earn no Daily Team Bonus (half days do). The run form applies this itself from `usePayrollEarnings`' per-day `bonusItems`;
   keep it in step with the server's `payroll_bonus_owed`. `late` items (before the period, completed by a late payment) always count.
 - `payroll-slice.ts` resets itself on `loggedOut`, so pay never stays in memory for the next person on a shared computer.
 - Payroll pays layout commissions and daily bonuses, so the Incentives page shows those as "Paid in payroll". The daily bonus has no
